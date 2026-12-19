@@ -332,9 +332,9 @@
   /* ---------- planos: Free, Standard, Plus e Premium ---------- */
   var PLANOS = {
     free: { nome: 'Free', preco: 'Grátis', nuvem: 'Sem nuvem', usuarios: 1, pode: { '3d': false, video: false } },
-    standard: { nome: 'Standard', preco: 'R$ 39,90/mês', nuvem: '1 GB na nuvem', usuarios: 1, pode: { '3d': true, video: true } },
-    plus: { nome: 'Plus', preco: 'R$ 59,90/mês', nuvem: '5 GB na nuvem', usuarios: 3, pode: { '3d': true, video: true } },
-    premium: { nome: 'Premium', preco: 'R$ 99,90/mês', nuvem: '10 GB na nuvem', usuarios: 7, pode: { '3d': true, video: true } }
+    standard: { nome: 'Standard', preco: 'R$ 39,90/mês', nuvem: '5 GB na nuvem', usuarios: 1, pode: { '3d': true, video: true } },
+    plus: { nome: 'Plus', preco: 'R$ 59,90/mês', nuvem: '10 GB na nuvem', usuarios: 3, pode: { '3d': true, video: true } },
+    premium: { nome: 'Premium', preco: 'R$ 99,90/mês', nuvem: '20 GB na nuvem', usuarios: 7, pode: { '3d': true, video: true } }
   };
   /* o plano vem da conta na nuvem (js/nuvem.js); sem conta, Free */
   function planoId() { var c = window.__masConta, v = c && c.plano; if (!v) { try { v = localStorage.getItem('mas.plano'); } catch (e) {} } return PLANOS[v] ? v : 'free'; }
