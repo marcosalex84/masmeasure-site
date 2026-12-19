@@ -23,13 +23,18 @@ p{margin:0 auto;max-width:34ch;color:var(--soft);font-size:19px}
 @keyframes mede{from{width:12%}to{width:82%}}
 @media (prefers-reduced-motion:reduce){.tape b{animation:none}}
 small{display:block;margin-top:40px;color:var(--soft);font-size:14px}
+.lk{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px}
+.lk a{min-height:48px;display:inline-flex;align-items:center;padding:0 20px;border-radius:14px;background:var(--acc);color:#06222a;font:600 17px Barlow,sans-serif;text-decoration:none}
+.lk a+a{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.lk a:focus-visible{outline:3px solid var(--tape);outline-offset:3px}
 </style>
 </head>
 <body>
 <img src="logo.jpg" alt="MAS - Measure">
 <h1>Site em manutenção</h1>
-<p>Estamos preparando o novo site do MAS - Measure, o app de medição para marcenaria. Volte em breve.</p>
+<p>Estamos preparando o novo site do MAS - Measure, o app de medição para marcenaria. O app já pode ser usado.</p>
 <div class="tape" aria-hidden="true"><b></b><span>em breve</span></div>
+<div class="lk"><a href="baixar/">Baixar o app</a><a href="app/">Entrar no app</a></div>
 <small>MAS - Measure · masmeasure.com.br</small>
 <script>
 {const t=document.querySelector('.tape');for(let x=0;x<=520;x+=10){const i=document.createElement('i');i.style.left=x+'px';i.style.height=(x%100===0?22:x%50===0?15:9)+'px';t.appendChild(i)}}
