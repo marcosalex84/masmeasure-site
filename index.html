@@ -275,9 +275,9 @@ function measureExtra(){
  const STD=BASE.concat(['Ambiente 3D por voz','Arquivos para o programa de projeto','Vídeos e áudios da obra','Nuvem e equipe']);
  const PLUS=STD.concat(['Acesso do montador pelo WhatsApp','Pendências com foto','Ficha de aceite da instalação']);
  const PL=[['Free','Grátis','Sem nuvem · 1 usuário',BASE.concat(['Fica só neste aparelho']),null],
-  ['Standard','39,90','5 GB na nuvem · até 2 usuários',STD,'36,58'],
-  ['Plus','59,90','10 GB na nuvem · até 5 usuários',PLUS,'54,91'],
-  ['Premium','99,90','20 GB na nuvem · até 10 usuários',PLUS,'91,58']];
+  ['Standard','49,90','5 GB na nuvem · até 3 usuários',STD,'45,74'],
+  ['Plus','79,90','10 GB na nuvem · até 5 usuários',PLUS,'73,24'],
+  ['Premium','129,90','20 GB na nuvem · até 10 usuários',PLUS,'119,08']];
  const V=[['01-Medir-com-foto','Medir com foto'],['02-Ambiente-3D-e-arquivos','Ambiente 3D e arquivos'],['03-Trena-Bluetooth','Trena Bluetooth'],['04-Historico-da-obra','Histórico da obra'],['05-Liberar-para-o-montador','Liberar para o montador'],['06-Montagem-e-aceite','Montagem e aceite']];
  return `<h2 id="videos" style="margin-top:72px">Veja como funciona</h2>
  <p class="lead" style="margin-top:10px">Um vídeo curto para cada função, direto da tela do celular.</p>
@@ -387,6 +387,8 @@ app.addEventListener('click',e=>{const q=e.target.closest('[data-int]');if(q)int
 window.addEventListener('hashchange',render);
 render();
 }
+
+try{var qi=new URLSearchParams(location.search).get('i');if(qi&&/^[A-Za-z0-9]{3,16}$/.test(qi))localStorage.setItem('mas.ind',JSON.stringify({c:qi.toUpperCase(),t:Date.now()}));}catch(e){}
 </script>
 </body>
 </html>
