@@ -18,7 +18,7 @@
   window.__precosMedios = {
     data: "dez/2026",
     margem: 150,
-    lista: { margem: 150, m3Branco: 1250, m3Misto: 1600, m3Cor: 2000, tampoML: 375, cuba: 670, ripBranco: 110, ripCor: 200, painelM2: 125, corrTele: 37, corrInvis: 73 },
+    lista: { margem: 150, margemPedra: 50, m3Branco: 1250, m3Misto: 1600, m3Cor: 2000, tampoML: 375, cuba: 670, ripBranco: 110, ripCor: 200, painelM2: 125, corrTele: 37, corrInvis: 73 },
     material: function (nome, tipo) { // tipo(cor) devolve "branco", "cor" ou "madeira"
       var s = String(nome), m;
       if ((m = /^Chapa (.+?)(\d+(?:[.,]\d+)?)mm$/.exec(s))) return Math.round(entre(CH[tipo(m[1])], n(m[2])));
