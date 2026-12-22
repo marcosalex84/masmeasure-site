@@ -564,7 +564,7 @@
     if (c || andou) { pega = null; return; }
     if (tool === "cores" && !side.hidden) { pega = null; var pc = conta(e); if (pc) { alvoCor = pc; cores(); } return; }
     if (pega) { var k = pega.c; pega = null; Ra.wid = k.wid; cam.wid = k.wid; Ra.sel = { layer: k.l, i: k.i, wid: k.wid }; A.io(); pintar(); editar(k.wid, k.l, k.i); }
-    else if (tool === "mod") fecharMod(); else { Ra.sel = null; pintar(); }
+    else { var jn = janelaEm(e); if (jn) janela(jn.wid, jn.x); else if (tool === "mod") fecharMod(); else { Ra.sel = null; pintar(); } }
   }
   cv.addEventListener("pointerup", function (e) { sobe(e, false); });
   cv.addEventListener("pointercancel", function (e) { sobe(e, true); });
@@ -615,6 +615,33 @@
       row.appendChild(A.ma("Mais ajustes desta parede", "", function () { abrir("parede", wid); }));
       row.appendChild(A.ma("Pronto", "primary", fecharMod)); b.appendChild(row);
     })(pnLivre);
+  }
+
+  /* ---------- acima da janela: só entra o que a pessoa escolher ---------- */
+  function janelaEm(ev) { // tocou na janela, ou no espaço acima dela
+    var r = raio(ev), best = null;
+    segs.forEach(function (s) {
+      if (escondida(s, r.o)) return; var dn = r.d[0] * s.n[0] + r.d[1] * s.n[1]; if (dn < 1e-4) return;
+      var t = ((s.a[0] - r.o[0]) * s.n[0] + (s.a[1] - r.o[1]) * s.n[1]) / dn, x = (r.o[0] + r.d[0] * t - s.a[0]) * s.u[0] + (r.o[1] + r.d[1] * t - s.a[1]) * s.u[1], z = r.o[2] + r.d[2] * t;
+      if (t > 0 && x >= 0 && x <= s.len && z >= 0 && z <= A.Ue(s.w) && (!best || t < best.t)) best = { t: t, s: s, x: x, z: z };
+    });
+    if (!best) return null;
+    var j = (best.s.w.aberturas || []).some(function (q) { var a = w(q.esquerda); return q.tipo !== "porta" && best.x >= a && best.x <= a + w(q.largura) && best.z >= w(q.peitoril); });
+    return j ? { wid: best.s.w.id, x: best.x } : null;
+  }
+  function janela(wid, x) {
+    var W = (A.Te().res[wid].aereo.wins || []).filter(function (q) { return x >= q.a - 1 && x <= q.b + 1; })[0], b = pnLivre;
+    if (Ra.wid !== wid) { Ra.wid = wid; cam.wid = wid; A.io(); }
+    abrir("mod"); sTit.textContent = "Acima da janela"; b.textContent = "";
+    if (!W) b.appendChild(A.f("p", "rm-note", "Para pôr prateleira ou basculante acima da janela, coloque antes um aéreo na parede " + wid + ": a peça encosta nele."));
+    else {
+      var livre = Math.max(0, Math.round(W.free)), ops = [{ k: "nada", n: "Nada" }];
+      if (livre >= 60) ops.push({ k: "prat", n: "Prateleira" }); if (livre >= 200) ops.push({ k: "basc", n: "Basculante" });
+      b.appendChild(A.f("p", "rm-note", "Parede " + wid + " · " + livre + " mm livres"));
+      b.appendChild(A.ee(ops, W.opt, function (v) { var d = A.He({ id: wid }); (d.janela || (d.janela = {}))[W.tag] = v; A.Ea(); }));
+      b.appendChild(A.f("p", "rm-note", ops.length < 3 ? "Só aparecem as opções que cabem nesse espaço." : "A peça entra na lista de corte e no orçamento."));
+    }
+    var row = A.f("div", "row"); row.appendChild(A.ma("Pronto", "primary", fecharMod)); b.appendChild(row);
   }
 
   /* ---------- câmera ---------- */
