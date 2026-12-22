@@ -236,7 +236,7 @@
     <label class="btn primary tile"><input id="homeCam" type="file" accept="image/*" capture="environment"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg><span>Tirar foto</span></label>
     <label class="btn tile"><input id="homeGal" type="file" accept="image/*"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></svg><span>Escolher da galeria</span></label>
     <button class="btn tile" id="homeContinue" type="button" hidden><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6l5 3.4-5 3.4z"/></svg><span>Continuar último trabalho</span></button>
-    <button class="btn primary tile" id="homeRoom" type="button" onclick="window.__startWizard &amp;&amp; window.__startWizard('3d')"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>Montar ambiente 3D</span></button>
+    <button class="btn primary tile" id="homeRoom" type="button" onclick="window.__startWizard &amp;&amp; window.__startWizard('3d')"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>Construir ambiente</span></button>
     <button class="btn tile" id="homeLib" type="button" onclick="window.__openLib &amp;&amp; window.__openLib()"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5h-7L10 5H5a1.5 1.5 0 0 0-1.5 1.5z"/></svg><span>Clientes</span></button>
     <button class="btn tile" id="homeTermos" type="button" onclick="window.__termos &amp;&amp; window.__termos()"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9.5 12h6M9.5 15h6M9.5 18h4"/></svg><span>Termos de uso</span></button>
     <button class="btn tile" id="homeSample" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6.2 6 12 6s9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Ver exemplo</span></button>
@@ -245,11 +245,11 @@
   <div class="home-foot"><button class="btn link" type="button" onclick="window.__termos &amp;&amp; window.__termos()">Termos de uso</button><a class="btn link" href="https://masmeasure.com.br/privacidade/" target="_blank" rel="noopener">Privacidade</a></div>
 </section>
 
-<section id="room" hidden aria-label="Montar 3D">
+<section id="room" hidden aria-label="Construir ambiente">
   <div class="rm-head">
     <button class="btn" id="rmBack" type="button">Voltar</button>
     <button class="btn home-go" type="button" aria-label="Voltar ao início" onclick="window.__masLeave &amp;&amp; window.__masLeave()"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
-    <h2>Montar 3D</h2>
+    <h2>Construir ambiente</h2>
     <button class="btn v3d" id="rmV3d" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>Ver 3D</span></button>
     <button class="btn primary" id="rmExport" type="button">Gerar 3D</button>
   </div>
@@ -308,7 +308,7 @@
   </div>
 </div>
 
-<section id="pjDesk" hidden aria-label="Projetar arrastando">
+<section id="pjDesk" hidden aria-label="Projetar móveis">
   <div class="dk-top">
     <button class="btn" id="dkBack" type="button">Voltar</button>
     <button class="btn home-go" type="button" aria-label="Voltar ao início" onclick="window.__masLeave &amp;&amp; window.__masLeave()"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
@@ -323,11 +323,11 @@
   <div class="dk-rot" id="dkRot" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="4"/><path d="M14 46a20 20 0 0 0 30 8"/><path d="M40 50l4 4-5 2"/><rect x="10" y="40" width="40" height="18" rx="4" opacity=".35"/></svg><b>Gire o celular na horizontal</b><small>Deitado, a parede aparece inteira e fica mais fácil arrastar os módulos.</small><button class="btn" id="dkRotGo" type="button">Continuar assim mesmo</button></div>
   <div id="dkGhost" hidden></div>
 </section>
-<section id="proj" hidden aria-label="Projetar">
+<section id="proj" hidden aria-label="Concluir projeto">
   <div class="rm-head">
     <button class="btn" id="pjBack" type="button">Voltar</button>
     <button class="btn home-go" type="button" aria-label="Voltar ao início" onclick="window.__masLeave &amp;&amp; window.__masLeave()"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
-    <h2>Projetar</h2>
+    <h2>Concluir projeto</h2>
     <button class="btn primary" id="pjSee" type="button">Ver 3D</button>
   </div>
   <div class="rm-body" id="pjBody"></div>
@@ -396,14 +396,14 @@
 <script src="js/otimizador.js?v=9cdea8de"></script>
 <script src="js/modelo-dados.js?v=73e11369"></script>
 <script src="js/motor-calculo.js?v=289e9da2"></script>
-<script src="js/idiomas.js?v=a234580d"></script>
+<script src="js/idiomas.js?v=787015f4"></script>
 
 <script src="js/editor-foto.js?v=fdb97d6d"></script>
 <script src="js/exp-proj-modelo.js?v=9d2bebee"></script>
-<script src="js/ambiente-3d.js?v=22e8150a"></script>
-<script src="js/projetar.js?v=2aa41c3e"></script>
-<script src="js/arrastar-3d.js?v=837f03d6"></script>
-<script src="js/clientes.js?v=d8d003ed"></script>
+<script src="js/ambiente-3d.js?v=f4a956c4"></script>
+<script src="js/projetar.js?v=ad69ffc5"></script>
+<script src="js/arrastar-3d.js?v=e752b7a9"></script>
+<script src="js/clientes.js?v=83b73aff"></script>
 <script src="js/audio.js?v=cb67628b"></script>
 <script src="js/montagem.js?v=f2c1411e"></script>
 

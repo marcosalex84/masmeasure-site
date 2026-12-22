@@ -25,7 +25,9 @@
     ".d3-w{display:flex;gap:6px;align-items:center}.d3-w .btn{min-width:46px;font-size:20px}.d3-w input{width:110px;text-align:center}";
   document.head.appendChild(css);
   stage.insertBefore(ov, stage.firstChild); stage.insertBefore(cv, stage.firstChild);
-  css.textContent += "#toast{pointer-events:none}.d3-main{flex:1;min-height:0;display:flex}.d3-main .dk-stage{flex:1;min-width:0}" +
+  css.textContent += ".cf-acts2{grid-template-columns:1fr 1fr!important}.cf-acts2>.btn:only-child{grid-column:1/-1}.cf-acts2 .btn{white-space:normal;line-height:1.15}.cf-etapas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}.cf-etapas .btn{flex-direction:column;min-height:84px;gap:6px;font-size:16px;white-space:normal;text-align:center;line-height:1.15}.cf-etapas .btn b{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;border:2px solid currentColor;font-size:15px}.cf-etapas .cf-off{opacity:.5}.pj-esc{width:100%}" +
+    ".d3-modo{display:flex;gap:4px;padding:4px;background:var(--panel-2);border-radius:12px;flex:none}.d3-modo button{flex:1;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;font-weight:600;font-size:14px;white-space:nowrap}.d3-modo button[aria-pressed=true]{background:var(--tape);color:var(--tape-ink)}#room>.d3-modo{margin:8px 16px 0}.dk-top .d3-modo{order:-1}.dk-top .d3-modo button{min-height:32px;font-size:13px}#pjDesk.dk-port .d3-modo{order:9;width:100%}.d3app #proj .wz-bar{display:none}" +
+    "#toast{pointer-events:none}.d3-main{flex:1;min-height:0;display:flex}.d3-main .dk-stage{flex:1;min-width:0}" +
     ".d3-tools{flex:none;width:76px;display:flex;flex-direction:column;gap:4px;padding:6px;border-right:1px solid var(--line);background:var(--panel);overflow:auto}" +
     ".d3-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;border:1px solid transparent;border-radius:10px;background:none;font-size:11px;font-weight:600;line-height:1.1;text-align:center}" +
     ".d3-t svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.d3-t[aria-pressed=true]{background:var(--tape);color:var(--tape-ink)}.d3-t:disabled{opacity:.35}.d3-t.sep{margin-top:auto}@media(hover:hover){.d3-t:not([aria-pressed=true]):not(:disabled):hover{background:var(--panel-2)}}" +
@@ -63,6 +65,8 @@
   function montarTela() {
     var desk = $("pjDesk"); desk.classList.add("d3on"); desk.insertBefore(main, stage); main.appendChild(tools); main.appendChild(stage); main.appendChild(side);
     pnMods.appendChild(document.querySelector("#pjDesk .dk-pal")); pnMods.appendChild(A.f("p", "rm-note", "Arraste o módulo para o ambiente e solte na parede. Um clique coloca no primeiro lugar livre."));
+    document.body.classList.add("d3app");
+    desk.querySelector(".dk-top").appendChild(chaves("moveis"));
     var v = $("dkV3d").querySelector("span"); if (v) v.textContent = "Gerar imagem"; $("dkV3d").setAttribute("aria-label", "Gerar imagem");
     if (window.ResizeObserver) new ResizeObserver(function () { if (Ra.on && cam && cam.c) { if (!mexeu) { tamanho(); vista(ultVista, true); } draw(); } }).observe(stage);
     // o formulário do app mora no painel enquanto esta tela está aberta e volta para a tela "Projetar" quando ela abre
@@ -70,6 +74,19 @@
     new MutationObserver(filtrar).observe(corpo, { childList: true });
     abrir("mods");
   }
+  /* as duas etapas, sempre com os mesmos nomes: Construir ambiente / Projetar móveis */
+  function chaves(onde) {
+    var d = A.f("div", "d3-modo"); d.setAttribute("role", "group"); d.setAttribute("aria-label", "Etapa");
+    [["amb", "Construir ambiente"], ["moveis", "Projetar móveis"]].forEach(function (m) {
+      var b = A.f("button", "", m[1]); b.type = "button"; b.setAttribute("aria-pressed", m[0] === onde);
+      b.addEventListener("click", function () {
+        if (m[0] === onde) return;
+        if (m[0] === "moveis") { window.__projetarMoveis(); return; }
+        var r = A.Za(); A.mn(); if (r.wz) r.wz.mode = "3d"; window.__openRoomStep("planta");
+      }); d.appendChild(b);
+    }); return d;
+  }
+  (function () { var h = document.querySelector("#room .rm-head"); if (h) h.parentNode.insertBefore(chaves("amb"), h.nextSibling); })();
   function marcar() { TOOLS.forEach(function (t) { botoes[t[0]].setAttribute("aria-pressed", !side.hidden && tool === t[0]); }); }
   function abrir(k, wid) {
     if (k !== "mod" && Ra.sel) Ra.sel = null;
