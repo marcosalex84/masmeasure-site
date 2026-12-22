@@ -117,7 +117,8 @@ footer nav{margin:0}
 .pbtn{width:100%;margin-top:16px}
 @media(max-width:820px){.vids{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.vids{grid-template-columns:minmax(0,1fr)}.vids video{max-width:340px}}
-.plans{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+.plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:28px}
+@media(max-width:1180px){.plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .plan{position:relative;background:var(--panel);border-radius:20px;padding:22px;border:2px solid transparent}
 .plan.hl{border-color:var(--measure)}
 .plan .flag{position:absolute;top:-12px;left:18px;background:var(--measure);color:#fff;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px}
@@ -252,7 +253,7 @@ const P=[
  lead:'Crie o projeto do cliente, meça cada parede com foto ou com a trena Bluetooth, monte o ambiente 3D falando as medidas e acompanhe a montagem até o aceite do cliente. Tudo guardado na nuvem, com data e hora.',
  f:[['ruler','Medir com foto','Setas de medida, pontos elétricos, canos e avisos por cima da foto da parede. Ideal antes do reboco.'],['scan','Trena laser Bluetooth','Meça com a trena e a medida entra sozinha no app, sem digitar e sem erro de anotação.'],['cube','Ambiente 3D por voz','Fale “formato em U, parede A 2400…” e o app monta as paredes, as portas e as janelas.'],['out','Arquivos para projetar','3D em .dae e .obj, planta em .dxf e um arquivo que abre no programa de projeto com paredes, portas e janelas.'],['film','Histórico da obra','Fotos, vídeos, plantas e contratos de cada ambiente, guardados com data e hora.'],['users','Acesso do montador','Mande o projeto pelo WhatsApp por alguns dias. Ele vê tudo e não pode apagar nada.'],['tag','Montagem e aceite','Pendências, ambiente concluído e ficha de aceite para o cliente assinar pelo gov.br.'],['folder','Nuvem e equipe','O mesmo projeto em todos os celulares da equipe, sincronizado sozinho.'],['star','Com a sua marca','A logo da sua empresa nas fotos enviadas e na ficha de aceite.']],
  s:[['Crie o projeto','Dê o nome do cliente e acrescente os ambientes.'],['Meça e registre','Com foto, trena Bluetooth ou falando as medidas.'],['Acompanhe','Mande para quem projeta, libere ao montador e receba o aceite.']],
- sp:[['Para quem','Marcenarias, medidores, projetistas e montadores'],['Onde funciona','App para Android e no navegador do computador e do iPhone'],['Planos','Free para começar; Standard, Plus e Premium com nuvem']],
+ sp:[['Para quem','Marcenarias, medidores, projetistas e montadores'],['Onde funciona','App para Android e no navegador do computador e do iPhone'],['Planos','Free para começar, Vitalício pago uma vez; Standard, Plus e Premium com nuvem']],
  extra:measureExtra,
  act:'<a class="btn lt" href="/app/">Criar conta grátis</a><a class="btn ol" href="/baixar/">Baixar para Android</a>'},
 {id:'pack',name:'MAS Pack',c:'var(--pack)',st:'Em breve',mk:mkPack,
@@ -274,7 +275,8 @@ function measureExtra(){
  const BASE=['Fotos com medidas','Trena Bluetooth','Projetos, pastas e subpastas'];
  const STD=BASE.concat(['Ambiente 3D por voz','Arquivos para o programa de projeto','Vídeos e áudios da obra','Nuvem e equipe']);
  const PLUS=STD.concat(['Acesso do montador pelo WhatsApp','Pendências com foto','Ficha de aceite da instalação']);
- const PL=[['Free','Grátis','Sem nuvem · 1 usuário',BASE.concat(['Fica só neste aparelho']),null],
+ const PL=[['Free','Grátis','Sem nuvem · 1 usuário',BASE.concat(['Até 2 projetos','Fica só neste aparelho']),null],
+  ['Vitalício','19,90','Sem nuvem · 1 usuário',BASE.concat(['Projetos ilimitados','Fica só neste aparelho']),'uma'],
   ['Standard','49,90','5 GB na nuvem · até 3 usuários',STD,'45,74'],
   ['Plus','79,90','10 GB na nuvem · até 5 usuários',PLUS,'73,24'],
   ['Premium','129,90','20 GB na nuvem · até 10 usuários',PLUS,'119,08']];
@@ -283,9 +285,9 @@ function measureExtra(){
  <p class="lead" style="margin-top:10px">Um vídeo curto para cada função, direto da tela do celular.</p>
  <div class="vids">${V.map(([f,t])=>`<figure><video controls playsinline preload="none" poster="/videos/${f}.jpg"><source src="/videos/${f}.mp4" type="video/mp4"></video><figcaption>${t}</figcaption></figure>`).join('')}</div>
  <h2 id="planos" style="margin-top:72px">Planos</h2>
- <p class="lead" style="margin-top:10px">Comece no Free. Planos pagos com 7 dias grátis e cancelamento quando quiser. No anual, pague 11 meses e use 12.</p>
- <div class="plans">${PL.map(([n,pr,sub,d,an],i)=>`<div class="plan${i===2?' hl':''}">${i===2?'<span class="flag">Recomendado</span>':''}<h3>${n}</h3><p class="pr">${an?`<small>R$</small>${pr}<small>/mês</small>`:pr}</p><p class="an">${an?`ou 12x R$ ${an} no anual`:'Sem cartão, sem prazo'}</p><p class="sub">${sub}</p><ul class="ft">${d.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${i===2?'':' ol'} pbtn" href="/app/">${an?'Assinar o '+n:'Começar grátis'}</a></div>`).join('')}</div>
- <p class="note" style="margin-top:14px">Para assinar: crie a sua conta grátis no app e toque em “Seu plano”. A troca de plano é feita na sua conta.</p>`;
+ <p class="lead" style="margin-top:10px">Comece no Free (até 2 projetos) ou libere projetos ilimitados no aparelho com o Vitalício. Planos com nuvem têm 7 dias grátis e cancelamento quando quiser. No anual, pague 11 meses e use 12.</p>
+ <div class="plans">${PL.map(([n,pr,sub,d,an])=>{const hl=n==='Plus',um=an==='uma';return `<div class="plan${hl?' hl':''}">${hl?'<span class="flag">Recomendado</span>':''}<h3>${n}</h3><p class="pr">${an?`<small>R$</small>${pr}${um?'':'<small>/mês</small>'}`:pr}</p><p class="an">${um?'Pago uma vez, sem mensalidade':an?`ou 12x R$ ${an} no anual`:'Sem cartão, sem prazo'}</p><p class="sub">${sub}</p><ul class="ft">${d.map(x=>`<li>${x}</li>`).join('')}</ul><a class="btn${hl?'':' ol'} pbtn" href="/app/">${um?'Comprar':an?'Assinar':'Começar grátis'}</a></div>`}).join('')}</div>
+ <p class="note" style="margin-top:14px">Para assinar ou comprar o Vitalício: crie a sua conta grátis no app e toque em “Seu plano”. A troca de plano é feita na sua conta.</p>`;
 }
 const by=id=>P.find(p=>p.id===id);
 const app=document.getElementById('app');
