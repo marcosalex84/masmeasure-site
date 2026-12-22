@@ -11,7 +11,8 @@
     aereo: { "1 porta": 400, "2 portas": 900, "basculante": 700, "2 basculantes": 700, "nicho": 600 },
     alto: { "1 porta": 500, "2 portas": 900, "nicho": 600 }
   };
-  var IMA = 80, MIN = 150;
+  var IMA = 80, MIN = 150, CON = null, MOV = false; // CON: modo Construir ambiente (construir-3d.js)
+  function con() { return !!(CON && CON.on); }
   Ra.rotOk = true; // no 3D dá para usar com o celular em pé
 
   /* ---------- tela ---------- */
@@ -25,7 +26,7 @@
     ".d3-w{display:flex;gap:6px;align-items:center}.d3-w .btn{min-width:46px;font-size:20px}.d3-w input{width:110px;text-align:center}";
   document.head.appendChild(css);
   stage.insertBefore(ov, stage.firstChild); stage.insertBefore(cv, stage.firstChild);
-  css.textContent += ".cf-acts2{grid-template-columns:1fr 1fr!important}.cf-acts2>.btn:only-child{grid-column:1/-1}.cf-acts2 .btn{white-space:normal;line-height:1.15}.cf-etapas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}.cf-etapas .btn{flex-direction:column;min-height:84px;gap:6px;font-size:16px;white-space:normal;text-align:center;line-height:1.15}.cf-etapas .btn b{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;border:2px solid currentColor;font-size:15px}.cf-etapas .cf-off{opacity:.5}.pj-esc{width:100%}" +
+  css.textContent += ".cf-acts2{grid-template-columns:1fr 1fr!important}.cf-acts2>.btn:only-child{grid-column:1/-1}.cf-acts2 .btn{white-space:normal;line-height:1.15}.cf-etapas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}.cf-etapas .btn{flex-direction:column;min-height:84px;gap:6px;font-size:16px;white-space:normal;text-align:center;line-height:1.15}.cf-etapas .btn svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.cf-etapas .btn b{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;border:2px solid currentColor;font-size:15px}.cf-etapas .cf-off{opacity:.5}.pj-esc{width:100%}" +
     ".d3-modo{display:flex;gap:4px;padding:4px;background:var(--panel-2);border-radius:12px;flex:none}.d3-modo button{flex:1;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;font-weight:600;font-size:14px;white-space:nowrap}.d3-modo button[aria-pressed=true]{background:var(--tape);color:var(--tape-ink)}#room>.d3-modo{margin:8px 16px 0}.dk-top .d3-modo{order:-1}.dk-top .d3-modo button{min-height:32px;font-size:13px}#pjDesk.dk-port .d3-modo{order:9;width:100%;box-sizing:border-box}.d3app #proj .wz-bar{display:none}" +
     ".orc-res{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);font-size:14px;flex:none}.orc-res>div{display:flex;justify-content:space-between;gap:10px}.orc-res b{white-space:nowrap}.orc-res .t{font-size:17px;border-top:1px solid var(--line);padding-top:6px}.orc-mat{display:flex;flex-direction:column;gap:8px}.om{display:flex;gap:10px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:8px}.om-n{flex:1;min-width:0;font-size:14px}.om small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.om-p{flex:none;width:84px}.om-p input{width:100%;box-sizing:border-box;min-height:40px;text-align:right}.cp-ic{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;color:var(--tape);width:34px;height:34px}.d3-pn .dk-tabs{flex-wrap:wrap}.d3-pn .d3-w input{min-width:0}.d3-col{position:absolute;left:12px;right:12px;bottom:12px;max-width:440px;margin:0 auto;z-index:6;background:var(--panel);border:2px solid #b4303a;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:14px;line-height:1.35}.d3-col b{font-size:15.5px}.d3-col p{margin:0}.d3-col .row{display:flex;gap:8px;margin:0}.d3-col .btn{flex:1}@media (min-width:700px){.d3-col{bottom:64px}}.d3-gr{display:flex;flex-direction:column;gap:6px;font-size:14px;flex:none}.d3-gr>div{display:flex;justify-content:space-between;gap:10px}.d3-gr .t{border-top:1px solid var(--line);padding-top:6px;font-size:15px}.d3-gr b{white-space:nowrap}.pm-obs{border:1px solid var(--tape);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.4;display:flex;flex-direction:column;gap:6px;flex:none}.pm-obs p{margin:0}.pm-obs .btn{min-height:38px;font-size:13px;white-space:normal}.pm-selo{color:var(--muted);font-size:11.5px;font-weight:500;min-height:14px}" +
     "#toast{pointer-events:none}.d3-main{flex:1;min-height:0;display:flex}.d3-main .dk-stage{flex:1;min-width:0}" +
@@ -38,12 +39,12 @@
     ".d3-sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.d3-sw button{display:flex;flex-direction:column;gap:4px;padding:4px;border:2px solid transparent;border-radius:10px;background:none;font-size:11.5px;line-height:1.15;text-align:center}.d3-sw button i{display:block;height:44px;border-radius:7px;border:1px solid var(--line);background-size:cover}.d3-sw button[aria-pressed=true]{border-color:var(--tape);font-weight:700}" +
     ".d3-bar{flex-direction:row}.d3-bar .btn[aria-pressed=true]{background:var(--tape);border-color:var(--tape);color:var(--tape-ink)}#dkStage.d3 .dk-hint{top:auto;bottom:12px}#pjDesk.d3on #dkCfg{display:none}" +
     ".d3-pick{display:block;width:100%;height:44px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}" +
-    "@media(max-width:760px),(max-aspect-ratio:1/1){.d3-main{flex-direction:column}.d3-side{order:2;width:auto;border-left:0;border-top:1px solid var(--line);max-height:44%}.d3-side.mods .d3-sh{display:none}.d3-tools{order:3;width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);overflow-x:auto}.d3-t{flex:1 0 58px;min-height:50px}.d3-t.sep{margin:0}.d3-pn{padding:8px}.d3-pn .dk-strip{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}.d3-pn .dk-th{width:74px;height:68px;font-size:10.5px;touch-action:pan-x}.d3-pn .dk-pal{gap:6px}.d3-bar{gap:4px}.d3-bar .btn{min-height:36px;padding:0 9px;font-size:12.5px}}";
+    ".d3-tools[hidden]{display:none}.d3-volta{margin:8px 16px 0;flex:none}.d3amb #dkV3d,#pjDesk.dk-port.d3amb .dk-title{display:none}.c3-tx{flex:none}.c3-tx input{display:block;width:100%;box-sizing:border-box}.c3-strip{display:flex;flex-wrap:wrap;gap:8px}.c3-strip .dk-th svg{width:30px;height:30px}.d3-pn>.btn{flex:none}@media(max-width:760px),(max-aspect-ratio:1/1){.d3-main{flex-direction:column}.d3-side{order:2;width:auto;border-left:0;border-top:1px solid var(--line);max-height:44%}.d3-side.mods .d3-sh{display:none}.d3-tools{order:3;width:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);overflow-x:auto}.d3-t{flex:1 0 58px;min-height:50px}.d3-t.sep{margin:0}.d3-pn{padding:8px}.d3-pn .dk-strip{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x}.d3-pn .dk-th{width:74px;height:68px;font-size:10.5px;touch-action:pan-x}.d3-pn .dk-pal{gap:6px}.d3-pn .c3-strip{flex:none;padding-bottom:4px}.d3amb .d3-bar{flex-wrap:wrap;justify-content:flex-end}.d3-bar{gap:4px}.d3-bar .btn{min-height:36px;padding:0 9px;font-size:12.5px}}";
   var bar = A.f("div", "d3-bar"), linB, denB;
   bar.appendChild(A.ma("Em ângulo", "", function () { vista("iso"); }));
   bar.appendChild(A.ma("De frente", "", function () { vista("frente"); }));
   bar.appendChild(A.ma("De cima", "", function () { vista("cima"); }));
-  bar.appendChild(linB = A.ma("Linhas", "", function () { LINHAS = !LINHAS; linB.setAttribute("aria-pressed", LINHAS); draw(); })); linB.setAttribute("aria-pressed", "true"); bar.appendChild(denB = A.ma("Por dentro", "", function () { verDentro(!DENTRO); })); denB.setAttribute("aria-pressed", "false"); stage.appendChild(bar);
+  bar.appendChild(linB = A.ma("Linhas", "", function () { LINHAS = !LINHAS; linB.setAttribute("aria-pressed", LINHAS); draw(); })); linB.setAttribute("aria-pressed", "true"); bar.appendChild(denB = A.ma("Por dentro", "", function () { verDentro(!DENTRO); })); denB.setAttribute("aria-pressed", "false"); var movB; bar.appendChild(movB = A.ma("Móveis", "", function () { MOV = !MOV; movB.setAttribute("aria-pressed", MOV); draw(); })); movB.setAttribute("aria-pressed", "false"); movB.hidden = true; stage.appendChild(bar);
   function verDentro(v) { DENTRO = v; denB.setAttribute("aria-pressed", v); draw(); }
   var tag = A.f("div", "d3-tag"); tag.hidden = true; document.body.appendChild(tag);
   var trash = A.f("div", "d3-trash", "Solte aqui para tirar o módulo"); trash.hidden = true;
@@ -62,33 +63,71 @@
   var TOOLS = [["mods", "Módulos"], ["cores", "Cores"], ["config", "Ajustes", "Ajustes de configurações"], ["granito", "Granito"], ["eletro", "Cuba e coifa"], ["preco", "Orçamento"]];
   TOOLS.forEach(function (t) { botoes[t[0]] = bot(t[0], t[1], function () { if (tool === t[0] && !side.hidden) { side.hidden = true; marcar(); } else abrir(t[0]); }); });
   undoB = bot("undo", "Desfazer", function () { desfazer(); }, " sep"); redoB = bot("redo", "Refazer", function () { refazer(); }); undoB.disabled = redoB.disabled = true;
-  sh1.appendChild(sTit); sh1.appendChild(A.ma("✕", "", function () { if (tool === "mod") fecharMod(); else { side.hidden = true; marcar(); } })); sh1.lastChild.setAttribute("aria-label", "Fechar painel");
+  sh1.appendChild(sTit); sh1.appendChild(A.ma("✕", "", function () { if (tool === "mod") fecharMod(); else { side.hidden = true; if (con()) { requestAnimationFrame(function () { pedir(); }); return; } marcar(); } })); sh1.lastChild.setAttribute("aria-label", "Fechar painel");
   [sh1, pnMods, pnForm, pnLivre].forEach(function (e) { side.appendChild(e); });
   function montarTela() {
     var desk = $("pjDesk"); desk.classList.add("d3on"); desk.insertBefore(main, stage); main.appendChild(tools); main.appendChild(stage); main.appendChild(side);
     pnMods.appendChild(document.querySelector("#pjDesk .dk-pal")); pnMods.appendChild(A.f("p", "rm-note", "Arraste o módulo para o ambiente e solte na parede. Um clique coloca no primeiro lugar livre."));
     document.body.classList.add("d3app");
-    desk.querySelector(".dk-top").appendChild(chaves("moveis"));
+    desk.querySelector(".dk-top").appendChild(modoD = chaves("moveis")); fazCon();
     var v = $("dkV3d").querySelector("span"); if (v) v.textContent = "Gerar imagem"; $("dkV3d").setAttribute("aria-label", "Gerar imagem");
-    if (window.ResizeObserver) new ResizeObserver(function () { if (Ra.on && cam && cam.c) { if (!mexeu) { tamanho(); vista(ultVista, true); } draw(); } }).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(function () { if (Ra.on && cam && cam.c) { if (con()) { draw(); CON.cabe(); return; } if (!mexeu) { tamanho(); vista(ultVista, true); } draw(); } }).observe(stage);
     // o formulário do app mora no painel enquanto esta tela está aberta e volta para a tela "Projetar" quando ela abre
     new MutationObserver(function () { if (!$("proj").hidden && corpo.parentNode !== $("proj")) { $("proj").appendChild(corpo); [].forEach.call(corpo.children, function (c) { c.hidden = false; }); A.ne(); } }).observe($("proj"), { attributes: true, attributeFilter: ["hidden"] });
     new MutationObserver(filtrar).observe(corpo, { childList: true });
     abrir("mods");
   }
   /* as duas etapas, sempre com os mesmos nomes: Construir ambiente / Projetar móveis */
+  var modoD = null, pnCon = A.f("div", "d3-pn");
+  function modo(amb) { // troca as ferramentas da tela: Construir ambiente <-> Projetar móveis
+    modoD.children[0].setAttribute("aria-pressed", amb); modoD.children[1].setAttribute("aria-pressed", !amb);
+    tools.hidden = amb; CON.barra.hidden = !amb; pnCon.hidden = !amb; denB.hidden = amb; movB.hidden = !amb; $("pjDesk").classList.toggle("d3amb", amb);
+    if (amb) { pnMods.hidden = pnForm.hidden = pnLivre.hidden = true; side.hidden = false; } else { side.classList.remove("mods"); }
+  }
+  function abrirCon() {
+    if (!ligar()) { window.__formAmbiente("planta"); return; } var r = A.Za();
+    window.__masEnter && window.__masEnter(); if (r.wz) { r.wz.mode = "3d"; r.wz.step = "planta"; }
+    ["home", "lib", "room", "proj", "pjOrc", "pjView"].forEach(function (i) { var e = $(i); if (e) e.hidden = true; }); if ($("rmFix") && !$("rmFix").hidden) $("rmFix").hidden = true;
+    fechaCartao(); if (drag) soltar({ clientX: 0, clientY: 0 }, true); Ra.on = true; Ra.cfg = false; Ra.sel = null; selC = null; tool = "mods"; $("pjDesk").hidden = false; dispatchEvent(new Event("resize"));
+    if (!r.paredes.some(function (x) { return x.id === Ra.wid; })) Ra.wid = r.paredes.length ? r.paredes[0].id : null;
+    if (cam) cam.c = null; modo(true); CON.entrar(); A.io(); requestAnimationFrame(function () { draw(); CON.camera(); });
+  }
+  function sairCon() { if (!con()) return; CON.sairModo(); modo(false); pilha = []; frente = []; ultimo = estado(); botoesHist(); if (cam) cam.c = null; abrir("mods"); }
+  function fazCon() {
+    CON = window.__construir3d({
+      A: A, cv: cv, lado: side, pn: pnCon, LINES: 1, cam: function () { return cam; }, segs: function () { return segs; }, raio: raio, base: base, projetar: projetar, ponto: ponto, solto: solto, caixaTri: caixaTri, naParede: function (ev) { return naParede(ev, 0); },
+      montar: montar, pintar: pintar, draw: draw, vista: vista, titulo: function (x) { sTit.textContent = x; }, oculta: function (id) { return !!(walls[id] && cam.c && escondida(walls[id], base().e)); },
+      irPara: function (f, ja) { mexeu = true; f.wid = Ra.wid; if (ja || !cam.c) { cam.c = f.c; cam.yaw = f.yaw; cam.pitch = f.pitch; cam.dist = f.dist; anim = null; } else { anim = f; f.t0 = performance.now(); f.de = { c: cam.c.slice(), yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }; } pedir(); },
+      tag: function (ev, x, ruim) { tag.textContent = x; tag.classList.toggle("bad", !!ruim); tag.hidden = false; tag.style.top = Math.max(34, ev.clientY - 46) + "px"; var h = tag.offsetWidth / 2 + 8; tag.style.left = Math.max(h, Math.min(innerWidth - h, ev.clientX)) + "px"; },
+      semTag: function () { tag.hidden = true; trash.hidden = true; trash.classList.remove("on"); }, noLixo: function (ev) { var o = sobreLixo(ev); trash.classList.toggle("on", o); return o; },
+      empurra: function (id, dx) { // a parede cresceu pela esquerda: os móveis ficam onde estavam
+        ["balcao", "aereo", "alto"].forEach(function (l) { var ini = foto(); if (!ler(A.Te(), id, l).itens.length) return; var r = aplicar(ini, l, id, function (q) { q.itens.forEach(function (m) { m.a = Math.max(0, m.a + dx); }); return null; }); if (!r.ok) voltar(ini); });
+        (A.He({ id: id }).comps || []).forEach(function (c) { c.x = Math.max(0, Math.round(c.x + dx)); });
+      },
+      puxar: function (b, pegar2, toque) { // miniatura da lista: arrastar ou tocar
+        var o = null;
+        b.addEventListener("pointerdown", function (e) { if (o) return; o = { x: e.clientX, y: e.clientY, id: e.pointerId, m: e.pointerType === "mouse", on: false }; if (o.m) try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+        b.addEventListener("pointermove", function (e) { if (!o || e.pointerId !== o.id) return; var dx = e.clientX - o.x, dy = e.clientY - o.y; if (!o.on) { if (!(o.m ? Math.hypot(dx, dy) > 5 : deLado() ? Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * .7 : Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * .7)) return; o.on = true; try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add("dragging"); pegar2(e); } e.preventDefault(); CON.move(e); });
+        function fim(e, c) { if (!o || e.pointerId !== o.id) return; var on = o.on; o = null; b.classList.remove("dragging"); if (on) CON.up(e, c); else if (!c) toque(); }
+        b.addEventListener("pointerup", function (e) { fim(e, false); }); b.addEventListener("pointercancel", function (e) { fim(e, true); });
+      },
+      moveis: function () { sairCon(); $("pjDesk").hidden = true; window.__openDesk(Ra.wid); abrir("mods"); }, sair: function () { sairCon(); A.mn(); }
+    });
+    main.insertBefore(CON.barra, tools); side.appendChild(pnCon); CON.barra.hidden = true; pnCon.hidden = true;
+    ["dkBack", "dkOk"].forEach(function (i) { $(i).addEventListener("click", function (e) { if (!con()) return; e.stopImmediatePropagation(); if (i === "dkOk") CON.concluir(); else { window.__masLeave(); } }, true); });
+    $("dkWalls").addEventListener("click", function (e) { if (con() && e.target.closest(".dk-w")) CON.escolher(Ra.wid); });
+  }
   function chaves(onde) {
     var d = A.f("div", "d3-modo"); d.setAttribute("role", "group"); d.setAttribute("aria-label", "Etapa");
     [["amb", "Construir ambiente"], ["moveis", "Projetar móveis"]].forEach(function (m) {
       var b = A.f("button", "", m[1]); b.type = "button"; b.setAttribute("aria-pressed", m[0] === onde);
       b.addEventListener("click", function () {
-        if (m[0] === onde) return;
-        if (m[0] === "moveis") { window.__projetarMoveis(); return; }
-        var r = A.Za(); A.mn(); if (r.wz) r.wz.mode = "3d"; window.__openRoomStep("planta");
+        if (m[0] === "moveis") { if (con()) CON.concluir(); else if (onde !== "moveis") window.__projetarMoveis(); return; }
+        if (!con()) abrirCon();
       }); d.appendChild(b);
     }); return d;
   }
-  (function () { var h = document.querySelector("#room .rm-head"); if (h) h.parentNode.insertBefore(chaves("amb"), h.nextSibling); })();
+  (function () { var h = document.querySelector("#room .rm-head"); if (h) { var c = chaves("amb"); h.parentNode.insertBefore(c, h.nextSibling); var b = A.ma("‹ Voltar para o ambiente em 3D", "d3-volta", abrirCon); h.parentNode.insertBefore(b, c.nextSibling); } })();
   function marcar() { TOOLS.forEach(function (t) { botoes[t[0]].setAttribute("aria-pressed", !side.hidden && tool === t[0]); }); }
   function abrir(k, wid) {
     if (k !== "mod" && Ra.sel) Ra.sel = null;
@@ -202,7 +241,7 @@
   function ligar() {
     if (gl) return true; if (falhou) return false;
     try {
-      gl = cv.getContext("webgl", { antialias: true }) || cv.getContext("experimental-webgl");
+      gl = cv.getContext("webgl", { antialias: true, alpha: false }) || cv.getContext("experimental-webgl");
       if (!gl) throw new Error("sem webgl");
       iniciar();
       cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); });
@@ -248,7 +287,7 @@
   }
   /* monta a cena com o mesmo gerador do "Ver 3D" */
   function montar() {
-    window.__verDentro = DENTRO; var o; try { o = A.Fe().buildDae({ proj: true, scene: true }); } finally { window.__verDentro = false; }
+    window.__verDentro = DENTRO; var o; try { o = A.Fe().buildDae({ proj: !con() || MOV, scene: true }); } finally { window.__verDentro = false; }
     draws.forEach(function (d) { gl.deleteBuffer(d.p); gl.deleteBuffer(d.n); gl.deleteBuffer(d.t); }); draws = [];
     arest.forEach(function (d) { gl.deleteBuffer(d.p); }); arest = [];
     var lim = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], porMat = {}, lin = {};
@@ -276,7 +315,7 @@
       draws.push({ p: buf(P), n: buf(N), t: buf(T), cnt: g.n, col: hex(g.mat.hex), a: g.mat.alpha || 1, tex: g.tex ? g.mat.tex : null, wid: g.wid });
     });
     Object.keys(lin).forEach(function (k) { if (lin[k].length) arest.push({ wid: k, p: buf(new Float32Array(lin[k])), cnt: lin[k].length / 3 }); });
-    segs = o.segs; walls = {};
+    segs = o.segs; walls = {}; if (lim[0] > lim[3]) lim = [0, -3200, 0, 3200, 0, 2600];
     segs.forEach(function (s) { walls[s.w.id] = s; });
     R = Math.max(lim[3] - lim[0], lim[4] - lim[1], 2400);
     if (!cam) cam = { c: null, yaw: 0, pitch: .5, dist: 0, wid: null };
@@ -546,7 +585,7 @@
       else if (c.k === "vao" && !/torre/.test(c.m.it.label)) puxa(c, c.s, c.x0, c.x1, c.d, /gela|refri/.test(c.m.it.label) ? 600 : 500, c.z0, c.z1, c, false);
     });
     segs.forEach(function (s) { (s.w.aberturas || []).forEach(function (a) { // portas do ambiente
-      if (a.tipo !== "porta") return; var x = w(a.esquerda), L = w(a.largura), H = w(a.altura) || 2100, o = { amb: true, wid: s.w.id, nome: "Porta do ambiente", key: "amb" + s.w.id + Math.round(x) }, n0 = out.length;
+      if (a.tipo !== "porta" || a.vao) return; var x = w(a.esquerda), L = w(a.largura), H = w(a.altura) || 2100, o = { amb: true, wid: s.w.id, nome: "Porta do ambiente", key: "amb" + s.w.id + Math.round(x) }, n0 = out.length;
       if (a.abre !== "fora") { folha(o, s, a.lado === "dir" ? x + L : x, a.lado === "dir" ? -1 : 1, L - 10, 0, 0, H, null); if (out.length > n0 && out[out.length - 1].com.par) out.pop(); }
       if (out.length > n0) return;
       cs.some(function (c) {
@@ -597,7 +636,7 @@
   }
   function botoesHist() { undoB.disabled = !pilha.length; redoB.disabled = !frente.length; }
   function mudou() { // chamado toda vez que o app salva
-    if (!gl || !Ra.on || drag || voltando || !ultimo) return;
+    if (!gl || !Ra.on || drag || voltando || !ultimo || con()) return;
     var e = estado(), dp = e.p !== ultimo.p, dc = e.c !== ultimo.c, t = Date.now(), el = document.activeElement, dig = el && el.tagName === "INPUT" ? el : null; // digitar no mesmo campo conta como uma mudança só
     if (dp || dc) { if (dp || !dig || dig !== mudou.el || t - tUlt > 1500) { pilha.push(ultimo); if (pilha.length > 80) pilha.shift(); } tUlt = dp ? 0 : t; mudou.el = dig; frente = []; ultimo = e; botoesHist(); }
     clearTimeout(mudou.t); mudou.t = setTimeout(function () { A.hn(); A.io(); draw(); if (tool === "granito" && !side.hidden && !pnLivre.contains(document.activeElement)) granito(); if (tool === "preco" && !side.hidden && !corpo.contains(document.activeElement)) { A.ne(); filtrar(); } }, 40);
@@ -806,11 +845,12 @@
     if (e.button > 0 && e.pointerType === "mouse" && e.button !== 2) return;
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     pts[e.pointerId] = [e.clientX, e.clientY]; pin = 0;
-    if (Object.keys(pts).length > 1) { if (drag) soltar(e, true); pega = null; andou = true; return; }
-    andou = false; anim = null; var cc = e.button === 2 ? null : tocarC(e), c = e.button === 2 || cc ? null : tocar(e); pega = cc ? { cc: cc, x: e.clientX, y: e.clientY, id: e.pointerId } : c ? { c: c, x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+    if (Object.keys(pts).length > 1) { if (drag) soltar(e, true); if (con() && CON.arrastando()) CON.up(e, true); pega = null; andou = true; return; }
+    andou = false; anim = null; if (con()) { pega = null; if (e.button !== 2) CON.down(e); return; } var cc = e.button === 2 ? null : tocarC(e), c = e.button === 2 || cc ? null : tocar(e); pega = cc ? { cc: cc, x: e.clientX, y: e.clientY, id: e.pointerId } : c ? { c: c, x: e.clientX, y: e.clientY, id: e.pointerId } : null;
   });
   cv.addEventListener("pointermove", function (e) {
-    var a = pts[e.pointerId]; if (!a) { if (e.pointerType === "mouse") cv.style.cursor = tocar(e) ? "pointer" : "grab"; return; }
+    var a = pts[e.pointerId]; if (!a) { if (e.pointerType === "mouse") cv.style.cursor = !con() && tocar(e) ? "pointer" : "grab"; return; }
+    if (con() && CON.arrastando()) { CON.move(e); return; }
     if (drag) { levar(e); return; }
     if (cdr) { passoC(e); return; }
     var dx = e.clientX - a[0], dy = e.clientY - a[1], ids = Object.keys(pts);
@@ -835,6 +875,7 @@
   });
   function sobe(e, c) {
     if (!pts[e.pointerId]) return; delete pts[e.pointerId]; pin = 0;
+    if (con()) { if (CON.arrastando()) CON.up(e, c); else if (!c && !andou) CON.tap(e); return; }
     if (drag) { soltar(e, c); pega = null; return; }
     if (cdr) { soltarC(e, c); pega = null; return; }
     if (c || andou) { pega = null; return; }
@@ -928,7 +969,7 @@
   var anim = null;
   function difAng(a, b) { return Math.atan2(Math.sin(a - b), Math.cos(a - b)); }
   function vista(t, ja) {
-    var s = walls[Ra.wid] || segs[0]; if (!s) return;
+    var s = walls[Ra.wid] || segs[0]; if (!s) { if (con()) CON.camera(); return; }
     var y = Math.atan2(-s.n[1], -s.n[0]), H = A.Ue(s.w), asp = cv.clientWidth / Math.max(1, cv.clientHeight), tan = Math.tan((asp < 1 ? .95 : .7) / 2), m = ponto(s, s.len / 2, 0, 0), c, p, d;
     var L = Math.max(s.len, 2200), cabe = function (lg, al) { return Math.max(al / 2 / tan, lg / 2 / (tan * asp)); };
     if (t === "cima") { c = cam.sala.slice(); p = 1.5; d = cabe(R * 1.1, R * 1.05) + 1200; }
@@ -979,6 +1020,7 @@
       });
     });
     gl.disable(gl.POLYGON_OFFSET_FILL);
+    if (con()) { CON.pintar(b, hid); gl.depthMask(true); legendas(b, [], hid); return; }
     var cx = caixas(), verde = [.05, .55, .56], verm = [.78, .16, .2];
     cx.forEach(function (c) { // vão de eletro: volume claro; módulo escolhido ou na mão: destaque
       if (DENTRO && !cdr && !drag && selC) return; var on = drag ? prev && prev.ok && prev.m && prev.wid === c.wid && drag.l === c.l && prev.m.i === c.i : Ra.sel && Ra.sel.layer === c.l && Ra.sel.i === c.i && (Ra.sel.wid || Ra.wid) === c.wid;
@@ -1005,6 +1047,7 @@
       var t = Math.round(c.m.k === "cantoA" && c.m.cL ? c.m.cL.TL : c.x1 - c.x0); if (c.m.k === "vao") t = c.m.it.label.replace(/^./, function (y) { return y.toUpperCase(); }) + " " + t;
       pil(String(t), projetar(ponto(c.s, (c.x0 + c.x1) / 2, c.d + 25, (c.z0 + c.z1) / 2), b), "rgba(15,23,32,.72)", 11);
     });
+    if (con()) { CON.legendas(g, b, hid, pil); return; }
     segs.forEach(function (s) { if (!hid[s.w.id]) pil(s.w.id, projetar(ponto(s, s.len / 2, 0, A.Ue(s.w) - 160), b), s.w.id === Ra.wid ? "#0e7c86" : "rgba(90,100,110,.75)", 14); });
   }
   function tamanho() {
@@ -1018,7 +1061,7 @@
   }
   window.addEventListener("keydown", function (e) {
     if (!Ra.on || !gl || $("pjDesk").hidden || !$("pjSheet").hidden || !$("pjView").hidden || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-    var k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey;
+    var k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (con()) { if (c && k === "z" && !e.shiftKey) CON.desfazer(); else if (c && (k === "y" || k === "z")) CON.refazer(); else if (k === "escape" && CON.arrastando()) CON.up(e, true); else return; e.preventDefault(); return; }
     if (c && k === "z" && !e.shiftKey) desfazer(); else if (c && (k === "y" || k === "z")) refazer(); else if (k === "delete" || k === "backspace") { if (selC && !selC.l) { A.He({ id: selC.wid }).comps.splice(selC.n, 1); fecharMod(); salvar(); } else if (!selC) apagarSel(); } else if (k === "escape") { if (drag) soltar({ clientX: 0, clientY: 0 }, true); else if (tool === "mod") fecharMod(); } else return;
     e.preventDefault();
   });
@@ -1026,6 +1069,10 @@
     if (!Ra.on) return;
     if (!tamanho()) return;
     $("dkRot").hidden = true; montar();
+    if (con()) {
+      cam.sala0 = A.Za(); if (!cam.c) CON.camera(); var Tc = A.Te(), ac = []; ["balcao", "aereo", "alto"].forEach(function (l) { Tc.segs.forEach(function (q) { Tc.res[q.w.id][l].warn.forEach(function (x) { if (/n[ãa]o cabe|passa|precisa/i.test(x)) ac.push(q.w.id + " · " + (A.he().L[l] || l) + ": " + x); }); }); });
+      $("dkWarn").hidden = !ac.length; $("dkWarn").textContent = ac.length ? "Móveis: " + ac.join("  ·  ") : ""; $("dkWarn").classList.remove("soft"); $("dkHint").hidden = segs.length > 0; $("dkHint").textContent = "Arraste o dedo no piso para puxar a primeira parede."; var sc = walls[Ra.wid]; $("dkTitle").textContent = sc ? "Parede " + sc.w.id + " · " + Math.round(sc.len).toLocaleString("pt-BR") + " mm" : ""; pintar(); return;
+    }
     if (cam.sala0 !== A.Za()) { cam.sala0 = A.Za(); fechaCartao(); cam.c = null; pilha = []; frente = []; ultimo = estado(); botoesHist(); if (tool !== "mods") { Ra.sel = null; abrir("mods"); } }
     if (!cam.c) vista("iso", true); else if (cam.wid !== Ra.wid) vista("iso");
     var T = A.Te(), av = [], tem = false, s = walls[Ra.wid] || segs[0];
@@ -1034,6 +1081,7 @@
     $("dkHint").hidden = tem; $("dkHint").textContent = "Arraste um módulo da lista e solte na parede. No vazio, arraste para girar o ambiente."; $("dkTitle").textContent = s ? "Parede " + s.w.id + " · " + Math.round(s.len) + " mm" : "";
     pintar();
   }
-  window.addEventListener("blur", function () { if (drag) soltar({ clientX: 0, clientY: 0 }, true); pts = {}; pega = null; });
-  window.__desk3d = { ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
+  window.addEventListener("blur", function () { if (con() && CON.arrastando()) CON.up({ clientX: 0, clientY: 0 }, true); if (drag) soltar({ clientX: 0, clientY: 0 }, true); pts = {}; pega = null; });
+  window.__openCons = abrirCon; window.__sairCons = sairCon;
+  window.__desk3d = { con: function () { return CON; }, ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
 })();
