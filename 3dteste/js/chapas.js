@@ -1,0 +1,92 @@
+/* MAS 3D - chapas soltas (simples, engrossada, duplada), giro das peças e módulo solto da parede (ilha).
+   Chapa: medidas de corte = comprimento x largura. Girar muda só a posição (p.pos e p.ang), nunca a peça da lista. */
+(function () {
+  "use strict";
+  var C = window.__comps; if (!C) return; var T = C.T, v = C.v;
+  function sim(x) { return x === true || +x === 1; }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function t1(x) { return String(r1(x)).replace(".", ","); }
+  function cor(k) { return window.__corNome ? window.__corNome(k) : k; }
+  var ESP = [["6", "6"], ["15", "15"], ["18", "18"], ["25", "25"]], EIXO = { C: "comprimento", L: "largura", E: "espessura" };
+  /* pos: quem fica em cada eixo do ambiente. 1ª letra: ao longo da parede; 2ª: na altura; 3ª: da parede para a frente */
+  var POS = [["CEL", "Deitada"], ["LEC", "Deitada, girada"], ["CLE", "Em pé, comprida"], ["LCE", "Em pé, alta"], ["ELC", "De lado, comprida"], ["ECL", "De lado, alta"]];
+  function nomeDe(p) { var n = String(p.nome || "").replace(/_/g, " ").replace(/\s+/g, " ").trim(); return n || (p.tipo === "eng" ? "Chapa engrossada" : p.tipo === "dup" ? "Chapa duplada" : "Chapa"); }
+  function espTxt(p) { var a = v(p.esp, 18); return p.tipo === "dup" ? t1(2 * a) + " mm (" + t1(a) + "+" + t1(a) + " duplada)" : p.tipo === "eng" ? t1(2 * a) + " mm (" + t1(a) + " + engrosso de " + t1(a) + ")" : t1(a) + " mm"; }
+  /* lados: frente e trás são os comprimentos; esquerda e direita são as larguras. Onde a peça é grossa (engrosso ou duplada), a fita é larga e vai depois de colar */
+  function grosso(p) { var d = p.tipo === "dup", g = eng(p); return { fc1: d || g && sim(p.ef), fc2: d || g && sim(p.et), fl1: d || g && sim(p.ee), fl2: d || g && sim(p.ed) }; }
+  function lam(p) { var g = grosso(p), c = (sim(p.fc1) && !g.fc1 ? 1 : 0) + (sim(p.fc2) && !g.fc2 ? 1 : 0), l = (sim(p.fl1) && !g.fl1 ? 1 : 0) + (sim(p.fl2) && !g.fl2 ? 1 : 0); return c || l ? "LAM" + (c ? " " + c + "C" : "") + (l ? " " + l + "L" : "") : "NÃO LAMINAR"; }
+  function lamOk(s) { return { "LAM 1C": 1, "LAM 2C": 1, "LAM 1C 1L": 1, "LAM 2C 1L": 1, "LAM 1C 2L": 1, "LAM 2C 2L": 1, "LAM 1L": 1, "LAM 2L": 1, "NÃO LAMINAR": 1 }[s] ? s : "LAM 2C 2L"; }
+  function eng(p) { return p.tipo === "eng"; }
+  T.chapa = {
+    n: "Chapa", em: "parede", mov: true, solta: true, semLetra: true, chao: false, ic: '<path d="M3 9l6-4h12l-6 4zM3 9v2h12V9M15 11l6-4V5"/>',
+    tit: function (p) { return nomeDe(p); }, sub: function (p) { return espTxt(p); },
+    padrao: function () { return { nome: "", tipo: "sim", comp: 1000, larg: 400, esp: 18, sobra: 0, tira: 80, ef: 1, et: 1, ee: 1, ed: 1, cor: "frente", fc1: 1, fc2: 1, fl1: 1, fl2: 1, pos: "CEL", ang: 0, dw: 0 }; },
+    campos: [["nome", "Nome", "texto"], ["tipo", "Tipo", [["sim", "Simples"], ["eng", "Engrossada"], ["dup", "Duplada"]]], ["comp", "Comprimento (mm)", 50], ["larg", "Largura (mm)", 50], ["esp", "Espessura de cada chapa", ESP],
+      ["sobra", "Sobra para esquadrejar depois de colar (mm)", 5, function (p) { return p.tipo === "dup"; }],
+      ["tira", "Largura do engrosso (mm)", 10, eng], ["ef", "Engrosso na frente", "sim", eng], ["et", "Engrosso atrás", "sim", eng], ["ee", "Engrosso na esquerda", "sim", eng], ["ed", "Engrosso na direita", "sim", eng],
+      ["cor", "Cor", [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]]], ["fita", "Fita nos lados", "fitas"], ["pos", "Posição", POS], ["dw", "Distância da parede (mm)", 50]],
+    calc: function (p) {
+      var R = C.novo(), A = v(p.comp, 1000), B = v(p.larg, 400), e = v(p.esp, 18), n = nomeDe(p), c = p.cor === "caixa" ? "caixa" : "frente", dup = p.tipo === "dup", en = eng(p), E = dup || en ? 2 * e : e, pos = /^(CEL|LEC|CLE|LCE|ELC|ECL)$/.test(p.pos) ? p.pos : "CEL", L = lamOk(lam(p)), pp = c === "frente" ? "frente" : "caixa";
+      if (A < 20 || B < 20) { R.avisos.push("As medidas ficam pequenas demais."); A = Math.max(20, A); B = Math.max(20, B); }
+      var t = { C: A, L: B, E: E }; R.tam = [t[pos[0]], t[pos[1]], t[pos[2]]];
+      function cx(c0, c1, l0, l1, e0, e1, nm) { var q = { C: [c0, c1], L: [l0, l1], E: [e0, e1] }, a = q[pos[0]], b = q[pos[1]], d = q[pos[2]]; R.cx(a[0], a[1], b[0], b[1], d[0], d[1], c, nm); }
+      if (dup) {
+        var s = Math.max(0, v(p.sobra, 0)); R.pc(n, 2, A + s, B + s, e, c, "NÃO LAMINAR", pp); cx(0, A, 0, B, 0, e, n); cx(0, A, 0, B, e, 2 * e, n);
+        
+        R.info.push("Duas peças iguais coladas: " + espTxt(p)); if (s) R.info.push("Corte com " + t1(s) + " mm de sobra. Medida final " + t1(A) + " × " + t1(B)); R.sobra = s;
+      } else {
+        R.pc(n, 1, A, B, e, c, L, pp); cx(0, A, 0, B, E - e, E, n);
+        if (en) {
+          var w = Math.max(10, v(p.tira, 80)), f = sim(p.ef), tr = sim(p.et), es = sim(p.ee), di = sim(p.ed), l0 = tr ? w : 0, l1 = B - (f ? w : 0), ns = n + " engrosso", sd = n + " engrosso lado";
+          if (l1 - l0 < 0 || (es ? w : 0) + (di ? w : 0) > A) { R.avisos.push("O engrosso não cabe: diminua a largura dele."); return R; }
+          R.pc(ns, (f ? 1 : 0) + (tr ? 1 : 0), A, w, e, c, "NÃO LAMINAR", pp); if (f) cx(0, A, B - w, B, 0, e, ns); if (tr) cx(0, A, 0, w, 0, e, ns);
+          R.pc(sd, (es ? 1 : 0) + (di ? 1 : 0), l1 - l0, w, e, c, "NÃO LAMINAR", pp); if (es) cx(0, w, l0, l1, 0, e, sd); if (di) cx(A - w, A, l0, l1, 0, e, sd);
+          R.info.push("Espessura " + espTxt(p)); if (!f && !tr && !es && !di) R.avisos.push("Escolha pelo menos um lado para o engrosso.");
+        }
+      }
+      var g = grosso(p), m = ((sim(p.fc1) && g.fc1 ? A : 0) + (sim(p.fc2) && g.fc2 ? A : 0) + (sim(p.fl1) && g.fl1 ? B : 0) + (sim(p.fl2) && g.fl2 ? B : 0)) / 1000;
+      R.notas = [espTxt(p)]; if (m) { R.ferr.push(["M. fita " + cor(c) + r1(2 * e) + "mm — fita " + (window.__fitaEsp ? window.__fitaEsp(c) : 1) + "mm", r1(m * 100) / 100]); R.notas.push("fita de " + t1(2 * e) + " mm depois de colar"); R.info.push("Fita de " + t1(2 * e) + " mm nos lados grossos, depois de colar: " + t1(m) + " m"); } if (R.sobra) R.notas.push("medida final " + t1(A) + " × " + t1(B));
+      if (Math.max(A, B) > 2730 || Math.min(A, B) > 1810) R.avisos.push("Passa de uma chapa (2750 × 1830). Divida em duas peças.");
+      return R;
+    }
+  };
+
+  /* módulo de cozinha solto da parede: mesmas peças do módulo normal, mas pode girar e ficar no meio do ambiente */
+  T.mod = {
+    n: "Módulo solto", em: "parede", mov: true, solta: true, chao: false, ic: '<path d="M4 5h16v14H4zM12 5v14"/>',
+    tit: function (p) { return p.tit || "Módulo solto"; },
+    padrao: function () { return { l: "balcao", tok: "2 portas", tit: "2 portas", larg: 800, alt: 700, prof: 550, ang: 0, dw: 0 }; },
+    campos: [["larg", "Largura (mm)", 50], ["alt", "Altura da caixa (mm)", 50], ["prof", "Profundidade, sem a porta (mm)", 50], ["dw", "Distância da parede (mm)", 50]],
+    calc: function (p) {
+      var R = C.novo(), q = window.__modSolto && window.__modSolto(p); R.tam = [v(p.larg, 800), v(p.alt, 700), v(p.prof, 550) + 18]; if (!q) { R.avisos.push("Este módulo não tem lista de peças com essa medida."); return R; }
+      R.tam = q.tam; q.pecas.forEach(function (x) { R.pecas.push(x); }); q.cx.forEach(function (b) { R.caixas.push(b); }); q.ferr.forEach(function (f) { R.ferr.push(f); }); q.pux.forEach(function (b) { R.caixas.push(b); }); return R;
+    }
+  };
+
+  /* ---------- giro no piso (qualquer ângulo) ----------
+     As caixas continuam nas medidas da peça; R.rot diz como girar no desenho e R.tam vira o espaço que ela ocupa. */
+  var calc0 = C.calc;
+  C.calc = function (c, ctx) {
+    var R = calc0(c, ctx), a = ((v(c.p && c.p.ang, 0) % 360) + 360) % 360; if (!T[c.t] || !T[c.t].mov || !R.tam) return R;
+    R.dw = Math.max(0, v(c.p.dw, 0)); if (!a) return R;
+    var g = a * Math.PI / 180, W = R.tam[0], D = R.tam[2], co = Math.cos(g), se = Math.sin(g); if (Math.abs(co) < 1e-9) co = 0; if (Math.abs(se) < 1e-9) se = 0;
+    var Wa = Math.abs(W * co) + Math.abs(D * se), Da = Math.abs(W * se) + Math.abs(D * co); R.tam0 = R.tam.slice(); R.tam = [Wa, R.tam[1], Da]; R.rot = { a: a, co: co, se: se, W: W, D: D, Wa: Wa, Da: Da };
+    R.pt = function (x, d) { var u = x - W / 2, k = d - D / 2; return [Wa / 2 + u * co - k * se, Da / 2 + u * se + k * co]; }; return R;
+  };
+  /* gira 90 graus em volta de um eixo: "piso" (em pé, visto de cima), "frente" (visto de frente) ou "tomba" (para a frente) */
+  C.gira = function (c, eixo, s) {
+    var p = c.p; if (c.t !== "chapa") { if (eixo !== "piso") return false; p.ang = ((v(p.ang, 0) + (s || 90)) % 360 + 360) % 360; return true; }
+    if (eixo === "piso" && v(p.ang, 0) % 180) { p.ang = 0; return true; }
+    var q = String(p.pos || "CEL"); p.pos = eixo === "piso" ? q[2] + q[1] + q[0] : eixo === "frente" ? q[1] + q[0] + q[2] : q[0] + q[2] + q[1]; return true;
+  };
+  C.podeGirar = function (c) { return !!T[c.t] && !!T[c.t].mov && c.t !== "led"; };
+  C.nomePos = function (p) { return (POS.filter(function (q) { return q[0] === p.pos; })[0] || POS[0])[1]; };
+  C.espTxt = espTxt;
+
+  /* ---------- biblioteca ---------- */
+  Object.assign(C.LIB, { ch1: { t: "chapa", n: "Chapa", p: {}, z: 700 }, ch2: { t: "chapa", n: "Chapa engrossada", p: { tipo: "eng" }, z: 700 }, ch3: { t: "chapa", n: "Chapa duplada", p: { tipo: "dup" }, z: 700 } });
+  C.G.forEach(function (g) {
+    if (g[0] === "comp") g[2].unshift(["chapas", "Chapas", ["ch1", "ch2", "ch3"], "Vira tampo, lateral, prateleira ou rodapé. Dê o nome, a medida e gire como precisar."]);
+    g[2].forEach(function (s) { if (Array.isArray(s[2])) s[2] = s[2].filter(function (x) { return x !== "engr" && x !== "m1" && x !== "m2"; }); if (s[0] === "mesas") s[1] = "Nichos e estantes"; });
+  });
+})();

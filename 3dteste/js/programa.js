@@ -118,7 +118,8 @@
     paraMoveis(); if (lim(r.obra) && lim(r.ambiente)) { salvar(null, true); window.__deskApi.hr(); } else salvar(function () { window.__deskApi.hr(); });
   }
 
-  window.__progProduzir = function () { if (!temMovel(room())) { if (paraMoveis()) aviso("Coloque os móveis no ambiente para produzir."); return; } if (paraMoveis()) window.__deskApi.Kr("prod"); };
+  window.__progProduzir = function () { if (!temMovel(room())) { if (paraMoveis()) aviso("Coloque os móveis no ambiente para produzir."); return; } if (!paraMoveis()) return; var l = window.__deskApi.probs(), ir = function () { window.__deskApi.Kr("prod"); }; if (!l.length) { ir(); return; }
+    janela("Confira antes de produzir", function (c, fecha) { c.appendChild(el("p", "", l.length > 1 ? "Estes pontos podem deixar a lista de corte errada ou incompleta:" : "Este ponto pode deixar a lista de corte errada ou incompleta:")); var u = el("ul", "pg-prob"); l.slice(0, 8).forEach(function (x) { u.appendChild(el("li", "", x)); }); if (l.length > 8) u.appendChild(el("li", "", "e mais " + (l.length - 8) + ".")); c.appendChild(u); c.appendChild(bt("Voltar e corrigir", "pg-bt", fecha)); c.appendChild(bt("Produzir mesmo assim", "pg-b2", function () { fecha(); ir(); })); }); };
 
   /* ---------- barra do topo ---------- */
   var dk = document.querySelector("#pjDesk .dk-top"), nome, est, bS, bV;
