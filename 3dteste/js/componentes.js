@@ -80,8 +80,8 @@
       }
     },
     prat: {
-      n: "Prateleiras e colmeia", em: "modulo", dentro: true, ic: '<path d="M4 4h16v16H4zM4 9.500h16M4 14.500h16M12 4v16"/>',
-      padrao: function (c) { return { n: c.H < 500 ? 1 : c.H < 1000 ? 2 : 4, col: 2, alt: Math.round(c.H - (c.usado || 0)), base: Math.round(c.usado || 0), recuo: 5, esp: espP("e"), tirar: 1 }; },
+      n: "Colmeia ou prateleiras avulsas", em: "modulo", dentro: true, ic: '<path d="M4 4h16v16H4zM4 9.500h16M4 14.500h16M12 4v16"/>',
+      padrao: function (c) { return { n: c.H < 500 ? 1 : c.H < 1000 ? 2 : 4, col: 1, alt: Math.round(c.H - (c.usado || 0)), base: Math.round(c.usado || 0), recuo: 5, esp: espP("e"), tirar: 1 }; },
       campos: [["vao", "Em qual vão", function (p, c) { return [["0", "Todos"]].concat(vaosOp(c)); }, function (p, c) { return !!c.vs; }], ["n", "Prateleiras", "qtd", 0, 12], ["col", "Colmeia", [["1", "Sem"], ["2", "2 colunas"], ["3", "3 colunas"], ["4", "4 colunas"], ["5", "5 colunas"]]], ["alt", "Altura ocupada (mm)", 10], ["base", "Distância do fundo do módulo (mm)", 10], ["recuo", "Recuo da colmeia (mm)", 5, function (p) { return +p.col > 1; }], ["esp", "Espessura", ESPS], ["tirar", "Tirar as prateleiras do módulo", "sim"]],
       calc: function (p, c) {
         var R = novo(), e = v(p.esp, 18), n = Math.max(0, Math.round(v(p.n, 3))), k = Math.max(1, Math.round(v(p.col, 1))), H = v(p.alt, c.H), z = c.zi + v(p.base, 0), F0 = c.espFundo + 1, P = c.D - 10 - F0, vao = (H - n * e) / (n + 1), lv = (c.L - (k - 1) * e) / k, i, j, rc = k > 1 ? v(p.recuo, 5) : 0;

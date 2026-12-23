@@ -205,14 +205,20 @@ window.__construir3d = function (E) {
 
   /* ---------- arrastar paredes ---------- */
   function passo(x) { return Math.round(x / 10) * 10; }
-  K.down = function (ev) { // devolve true quando o dedo pegou alguma coisa
+  K.down = function (ev, dedo) { // devolve true quando o dedo pegou alguma coisa
     if (ev.button > 0) return false; var o = pega(ev);
     if (!o && !room().paredes.length) { if (painel !== "par") return false; var p = noPiso(ev); if (!p) return false; o = { t: "primeira", p: p.map(function (v) { return Math.round(v / 100) * 100; }) }; }
     if (o) { arr = { k: "par", o: o, F: foto(), S: ler(), x: ev.clientX, y: ev.clientY, p0: noPiso(ev) }; return true; }
-    var it = itemEm(ev); if (it) { arr = { k: "item", de: it, F: foto(), x: ev.clientX, y: ev.clientY }; return true; }
+    var it = itemEm(ev); if (it && dedo && !(itSel && itSel.wid === it.wid && itSel.g === it.g && itSel.i === it.i)) return false; // com o dedo: toque para escolher, depois arraste
+    if (it) { arr = { k: "item", de: it, F: foto(), x: ev.clientX, y: ev.clientY }; return true; }
     return false;
   };
   K.pegarNovo = function (k, ev) { arr = { k: "item", novo: k, F: foto(), on: true, x: ev.clientX, y: ev.clientY }; sel = itSel = null; K.move(ev); };
+  var manual = false; // no celular o painel só abre quando a pessoa pede
+  K.escolhido = function () { if (arr) return ""; var it = alvoItem(); return it ? nome(it.t.g, it.t.o) : sel ? "Parede " + sel : ""; };
+  K.configurar = function () { manual = true; mostra(); };
+  function tiraItem(q, g, i) { var F = foto(); q[g].splice(i, 1); itSel = null; sel = null; manual = false; painel = "itens"; fixar(F); if (E.cel()) { E.lado.hidden = true; E.marcar(); } A.Ga("Excluído. Dá para desfazer."); }
+  K.excluir = function () { var it = alvoItem(); if (it) tiraItem(it.s.w, itSel.g, itSel.i); else if (sel) apagar(sel); };
   K.arrastando = function () { return !!arr; };
   var fila = 0, ult = null;
   K.move = function (ev) {
@@ -258,7 +264,7 @@ window.__construir3d = function (E) {
     var F = arr.F, b, g, o, off, a, txt, ruim = false; volta(F);
     if (arr.novo) { b = novoItem(arr.novo); g = b.g; o = b.o; } else { var q0 = parede(arr.de.wid); g = arr.de.g; o = q0[g].splice(arr.de.i, 1)[0]; if (arr.tam == null) arr.tam = 1; }
     a = E.naParede(ev); arr.pronto = null;
-    if (E.noLixo(ev) && !arr.novo) { arr.pronto = { tirar: 1 }; txt = "Solte para tirar"; ruim = true; }
+    if (E.noLixo(ev) && !arr.novo) { arr.pronto = { tirar: 1 }; txt = "Solte para excluir"; ruim = true; }
     else if (!a) { volta(F); txt = nome(g, o) + " · leve até uma parede"; }
     else {
       var q = parede(a.s.w.id), L = a.s.len, H = altura(q); if (g === "estr" && o.t === "viga" && arr.novo) { o.x0 = 0; o.comp = Math.round(L); o.fundo = H - 300; }
@@ -280,23 +286,23 @@ window.__construir3d = function (E) {
     if (!arr) return; if (fila) { cancelAnimationFrame(fila); fila = 0; } var a = arr;
     if (!a.on) { arr = null; E.semTag(); if (!cancela) K.tap(ev, a); return; }
     if (!cancela) faz({ clientX: ev.clientX, clientY: ev.clientY, pointerType: ev.pointerType }); var r = a.pronto; arr = null; E.semTag();
-    if (cancela || !r) { volta(a.F); E.draw(); mostra(); return; }
+    manual = false; if (cancela || !r) { volta(a.F); E.draw(); mostra(); return; }
     if (a.k === "par") {
       if (r.nova != null) { var q = room().paredes[r.nova]; sel = null; itSel = null; A.Ra.wid = q.id; painel = "par"; digito = null; fixar(a.F, r.dx); enquadra(); if (r.fechou) A.Ga("Ambiente fechado. Toque em uma parede para acertar a medida, ou arraste portas e janelas."); }
       else { sel = sel && r.mapa[sel] || sel; fixar(a.F, r.dx); cabeNaTela(); } return;
     }
-    if (r.tirar) { itSel = null; painel = "itens"; fixar(a.F); A.Ga("Tirado. Dá para desfazer."); return; }
+    if (r.tirar) { itSel = null; painel = "itens"; fixar(a.F); A.Ga("Excluído. Dá para desfazer."); return; }
     if (r.com) { volta(a.F); E.draw(); mostra(); A.Ga("Não coloquei: ficaria em cima de " + nome(r.com.g, r.com.o).toLowerCase() + "."); return; }
     itSel = { wid: r.wid, g: r.g, i: r.i }; sel = null; painel = "item"; fixar(a.F);
   };
   K.tap = function (ev, a) {
     if (a && a.k === "par" && a.o.t === "primeira") { A.Ga("Arraste o dedo no piso para puxar a primeira parede."); return; }
-    var it = a && a.k === "item" ? a.de : itemEm(ev);
+    manual = false; var it = a && a.k === "item" ? a.de : itemEm(ev);
     if (it) { itSel = { wid: it.wid, g: it.g, i: it.i }; sel = null; painel = "item"; }
     else { var id = paredeEm(ev); itSel = null; sel = id; painel = id ? "parede" : room().paredes.length ? (painel === "itens" ? "itens" : "par") : "par"; if (id) { A.Ra.wid = id; A.io(); if (E.oculta(id)) { E.cam().wid = id; E.vista("iso"); } } }
     E.cam().wid = A.Ra.wid; mostra(); E.pintar();
   };
-  K.escolher = function (id) { sel = id; itSel = null; painel = "parede"; mostra(); };
+  K.escolher = function (id) { manual = false; sel = id; itSel = null; painel = "parede"; mostra(); };
 
   /* ---------- pintar por cima do 3D ---------- */
   K.pintar = function (b, hid) {
@@ -336,7 +342,7 @@ window.__construir3d = function (E) {
   var IC = { par: '<path d="M3 20V8l9-4 9 4v12M3 8l9 4 9-4M12 12v9"/>', itens: '<path d="M4 3h7v18H4zM9 12h.5M14 6h7v7h-7zM17.500 6v7"/>', aj: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', mais: '<path d="M5 12h.5M12 12h.5M19 12h.5"/><circle cx="12" cy="12" r="9"/>', undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/>', redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5 5 0 0 0 0 10h3"/>' };
   var barra = f("div", "d3-tools"), bt = {}, bU, bR; barra.setAttribute("role", "toolbar"); barra.setAttribute("aria-label", "Ferramentas do ambiente"); K.barra = barra;
   function bot(k, t, fn, c) { var b = f("button", "d3-t" + (c || "")); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + "</svg>"; b.appendChild(f("span", "", t)); b.addEventListener("click", fn); barra.appendChild(b); return b; }
-  [["par", "Paredes"], ["itens", "Portas e pontos"], ["aj", "Ajustes"], ["mais", "Mais"]].forEach(function (x) { bt[x[0]] = bot(x[0], x[1], function () { sel = itSel = null; painel = x[0]; mostra(); E.pintar(); }); });
+  [["par", "Paredes"], ["itens", "Portas e pontos"], ["aj", "Ajustes"], ["mais", "Mais"]].forEach(function (x) { bt[x[0]] = bot(x[0], x[1], function () { manual = false; if (painel === x[0] && !E.lado.hidden && E.cel()) E.lado.hidden = true; else E.lado.hidden = false; sel = itSel = null; painel = x[0]; mostra(); E.pintar(); }); });
   bU = bot("undo", "Desfazer", K.desfazer, " sep"); bR = bot("redo", "Refazer", K.refazer); bU.disabled = bR.disabled = true;
   function nota(b, t, c) { b.appendChild(f("p", "rm-note" + (c ? " " + c : ""), t)); }
   function num(b, t, v, fn, st, k) {
@@ -354,6 +360,7 @@ window.__construir3d = function (E) {
     if (painel === "parede" && !sel) painel = "par"; if (painel === "item" && !itSel) painel = "itens";
     Object.keys(bt).forEach(function (k) { bt[k].setAttribute("aria-pressed", k === painel || k === "par" && painel === "parede" || k === "itens" && painel === "item"); }); hist();
     if (painel === "par") { tit = "Paredes"; pPar(b, r, n); } else if (painel === "parede") { tit = "Parede " + sel; pParede(b, r, n); } else if (painel === "itens") { tit = "Portas e pontos"; pItens(b, n); } else if (painel === "item") { var it = alvoItem(); tit = nome(it.t.g, it.t.o); pItem(b, it); } else if (painel === "aj") { tit = "Ajustes"; pAj(b, r); } else { tit = "Mais"; pMais(b, n); }
+    if (E.cel() && (painel === "item" || painel === "parede")) E.lado.hidden = !manual;
     var sq = parede(A.Ra.wid), tt = document.getElementById("dkTitle"); tt.textContent = sq ? "Parede " + sq.id + " · " + mm(w(sq.largura)) + " mm" : ""; E.titulo(tit); E.lado.classList.toggle("mods", painel === "itens" || painel === "par"); if (mostra.ant === painel + (sel || "")) b.scrollTop = rol; else b.scrollTop = 0; mostra.ant = painel + (sel || "");
   }
   K.mostra = mostra;
@@ -399,8 +406,12 @@ window.__construir3d = function (E) {
   function pItens(b, n) {
     if (!n) { nota(b, "Crie as paredes primeiro. Depois arraste portas e janelas para elas."); return; }
     nota(b, "Arraste para a parede. Um toque coloca na parede " + A.Ra.wid + "."); var s = f("div", "dk-strip c3-strip"); Object.keys(ITENS).forEach(function (k) { var t = f("button", "dk-th"); t.type = "button"; t.dataset.it = k; t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" class="cp-ic">' + ITENS[k].ic + "</svg>"; t.appendChild(f("span", "", ITENS[k].n)); E.puxar(t, function (ev) { K.pegarNovo(k, ev); }, function () { noMeio(k); }); s.appendChild(t); }); b.appendChild(s);
+    var lst = f("div", "c3-lst"); E.segs().forEach(function (sg) { todos(sg.w, sg.len).forEach(function (t) { // o que já foi colocado: escolher ou excluir direto, mesmo quando está repetido no mesmo lugar
+      var d = f("div"), n1 = nome(t.g, t.o), x = A.ma("Excluir", "dk-del", function () { tiraItem(parede(sg.w.id), t.g, t.i); }); x.setAttribute("aria-label", "Excluir " + n1.toLowerCase() + " da parede " + sg.w.id);
+      d.appendChild(A.ma(n1 + " · parede " + sg.w.id + " · " + mm(t.c.x0) + " da esquerda", "", function () { A.Ra.wid = sg.w.id; sel = null; itSel = { wid: sg.w.id, g: t.g, i: t.i }; painel = "item"; A.io(); mostra(); E.pintar(); })); d.appendChild(x); lst.appendChild(d); }); });
+    if (lst.children.length) { b.appendChild(f("span", "rm-ang-t", "Já colocados")); b.appendChild(lst); }
   }
-  function noMeio(k) { // toque simples: primeiro lugar livre perto do meio da parede escolhida
+  function noMeio(k) { manual = false; // toque simples: primeiro lugar livre perto do meio da parede escolhida
     var F = foto(), q = parede(A.Ra.wid), s = E.segs().filter(function (x) { return x.w === q || x.w.id === A.Ra.wid; })[0]; if (!q || !s) return; var L = s.len, H = altura(q), b = novoItem(k), g = b.g, o = b.o; if (o.t === "viga") { o.x0 = 0; o.comp = Math.round(L); o.fundo = H - 300; }
     var c = cx(q, L, g, o), lw = c.x1 - c.x0, z = Math.max(0, Math.min(H - (c.z1 - c.z0), c.z0)), m = (L - lw) / 2; if (lw > L + 1) { A.Ga(nome(g, o) + " não cabe na parede " + q.id + "."); return; } (q[g] || (q[g] = [])).push(o);
     for (var d = 0; d <= m + 50; d += 50) for (var y = 1; y >= -1; y -= 2) { var x = Math.max(0, Math.min(L - lw, m + d * y)); poe(q, L, g, o, x, doPiso(g, o) ? (g === "aberturas" ? 0 : null) : z); if (!bate(q, L, g, o)) { itSel = { wid: q.id, g: g, i: q[g].length - 1 }; sel = null; painel = "item"; fixar(F); if (E.oculta(q.id)) E.vista("iso"); return; } }
@@ -417,8 +428,8 @@ window.__construir3d = function (E) {
     num(b, "Da esquerda" + ate, c.x0 + m, function (x) { muda(function (y) { poe(q, L, g, y, x - m, null); }); }, 10, "esq"); num(b, "Da direita" + ate, L - c.x1 + m, function (x) { muda(function (y) { poe(q, L, g, y, L - x + m - lw, null); }); }, 10);
     if (g !== "estr" && !o.chao) { var hz = pt ? (c.z1 - c.z0) / 2 : 0; num(b, "Do piso" + (pt ? " até o centro (mm)" : o.tipo === "janela" ? " até a janela (mm)" : " (mm)"), c.z0 + hz, function (x) { muda(function (y) { if (pt) y.z = Math.round(x); else y.peitoril = Math.round(x); }); }, 10); }
     if (g === "aberturas" && o.tipo === "porta" && !o.vao) { esc2(b, "Abre para", [["dentro", "Dentro"], ["fora", "Fora"]], o.abre || "dentro", function (k) { muda(function (y) { y.abre = k; }); }); esc2(b, "Dobradiça (olhando de dentro)", [["esq", "Esquerda"], ["dir", "Direita"]], o.lado || "esq", function (k) { muda(function (y) { y.lado = k; }); }); }
-    linha(b, A.ma("Duplicar", "", function () { var F = foto(), n = cl(o); delete n.tag; q[g].push(n); for (var x = c.x1 + 50; x + lw <= L; x += 50) { poe(q, L, g, n, x, null); if (!bate(q, L, g, n)) { itSel = { wid: ref.wid, g: g, i: q[g].length - 1 }; fixar(F); return; } } volta(F); mostra(); A.Ga("Não cabe outro à direita."); }), A.ma("Tirar", "dk-del", function () { var F = foto(); q[g].splice(ref.i, 1); itSel = null; painel = "itens"; fixar(F); }));
-    linha(b, A.ma("Pronto", "primary", function () { itSel = null; painel = "itens"; mostra(); E.pintar(); }));
+    linha(b, A.ma("Duplicar", "", function () { var F = foto(), n = cl(o); delete n.tag; q[g].push(n); for (var x = c.x1 + 50; x + lw <= L; x += 50) { poe(q, L, g, n, x, null); if (!bate(q, L, g, n)) { itSel = { wid: ref.wid, g: g, i: q[g].length - 1 }; fixar(F); return; } } volta(F); mostra(); A.Ga("Não cabe outro à direita."); }), A.ma("Excluir", "dk-del", function () { tiraItem(q, g, ref.i); }));
+    linha(b, A.ma("Pronto", "primary", function () { itSel = null; manual = false; painel = "itens"; mostra(); if (E.cel()) E.lado.hidden = true; E.pintar(); }));
   }
   function pAj(b, r) {
     num(b, "Pé-direito de todas as paredes (mm)", w(r.altura) || 2600, function (x) { if (x < 1000 || x > 9000) { mostra(); return; } var F = foto(); r.altura = String(Math.round(x)); r.paredes.forEach(function (q) { q.altura = String(Math.round(x)); }); fixar(F); }, 50);

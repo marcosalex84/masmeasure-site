@@ -80,7 +80,7 @@
     n: "Módulo solto", em: "parede", mov: true, solta: true, chao: false, ic: '<path d="M4 5h16v14H4zM12 5v14"/>',
     tit: function (p) { return p.tit || "Módulo solto"; },
     padrao: function () { return { l: "balcao", tok: "2 portas", tit: "2 portas", larg: 800, alt: 700, prof: 550, ang: 0, dw: 0 }; },
-    campos: [["larg", "Largura (mm)", 50], ["alt", "Altura da caixa (mm)", 50], ["prof", "Profundidade, sem a porta (mm)", 50], ["dw", "Distância da parede (mm)", 50]],
+    campos: [["larg", "Largura (mm)", 50], ["alt", "Altura da caixa (mm)", 50], ["prof", "Profundidade, sem a porta (mm)", 50], ["np", "Prateleiras", [["", "Padrão"], ["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"]], function (p) { return /porta|nicho|bascul/.test(p.tok); }], ["dw", "Distância da parede (mm)", 50]],
     calc: function (p) {
       var R = C.novo(), q = window.__modSolto && window.__modSolto(p); R.tam = [v(p.larg, 800), v(p.alt, 700), v(p.prof, 550) + 18]; if (!q) { R.avisos.push("Este módulo não tem lista de peças com essa medida."); return R; }
       R.tam = q.tam; q.pecas.forEach(function (x) { R.pecas.push(x); }); q.cx.forEach(function (b) { R.caixas.push(b); }); q.ferr.forEach(function (f) { R.ferr.push(f); }); q.pux.forEach(function (b) { R.caixas.push(b); }); return R;
