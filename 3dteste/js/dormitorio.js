@@ -10,7 +10,7 @@
   function r1(x) { return Math.round(x * 10) / 10; }
   function t1(x) { return String(r1(x)).replace(".", ","); }
   function sim(x) { return !!+x || x === true; }
-  function cfg() { return window.__cfgMov ? window.__cfgMov() : { e: 18, ef: 6, eF: 18, sb: 4, fg: 4, gi: 50, reb: true, corr: "tele", pux: "barra" }; }
+  function cfg() { return window.__cfgMov ? window.__cfgMov() : { e: 18, ef: 6, eF: 18, sb: 4, fg: 4, gi: 50, cr: 70, reb: true, corr: "tele", pux: "barra" }; }
 
   /* Recobrimento das portas (regra geral do Marcos, para todo móvel): a sobra é o que aparece da chapa.
      Sobra 4 e chapa 18: dobradiça reta recobre 14 da lateral; duas portas na mesma divisória, dobradiça curva, recobrem 7 cada e sobram 4 no meio.
@@ -83,15 +83,22 @@
     c.push(a + L); for (var i = 1; i < c.length; i++) { R.pc("fundo", 1, H, c[i] - c[i - 1], k.ef, "caixa", "NÃO LAMINAR", "fundo"); R.cx(c[i - 1], c[i] - .5, z, z + H, 0, k.ef, "caixa", "fundo"); }
   }
   function gaveta(R, q, k) { // q: xa, xb (vão por dentro), fx0, fx1, z0, z1 (frente), d (plano da frente), prof, cor, pre
-    var e = k.e, pg = TRI.filter(function (t) { return t <= q.prof - 20; }).pop() || 250, fr = q.z1 - q.z0, corpo = fr - 30, fk = k.corr === "invis" ? 12 : 26, tr = 0, pre = q.pre || "", nc = q.al || q.ar ? Math.max(0, Math.ceil(((q.al || q.ar) - fk / 2 - 1.5) / e)) : 0, ca = q.al ? nc * e : 0, cb = q.ar ? nc * e : 0, x0 = q.xa + ca + fk / 2, x1 = q.xb - cb - fk / 2, z = q.z0 + 15, b = q.d; tr = x1 - x0 - 2 * e; // ca/cb: calço de chapa entre a lateral e a corrediça, no lado da dobradiça
+    var e = k.e, pg = TRI.filter(function (t) { return t <= q.prof - 20; }).pop() || 250, fr = q.z1 - q.z0, corpo = fr - 30, fk = k.corr === "invis" ? 12 : 26, tr = 0, pre = q.pre || "", ca = q.al || 0, cb = q.ar || 0, x0 = q.xa + ca + fk / 2, x1 = q.xb - cb - fk / 2, z = q.z0 + 15, b = q.d; tr = x1 - x0 - 2 * e; // ca/cb: calço entre a lateral e a corrediça, no lado da dobradiça (as tiras saem em calcos)
     if (corpo < 60 || tr < 80) { R.ruim = 1; return; }
     R.pc("frente_gav" + pre, 1, fr, q.fx1 - q.fx0, k.eF, q.cor, "LAM 2C 2L", "frente"); R.pc("lat_gav" + pre, 2, pg, corpo, e, "caixa"); R.pc("trav_gav" + pre, 2, tr, corpo - 20, e, "caixa"); R.pc("fundo_gav" + pre, 1, pg, tr + 35, k.ef, "caixa", "NÃO LAMINAR", "fundo");
     R.ferr.push([(k.corr === "invis" ? "trilho invisível " : "trilho telescópico ") + pg + "mm", 1]);
-    var hc = Math.min(100, corpo); if (ca || cb) R.pc("calco_gav" + pre, (ca ? nc : 0) + (cb ? nc : 0), pg, hc, e, "caixa"); if (ca) R.cx(q.xa, q.xa + ca, z + (corpo - hc) / 2, z + (corpo + hc) / 2, b - pg, b, "caixa", "calco_gav" + pre); if (cb) R.cx(q.xb - cb, q.xb, z + (corpo - hc) / 2, z + (corpo + hc) / 2, b - pg, b, "caixa", "calco_gav" + pre);
     R.cx(q.fx0, q.fx1, q.z0, q.z1, b, b + k.eF, q.cor, "frente_gav" + pre);
     R.cx(x0, x0 + e, z, z + corpo, b - pg, b, "caixa", "lat_gav" + pre); R.cx(x1 - e, x1, z, z + corpo, b - pg, b, "caixa", "lat_gav" + pre);
     R.cx(x0 + e, x1 - e, z + 15, z + corpo - 5, b - pg, b - pg + e, "caixa", "trav_gav" + pre); R.cx(x0 + e, x1 - e, z + 15, z + corpo - 5, b - e, b, "caixa", "trav_gav" + pre); R.cx(x0 + e, x1 - e, z + 5, z + 5 + k.ef, b - pg, b, "caixa", "fundo_gav" + pre);
-    if (q.pux !== false) puxa(R, k, (q.fx0 + q.fx1) / 2, k.pux === "ponto" || k.pux === "concha" || fr < 130 ? (q.z0 + q.z1) / 2 : q.z1 - 45, b + k.eF, false, (q.fx1 - q.fx0) * .6, q.z1);
+    if (q.pux !== false) puxa(R, k, (q.fx0 + q.fx1) / 2, k.pux === "ponto" || k.pux === "concha" || fr < 130 ? (q.z0 + q.z1) / 2 : q.z1 - 45, b + k.eF, false, (q.fx1 - q.fx0) * .6, q.z1); return pg;
+  }
+  /* Calço da gaveta interna atrás de porta de abrir (regra do Marcos): tiras de 80 em pé, na altura do gaveteiro, duas parafusadas uma na outra (36 mm).
+     Só no lado da dobradiça: um par na frente, 70 mm para trás da frente das gavetas, e um par atrás, no fim da corrediça. */
+  var TIRA = 80;
+  function tiras(k) { return Math.ceil(35 / k.e); }
+  function calcos(R, k, xa, xb, al, ar, z, h, b, pg) {
+    var nt = tiras(k), f1 = b + k.eF - k.cr, f0 = f1 - TIRA, t0 = b - pg, t1f = t0 + TIRA; if (!al && !ar) return; if (t1f > f0) R.avisos.push("Os dois calços da gaveta se encostam: a corrediça é curta para o recuo de " + t1(k.cr) + " mm.");
+    R.pc("calco_gav_int", ((al ? 1 : 0) + (ar ? 1 : 0)) * 2 * nt, h, TIRA, k.e, "caixa", "LAM 1C"); [[al, xa], [ar, xb - ar]].forEach(function (q) { if (q[0]) for (var i = 0; i < nt; i++) { R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, f0, f1, "caixa", "calco_gav_int"); R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, t0, t1f, "caixa", "calco_gav_int"); } });
   }
   function puxa(R, k, x, z, d, vert, lim, borda, nm) { pux(k.pux === "cava" ? "barra" : k.pux, x, z, d, vert, lim, borda).forEach(function (b) { R.cx(b[0], b[1], b[2], b[3], b[4], b[5], "pux", nm || "puxador"); }); if (k.pux === "toque") R.ferr.push(["Fecho-toque", 1]); else if (k.pux !== "cava") R.ferr.push(["Puxador", 1]); }
   function chapa(R, a, b, oq) { if (Math.min(a, b) > 1810 || Math.max(a, b) > 2730) R.avisos.push(oq + " passa de uma chapa (2750 × 1830)."); }
@@ -128,12 +135,12 @@
       var ztv = zt, xs = [], F = 7 + Di; if (mal > 0) { ztv = zt - mal - e; vs.forEach(function (q) { R.pc("maleiro", 1, q[1] - q[0], Di, e, "caixa"); }); }
       for (i = 0; i < nv; i++) {
         lv = vs[i][1] - vs[i][0]; var xa = vs[i][0], xb = vs[i][1], q = vaoPad((p.v || [])[i]), z = zi, hb = Math.min(v(q.hb, 600), ztv - zi - e), nb = Math.max(1, Math.round(v(q.nb, 3))), n = Math.max(0, Math.round(v(q.n, 4))), j, s, nm = "Vão " + (i + 1); xs.push([xa, xb]);
-        var al = 0, ar = 0, pj; if (giro) for (pj = i * dv; pj < Math.min(np, (i + 1) * dv); pj++) if (abre(pj)) al = k.gi; else ar = k.gi; // lados do vão que têm dobradiça
+        var al = 0, ar = 0, pj; if (giro) for (pj = i * dv; pj < Math.min(np, (i + 1) * dv); pj++) if (abre(pj)) al = tiras(k) * e; else ar = tiras(k) * e; // lados do vão que têm dobradiça
         if (mal > 0) R.cx(xa, xb, ztv, ztv + e, 7, F, "caixa", "maleiro");
         if (q.b !== "nada" && hb > 80) {
-          if (q.b === "gav") { s = Math.floor((hb - 4 * (nb + 1)) / nb); for (j = 0; j < nb; j++) gaveta(R, { xa: xa, xb: xb, al: al, ar: ar, fx0: xa + (al || 4), fx1: xb - (ar || 4), z0: zi + 4 + j * (s + 4), z1: zi + 4 + j * (s + 4) + s, d: Math.min(F - k.eF - 2, giro ? P - k.eF - 34 : 1e9), prof: Di - (giro ? 45 : 20), cor: "caixa", pre: "_int" }, k); if (al || ar) R.info.push(nm + ": gaveta a " + t1(k.gi) + " mm da lateral no lado da dobradiça, com calço atrás da corrediça."); }
+          if (q.b === "gav") { s = Math.floor((hb - 4 * (nb + 1)) / nb); var pgi = 0, dg = Math.min(F - k.eF - 2, giro ? P - k.eF - 34 : 1e9); for (j = 0; j < nb; j++) pgi = gaveta(R, { xa: xa, xb: xb, al: al, ar: ar, fx0: xa + al + 4, fx1: xb - ar - 4, z0: zi + 4 + j * (s + 4), z1: zi + 4 + j * (s + 4) + s, d: dg, prof: Di - (giro ? 45 : 20), cor: "caixa", pre: "_int" }, k); if (pgi) calcos(R, k, xa, xb, al, ar, zi, hb, dg, pgi); if (al || ar) R.info.push(nm + ": calço de " + t1(al || ar) + " mm no lado da dobradiça, recuado " + t1(k.cr) + " mm."); }
           if (q.b === "prat" || q.b === "sapa") { s = (hb - nb * e) / (nb + 1); var ps = q.b === "sapa" ? Math.min(Di, 350) : Di; R.pc(q.b === "sapa" ? "prateleira_sapateira" : "prateleira", nb, lv, ps, e, "caixa"); for (j = 1; j <= nb; j++) R.cx(xa, xb, zi + j * s + (j - 1) * e, zi + j * (s + e), F - ps, F, "caixa", q.b === "sapa" ? "prateleira_sapateira" : "prateleira"); if (q.b === "sapa" && s < 110) R.avisos.push(nm + ": sapateira com vão de " + t1(s) + " mm. O sapato pede uns 120 mm ou mais."); }
-          if (q.b === "calc") { var ce = Math.max(20, al), cd = Math.max(20, ar); R.ferr.push(["Calceiro corrediço", 1]); R.cx(xa + ce, xb - cd, zi + hb - 70, zi + hb - 50, F - 460, F - 440, "metal", "calceiro"); R.cx(xa + ce, xb - cd, zi + hb - 70, zi + hb - 50, F - 40, F - 20, "metal", "calceiro"); for (j = 0; j < 8; j++) { s = xa + ce + 20 + (lv - ce - cd - 50) * j / 7; R.cx(s, s + 10, zi + hb - 66, zi + hb - 56, F - 440, F - 40, "metal", "calceiro"); } }
+          if (q.b === "calc") { var ce = al ? al + 4 : 20, cd = ar ? ar + 4 : 20; R.ferr.push(["Calceiro corrediço", 1]); R.cx(xa + ce, xb - cd, zi + hb - 70, zi + hb - 50, F - 460, F - 440, "metal", "calceiro"); R.cx(xa + ce, xb - cd, zi + hb - 70, zi + hb - 50, F - 40, F - 20, "metal", "calceiro"); for (j = 0; j < 8; j++) { s = xa + ce + 20 + (lv - ce - cd - 50) * j / 7; R.cx(s, s + 10, zi + hb - 66, zi + hb - 56, F - 440, F - 40, "metal", "calceiro"); } }
           if (q.b === "cab") tubo(R, xa, xb, zi + hb - 60, Di, hb, nm);
           R.pc("prateleira", 1, lv, Di, e, "caixa"); R.cx(xa, xb, zi + hb, zi + hb + e, 7, F, "caixa", "prateleira"); z = zi + hb + e;
         }
