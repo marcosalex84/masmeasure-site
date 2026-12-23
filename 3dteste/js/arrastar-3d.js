@@ -934,7 +934,7 @@
         var ini = foto(), r = aplicar(ini, l, wid, canto ? function (q) { q.canto = null; return null; } : null, canto ? null : { wid: wid, i: i });
         if (!r.ok) { voltar(ini); draw(); return; } guardar(ini); fecharMod(); salvar();
       }));
-      b.appendChild(row); row = A.f("div", "row");
+      b.appendChild(row); row = A.f("div", "row"); row.appendChild(A.ma("Ver montagem", "", function () { A.verMontagem(wid, l, m ? m.a : 1e6); }));
       row.appendChild(A.ma("Mais ajustes desta parede", "", function () { abrir("parede", wid); }));
       row.appendChild(A.ma("Pronto", "primary", fecharMod)); b.appendChild(row);
     })(pnLivre);
