@@ -30,6 +30,21 @@
       if (/^Dobradi/i.test(s)) return 4.5;
       if (/^Pist/i.test(s)) return 14;
       if (/^Puxador(es)?$/i.test(s)) return 12;
+      // dormitório e LED (dez/2026)
+      if ((m = window.__pux && window.__pux.M.filter(function (q) { return s.toLowerCase() === "puxador " + q[1].toLowerCase(); })[0])) return m[2];
+      if (/^Tubo cabideiro/i.test(s)) return 20; // estimativa
+      if (/^Suporte de cabideiro/i.test(s)) return 3; // estimativa
+      if (/^Suporte para m.vel suspenso/i.test(s)) return 8; // estimativa
+      if (/^P. para m.vel/i.test(s)) return 6; // estimativa
+      if (/^Fixa..o de painel/i.test(s)) return 2; // estimativa
+      if (/^Fecho-toque/i.test(s)) return 10;
+      if (/^Perfil trilho porta de correr/i.test(s)) return 35;
+      if (/^Kit roldanas/i.test(s)) return 20;
+      if (/^Perfil puxador porta de correr/i.test(s)) return 30; // estimativa: conferir com o fornecedor
+      if (/^Perfil LED canto/i.test(s)) return 25;
+      if (/^Perfil LED/i.test(s)) return 20;
+      if (/^Fita LED/i.test(s)) return 10;
+      if (/^Fonte LED/i.test(s)) return 45;
       if (/^Puxador cava/i.test(s)) return 0; // é usinagem: sai da margem
       return null;
     }

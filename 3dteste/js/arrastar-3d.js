@@ -24,6 +24,8 @@
     ".d3-tag{position:fixed;z-index:52;transform:translate(-50%,-100%);background:#0f1720e6;color:#fff;font-size:13px;font-weight:600;padding:6px 10px;border-radius:10px;width:max-content;max-width:88vw;text-align:center;pointer-events:none}.d3-tag.bad{background:#a01e28}" +
     ".d3-trash{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;border:2px dashed #e0808a;color:#fff;background:#a01e28d9;font-weight:700;border-radius:12px;margin:4px}.d3-trash.rod{top:auto;height:64px}.d3-trash.on{background:#d02835}.d3-trash[hidden],.d3-tag[hidden]{display:none}.dk-pal{position:relative}" +
     ".d3-w{display:flex;gap:6px;align-items:center}.d3-w .btn{min-width:46px;font-size:20px}.d3-w input{width:110px;text-align:center}";
+  css.textContent += ".d3-px{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;flex:none}.d3-px button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-size:12px;line-height:1.15;text-align:center}.d3-px svg{width:100%;height:46px}.d3-px button[aria-pressed=true]{border-color:var(--tape);font-weight:700}" +
+    ".dk-grp{display:flex;gap:4px;padding:3px;border-radius:11px;background:var(--panel-2);width:100%;box-sizing:border-box;flex:none}.dk-grp .btn{flex:1 1 auto;min-height:36px;padding:0 6px;border:0;background:none;font-size:13px;font-weight:600}.dk-grp .on{background:var(--tape);color:var(--tape-ink)}.dk-sub{display:flex;flex-wrap:wrap;gap:6px;width:100%}.dk-dica{margin:0;width:100%}.d3-pn .dk-th svg.cp-mini{width:58px;height:44px;fill:initial;stroke:initial}@media(max-width:760px),(max-aspect-ratio:1/1){.dk-sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.dk-sub .btn{flex:none}.dk-dica{font-size:12.5px}.d3-pn .dk-th svg.cp-mini{width:50px;height:36px}}";
   document.head.appendChild(css);
   stage.insertBefore(ov, stage.firstChild); stage.insertBefore(cv, stage.firstChild);
   css.textContent += ".cf-acts2{grid-template-columns:1fr 1fr!important}.cf-acts2>.btn:only-child{grid-column:1/-1}.cf-acts2 .btn{white-space:normal;line-height:1.15}.cf-etapas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}.cf-etapas .btn{flex-direction:column;min-height:84px;gap:6px;font-size:16px;white-space:normal;text-align:center;line-height:1.15}.cf-etapas .btn svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.cf-etapas .btn b{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;border:2px solid currentColor;font-size:15px}.cf-etapas .cf-off{opacity:.5}.pj-esc{width:100%}" +
@@ -216,7 +218,7 @@
     marca(at); b.appendChild(g);
     if (mdf) {
       var qual = alvoCor; b.appendChild(A.f("span", "rm-ang-t", "Todas as cores, por fornecedor")); b.appendChild(A.lo(p[qual], function (v) { pintarAlvo(qual, v); marca(v); }));
-      if (qual === "portas") { b.appendChild(A.f("span", "rm-ang-t", "Puxador")); b.appendChild(A.ee([{ k: "barra", n: "Puxador barra" }, { k: "cava", n: "Cava 45°" }], p.puxador || "barra", function (v) { p.puxador = v; A.Ea(); })); }
+      if (qual === "portas") { puxadores(b, p); }
       b.appendChild(A.f("p", "rm-note", "A cor vale para todos os módulos do projeto."));
     }
     if (livre) {
@@ -299,7 +301,7 @@
         if (!s.v.length) return;
         var usaTex = !!(s.mat.tex && s.uv), k = wid + "|" + s.mat.id + "|" + usaTex, g = porMat[k] || (porMat[k] = { wid: wid, mat: s.mat, tex: usaTex, l: [], n: 0 });
         g.l.push(s); g.n += s.v.length;
-        if (LINHAS && !(s.mat.alpha < 1)) contornos(s.v, lin[wid] || (lin[wid] = []));
+        if (LINHAS && !(s.mat.alpha < 1) && !/^LED/.test(s.mat.name)) contornos(s.v, lin[wid] || (lin[wid] = []));
       });
     });
     Object.keys(porMat).forEach(function (k) {
@@ -314,7 +316,7 @@
         }
       });
       if (g.tex) textura(g.mat.tex);
-      draws.push({ p: buf(P), n: buf(N), t: buf(T), cnt: g.n, col: hex(g.mat.hex), a: g.mat.alpha || 1, tex: g.tex ? g.mat.tex : null, wid: g.wid });
+      draws.push({ p: buf(P), n: buf(N), t: buf(T), cnt: g.n, col: hex(g.mat.hex), a: g.mat.alpha || 1, luz: /LED/.test(g.mat.name), tex: g.tex ? g.mat.tex : null, wid: g.wid });
     });
     Object.keys(lin).forEach(function (k) { if (lin[k].length) arest.push({ wid: k, p: buf(new Float32Array(lin[k])), cnt: lin[k].length / 3 }); });
     segs = o.segs; walls = {}; if (lim[0] > lim[3]) lim = [0, -3200, 0, 3200, 0, 2600];
@@ -521,7 +523,7 @@
   var bat = [], ABRE = 90, FOLGA = 25; // FOLGA: puxador de barra do móvel vizinho
   function lugar(c) { return (c.l === "aereo" ? "aéreo, " : c.l === "alto" ? "armário alto, " : "") + "parede " + c.wid; }
   function corpos() {
-    var T = A.Te(), out = [], barra = A.aa().puxador !== "cava";
+    var T = A.Te(), out = [], barra = !/^(cava|toque|slim)$/.test(A.aa().puxador || "");
     T.segs.forEach(function (s) { ["balcao", "aereo", "alto"].forEach(function (l) {
       var res = T.res[s.w.id][l], D = prof(l);
       res.mods.forEach(function (m) {
@@ -531,7 +533,12 @@
           pux: barra && /^(portas|gavetas|basc|cantoA|cantoB)$/.test(m.k) ? FOLGA : 0,
           nome: m.k === "cantoA" || m.k === "cantoB" ? "Canto L" : m.k === "vao" ? m.it.label.replace(/^./, function (y) { return y.toUpperCase(); }) : A.ve(m.it), key: s.w.id + l + m.k + Math.round(m.a) + "+" + Math.round(m.b - m.a) + "z" + Math.round(z[0]) });
       });
-    }); });
+    });
+      A.cpDe(T, s.w).forEach(function (e) { // móveis soltos na parede
+        if (!e.livre || !C.T[e.c.t].mov || e.c.t === "led") return; var p = e.c.p, t = e.r.tam, giro = e.c.t === "roup" && p.porta === "giro", gav = e.c.t === "gavet";
+        out.push({ s: s, wid: s.w.id, l: "comp", i: "c" + e.n, k: giro ? "portas" : gav ? "gavetas" : "movel", m: { a: e.x, b: e.x + t[0], it: { n: giro ? Math.max(1, +p.np) : 1 } }, x0: e.x, x1: e.x + t[0], d: t[2] + (e.off || 0), fino: C.fino(e.c), z0: e.z, z1: e.z + t[1], zf: e.z + (giro ? C.v(p.rod, 0) : 0), pux: barra && (giro || gav) ? FOLGA : 0, nome: C.tit(e.c), key: s.w.id + "comp" + e.c.t + Math.round(e.x) + "+" + Math.round(t[0]) + "z" + Math.round(e.z) });
+      });
+    });
     return out;
   }
   function dentroDe(P, c, z0, z1, ext) { // ponto P da planta dentro do corpo c
@@ -616,7 +623,7 @@
     bat = n; cartao = A.f("div", "d3-col"); cartao.setAttribute("role", "alertdialog"); cartao.setAttribute("aria-label", "Aviso de colisão");
     n = unicos(n); cartao.appendChild(A.f("b", "", titCol(n[0]))); n.slice(0, 3).forEach(function (c) { cartao.appendChild(A.f("p", "", txtCol(c))); });
     if (n.length > 3) cartao.appendChild(A.f("p", "", "E mais " + (n.length - 3) + "."));
-    var row = A.f("div", "row"); row.appendChild(A.ma("Manter assim", "", function () { fechaCartao(); if (tool === "mod" && Ra.sel) editar(Ra.sel.wid || Ra.wid, Ra.sel.layer, Ra.sel.i); }));
+    var row = A.f("div", "row"); row.appendChild(A.ma("Manter assim", "", function () { fechaCartao(); if (tool === "mod" && Ra.sel && Ra.sel.layer !== "comp" && !selC) editar(Ra.sel.wid || Ra.wid, Ra.sel.layer, Ra.sel.i); }));
     row.appendChild(A.ma("Voltar como estava", "primary", function () { fechaCartao(); desfazer(); })); cartao.appendChild(row); stage.appendChild(cartao); pintar(); return true;
   }
   function leque(c) { // área que a porta varre
@@ -741,6 +748,16 @@
     b.addEventListener("pointercancel", function (e) { fim(e, true); });
   }
 
+  function puxadores(b, p) { // modelo e cor do puxador, com desenho
+    var X = window.__pux, g = A.f("div", "d3-px"), at = p.puxador || "barra"; b.appendChild(A.f("span", "rm-ang-t", "Modelo do puxador"));
+    X.M.forEach(function (m) {
+      var x = A.f("button"), cor = X.hex(p.puxCor), l = X.cx(m[0], 32, m[0] === "slim" ? 38 : 24, 0, false, 52, 40), s = '<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="6" width="60" height="38" rx="2" fill="#d9b48a"/>', k = m[0] === "longa" || m[0] === "barra" ? 1 : m[0] === "concha" ? .5 : m[0] === "slim" ? .4 : .8;
+      if (m[0] === "barra") s += '<rect x="20" y="16" width="24" height="4" rx="1" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "longa") s += '<rect x="7" y="16" width="50" height="4" rx="1" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "concha") s += '<path d="M20 22v-4a12 8 0 0 1 24 0v4z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "ponto") s += '<circle cx="32" cy="20" r="5" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "slim") s += '<path d="M20 4h24v7H20z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "cava") s += '<path d="M2 6h60v6H2z" fill="#8a6a45"/>'; else s += '<path d="M32 18v10M27 23h10" stroke="#8a6a45" stroke-width="1.5"/>';
+      x.type = "button"; x.innerHTML = s + "</svg>"; x.appendChild(A.f("span", "", m[1])); x.setAttribute("aria-pressed", m[0] === at); x.addEventListener("click", function () { p.puxador = m[0]; A.Ea(); cores(); }); g.appendChild(x);
+    }); b.appendChild(g);
+    if (at !== "cava" && at !== "toque") { b.appendChild(A.f("span", "rm-ang-t", "Cor do puxador")); b.appendChild(A.ee(X.C.map(function (c) { return { k: c[0], n: c[1], hex: c[2] }; }), p.puxCor || "inox", function (v) { p.puxCor = v; A.Ea(); cores(); }, true)); }
+  }
+
   /* ---------- componentes: tamponamento, gaveteiro interno, prateleiras, ripado, mão amiga, engrossada ---------- */
   var cdr = null, selC = null;
   function livresC() { var T = A.Te(), o = []; segs.forEach(function (s) { A.cpDe(T, s.w).forEach(function (e) { if (e.livre) { e.s = s; o.push(e); } }); }); return o; }
@@ -749,7 +766,7 @@
     for (var k = 0; k < 3; k++) { if (Math.abs(d[k]) < 1e-7) { if (o[k] < lo[k] || o[k] > hi[k]) return null; continue; } var a = (lo[k] - o[k]) / d[k], b = (hi[k] - o[k]) / d[k]; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }
     return t0 <= t1 ? t0 : null;
   }
-  function tocarC(ev) { var r = raio(ev), m = null; if (!C) return null; livresC().forEach(function (e) { if (escondida(e.s, r.o)) return; var t = noRaio(r, e.s, [e.x, 0, e.z], [e.x + e.r.tam[0], Math.max(30, e.r.tam[2]), e.z + e.r.tam[1]]); if (t != null && (!m || t < m.t)) m = { t: t, e: e }; }); var q = tocar(ev, true); return m && (!q || m.t < q.t) ? m.e : null; }
+  function tocarC(ev) { var r = raio(ev), m = null; if (!C) return null; livresC().forEach(function (e) { if (escondida(e.s, r.o)) return; var t = noRaio(r, e.s, [e.x, 0, e.z], [e.x + e.r.tam[0], Math.max(30, e.r.tam[2] + (e.off || 0)), e.z + e.r.tam[1]]); if (t != null && (!m || t < m.t)) m = { t: t, e: e }; }); var q = tocar(ev, true); return m && (!q || m.t < q.t) ? m.e : null; }
   function naParede(ev, D) { // ponto da parede apontado, com altura
     var r = raio(ev), m = null; if (!r.dentro) return null;
     segs.forEach(function (s) { if (escondida(s, r.o)) return; var p0 = ponto(s, 0, D || 0, 0), dn = r.d[0] * s.n[0] + r.d[1] * s.n[1]; if (dn < 1e-4) return; var t = ((p0[0] - r.o[0]) * s.n[0] + (p0[1] - r.o[1]) * s.n[1]) / dn, x = (r.o[0] + r.d[0] * t - s.a[0]) * s.u[0] + (r.o[1] + r.d[1] * t - s.a[1]) * s.u[1], z = r.o[2] + r.d[2] * t; if (t > 0 && x > -200 && x < s.len + 200 && z > -200 && z < A.Ue(s.w) + 300 && (!m || t < m.t)) m = { t: t, s: s, x: x, z: z }; }); return m;
@@ -758,38 +775,67 @@
   function modOk(c) { return c && c.m && A.cpOk(c.m) ? c : null; }
   function ctxDe(wid, l, i) { var res = A.Te().res[wid][l], m = res.mods.filter(function (q) { return q.it && q.it.i === i && A.cpOk(q); })[0]; if (!m) return null; var c = A.cpCtx(l, res, m); c.usado = A.cpMod({ id: wid }, l, i).reduce(function (t, q) { return q.t === "gavint" ? Math.max(t, C.v(q.p.alt, 0) + C.v(q.p.base, 0)) : t; }, 0); return c; }
   function thumbC(b, t) {
-    var T = C.T[t], o = null;
+    var B = C.base(t), T = C.T[B.t === "int" ? "roup" : B.t], o = null; if (B.t === "int") T = { n: B.l.n, em: "vao" };
     b.addEventListener("pointerdown", function (e) { if (o) return; o = { x: e.clientX, y: e.clientY, id: e.pointerId, m: e.pointerType === "mouse", on: false }; if (o.m) try { b.setPointerCapture(e.pointerId); } catch (x) {} });
     b.addEventListener("pointermove", function (e) {
       if (!o || e.pointerId !== o.id) return; var dx = e.clientX - o.x, dy = e.clientY - o.y;
-      if (!o.on) { if (!(o.m ? Math.hypot(dx, dy) > 5 : deLado() ? Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * .7 : Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * .7)) return; o.on = true; try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add("dragging"); fechaCartao(); cdr = { t: t, T: T, p: T.em === "modulo" ? null : T.padrao({}) }; }
+      if (!o.on) { if (!(o.m ? Math.hypot(dx, dy) > 5 : deLado() ? Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy) * .7 : Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx) * .7)) return; o.on = true; try { b.setPointerCapture(e.pointerId); } catch (x) {} b.classList.add("dragging"); fechaCartao(); cdr = { id: t, t: B.t, T: T, p: T.em === "modulo" || T.em === "vao" ? null : C.par(t) }; }
       e.preventDefault(); passoC(e);
     });
     function fim(e, c) { if (!o || e.pointerId !== o.id) return; var on = o.on; o = null; b.classList.remove("dragging"); if (on) soltarC(e, c); else if (!c) toqueC(t); }
     b.addEventListener("pointerup", function (e) { fim(e, false); }); b.addEventListener("pointercancel", function (e) { fim(e, true); });
   }
+  /* corpos que ocupam lugar na parede: módulos e móveis soltos */
+  function vizinhos(wid, fora) { return corpos().filter(function (c) { return c.wid === wid && c.l !== "comp" || c.wid === wid && c.i !== fora; }); }
+  function encaixa(s, x, z, tam, c0, fora) { // encosta no vizinho ou na ponta da parede e foge do que já está ocupado
+    var ch = C.chao(c0), q; if (ch) z = 0; q = limitar(s, x, z, tam); x = q.x; z = ch ? 0 : q.z; if (!C.T[c0.t].mov) return { x: x, z: z, com: null };
+    var vz = vizinhos(s.w.id, fora).filter(function (v) { return (v.l !== "comp" || C.fino(c0) === !!v.fino) && Math.min(z + tam[1], v.z1) - Math.max(z, v.z0) > 5; }), cand = [0, s.len - tam[0]], livre = function (y) { return y > -1 && y + tam[0] < s.len + 1 && !vz.some(function (v) { return Math.min(y + tam[0], v.x1) - Math.max(y, v.x0) > 2; }); };
+    vz.forEach(function (v) { cand.push(v.x1, v.x0 - tam[0]); }); cand.sort(function (a, b) { return Math.abs(a - x) - Math.abs(b - x); });
+    for (var i = 0; i < cand.length; i++) { var dx = Math.abs(cand[i] - x); if (livre(cand[i]) && (dx < IMA || !livre(x))) { x = cand[i]; break; } }
+    var com = vz.filter(function (v) { return Math.min(x + tam[0], v.x1) - Math.max(x, v.x0) > 2; })[0]; return { x: Math.max(0, Math.round(x)), z: Math.round(z), com: com || null };
+  }
+  function doPiso(r) { // soltou no piso: vai para a parede mais perto
+    var k = -r.o[2] / r.d[2], P = [r.o[0] + r.d[0] * k, r.o[1] + r.d[1] * k], m = null; segs.forEach(function (s) { if (escondida(s, r.o)) return; var v = [P[0] - s.a[0], P[1] - s.a[1]], x = v[0] * s.u[0] + v[1] * s.u[1], d = -(v[0] * s.n[0] + v[1] * s.n[1]); if (x > -100 && x < s.len + 100 && d > 0 && d < 2200 && (!m || d < m.d)) m = { s: s, x: x, z: 0, d: d }; }); return m;
+  }
+  function vaoDe(ev, e) { // qual vão do roupeiro está embaixo do dedo
+    var r = raio(ev), s = e.s, o = (r.o[0] - s.a[0]) * s.u[0] + (r.o[1] - s.a[1]) * s.u[1], u = r.d[0] * s.u[0] + r.d[1] * s.u[1], n = -(r.d[0] * s.n[0] + r.d[1] * s.n[1]), n0 = -((r.o[0] - s.a[0]) * s.n[0] + (r.o[1] - s.a[1]) * s.n[1]), x = o + u * ((e.r.tam[2] - n0) / (Math.abs(n) < 1e-5 ? 1e-5 : n)) - e.x, m = 0, d = 1e9;
+    (e.r.vaos || []).forEach(function (v, i) { var k = Math.abs((v[0] + v[1]) / 2 - x); if (k < d) { d = k; m = i; } }); return m;
+  }
   function passoC(ev) {
-    var d = cdr, r = raio(ev), m = d.T.em !== "parede" && r.dentro ? modOk(tocar(ev)) : null, txt, bad = false; d.mod = null; d.par = null;
-    if (d.T.em === "ambos" && m && m.l === "balcao") m = null;
-    if (m) { d.mod = m; txt = d.T.n + " em " + A.ve(m.m.it) + " · " + lugar(m); }
+    var d = cdr, r = raio(ev), led = d.t === "led", e = r.dentro && !d.ref && (led || d.T.em === "vao") ? tocarC(ev) : null, m = d.T.em !== "parede" && d.T.em !== "vao" && r.dentro && !e ? modOk(tocar(ev)) : null, txt, bad = false; d.mod = null; d.par = null; d.mov = null;
+    if (d.t === "mao" && m && m.l === "balcao") m = null;
+    if (d.T.em === "vao") { if (e && e.c.t === "roup") { d.mov = e; d.vao = vaoDe(ev, e); txt = d.T.n + " · vão " + (d.vao + 1) + " de " + e.r.vaos.length; } else { bad = true; txt = "Solte em cima de um roupeiro ou closet"; } }
+    else if (led && e && e.r.led && e.r.led.length) { d.mov = e; txt = "LED em " + C.tit(e.c).toLowerCase(); }
+    else if (m) { d.mod = m; txt = d.T.n + " em " + A.ve(m.m.it) + " · " + lugar(m); }
     else if (d.T.em === "modulo") { bad = true; txt = "Solte em cima de um módulo"; }
-    else { var tam = C.calc({ t: d.t, p: d.p }).tam, w0 = naParede(ev, 0); if (w0) { var q = limitar(w0.s, w0.x - (d.ox != null ? d.ox : tam[0] / 2), w0.z - (d.oz != null ? d.oz : tam[1] / 2), tam); d.par = { s: w0.s, x: q.x, z: q.z, tam: tam }; txt = d.T.n + " · parede " + w0.s.w.id + ", a " + q.z + " mm do piso"; } else txt = d.T.n + " · leve até uma parede"; }
+    else {
+      var c0 = { t: d.t, p: d.p }, tam = C.calc(c0).tam, w0 = naParede(ev, 0), nm = C.tit(c0), piso = false; if (!w0 && r.dentro && C.chao(c0) && r.d[2] < -1e-4) { w0 = doPiso(r); piso = !!w0; }
+      if (w0 && !piso && !d.ref && C.chao(c0)) { var sw = w0.s, pm = ponto(sw, 0, tam[2] / 2, 0), dn = r.d[0] * sw.n[0] + r.d[1] * sw.n[1], tt = ((pm[0] - r.o[0]) * sw.n[0] + (pm[1] - r.o[1]) * sw.n[1]) / dn; w0.x = (r.o[0] + r.d[0] * tt - sw.a[0]) * sw.u[0] + (r.o[1] + r.d[1] * tt - sw.a[1]) * sw.u[1]; }
+      if (w0) { var q = encaixa(w0.s, w0.x - (d.ox != null ? d.ox : tam[0] / 2), w0.z - (d.oz != null ? d.oz : tam[1] / 2), tam, c0, d.ref && d.ref.wid === w0.s.w.id ? "c" + d.ref.n : null); d.par = { s: w0.s, x: q.x, z: q.z, tam: tam }; bad = !!q.com; txt = q.com ? "Não sobra lugar: está em cima de " + q.com.nome.toLowerCase() : nm + " · parede " + w0.s.w.id + ", a " + q.x + " mm da esquerda" + (q.z ? " e " + q.z + " do piso" : ""); } else txt = nm + " · leve até uma parede";
+    }
     tag.textContent = txt; tag.classList.toggle("bad", bad); tag.hidden = false; tag.style.top = Math.max(34, ev.clientY - 40) + "px"; var h = tag.offsetWidth / 2 + 8; tag.style.left = Math.max(h, Math.min(innerWidth - h, ev.clientX)) + "px"; pedir();
   }
   function soltarC(ev, cancela) {
     if (!cdr) return; if (!cancela) passoC(ev); var d = cdr; cdr = null; tag.hidden = true;
     if (cancela) { pintar(); return; }
-    if (d.mod) { porNoModulo(d.t, d.mod.wid, d.mod.l, d.mod.i); return; }
-    if (!d.par) { pintar(); A.Ga(d.T.em === "modulo" ? d.T.n + ": solte em cima de um módulo com porta, gaveta ou nicho." : "Solte em uma parede."); return; }
-    if (d.ref) { var o = A.He({ id: d.ref.wid }).comps, c = o.splice(d.ref.n, 1)[0], k = A.He(d.par.s.w); c.x = d.par.x; c.z = d.par.z; (k.comps || (k.comps = [])).push(c); Ra.wid = d.par.s.w.id; salvar(); editarC({ wid: Ra.wid, n: k.comps.length - 1 }); return; }
-    porNaParede(d.t, d.par.s.w, d.par.x, d.par.z);
+    if (d.mov) { if (d.T.em === "vao") porNoVao(d.id, d.mov, d.vao); else porLed(d.id, d.mov); return; }
+    if (d.mod) { porNoModulo(d.id, d.mod.wid, d.mod.l, d.mod.i); return; }
+    if (!d.par) { pintar(); A.Ga(d.T.em === "vao" ? d.T.n + ": solte em cima do vão de um roupeiro ou closet." : d.T.em === "modulo" ? d.T.n + ": solte em cima de um módulo com porta, gaveta ou nicho." : "Solte em uma parede."); return; }
+    var col0 = colisoes();
+    if (d.ref) { var o = A.He({ id: d.ref.wid }).comps, c = o.splice(d.ref.n, 1)[0], k = A.He(d.par.s.w); c.x = d.par.x; c.z = d.par.z; (k.comps || (k.comps = [])).push(c); Ra.wid = d.par.s.w.id; salvar(); editarC({ wid: Ra.wid, n: k.comps.length - 1 }); conferir(col0); return; }
+    porNaParede(d.id, d.par.s.w, d.par.x, d.par.z); conferir(col0);
   }
-  function porNaParede(t, w0, x, z) { var k = A.He(w0), c = { t: t, x: x, z: z, p: C.T[t].padrao({}) }; (k.comps || (k.comps = [])).push(c); Ra.wid = w0.id; cam.wid = w0.id; salvar(); editarC({ wid: w0.id, n: k.comps.length - 1 }); }
-  function toqueC(t) { // toque simples: no módulo escolhido ou no meio da parede
-    var T = C.T[t], s = Ra.sel;
-    if (T.em !== "parede" && s && s.i != null && ctxDe(s.wid || Ra.wid, s.layer, s.i) && !(T.em === "ambos" && s.layer === "balcao")) { porNoModulo(t, s.wid || Ra.wid, s.layer, s.i); return; }
+  function porNaParede(t, w0, x, z) { var k = A.He(w0), c = { t: C.base(t).t, x: x, z: z, p: C.par(t) }; (k.comps || (k.comps = [])).push(c); Ra.wid = w0.id; cam.wid = w0.id; salvar(); editarC({ wid: w0.id, n: k.comps.length - 1 }); }
+  function porNoVao(id, e, i) { var c = acharC({ wid: e.wid, n: e.n }); if (!c) return; while (c.p.v.length <= i) c.p.v.push(C.vao()); c.p.v[i] = C.vao(C.base(id).l.v); Ra.wid = e.wid; cam.wid = e.wid; if (!DENTRO && c.p.porta !== "sem") verDentro(true); salvar(); editarC({ wid: e.wid, n: e.n }); }
+  function porLed(id, e) { var c = acharC({ wid: e.wid, n: e.n }); if (!c || !e.r.led) return; var ja = (c.leds || []).map(function (l) { return l.p.onde; }), on = e.r.led.filter(function (o) { return ja.indexOf(o[0]) < 0; })[0]; if (!on) { A.Ga("Este móvel já tem LED em todos os lugares."); return; } (c.leds || (c.leds = [])).push({ t: "led", p: Object.assign(C.par(id || "l1"), { onde: on[0] }) }); Ra.wid = e.wid; cam.wid = e.wid; salvar(); editarC({ wid: e.wid, n: e.n, s: c.leds.length - 1 }); }
+  function toqueC(id) { // toque simples: no móvel escolhido ou no melhor lugar livre da parede
+    var B = C.base(id), t = B.t, T = C.T[t], s = Ra.sel, e = selC && !selC.l ? livresC().filter(function (q) { return q.wid === selC.wid && q.n === selC.n; })[0] : null;
+    if (t === "int") { if (!e || e.c.t !== "roup") { var rs = livresC().filter(function (q) { return q.c.t === "roup"; }); e = rs.length === 1 ? rs[0] : null; } if (!e) { A.Ga("Arraste até o vão de um roupeiro ou closet."); return; } if (e.r.vaos.length === 1) porNoVao(id, e, 0); else { editarC({ wid: e.wid, n: e.n }); A.Ga("Escolha o interior de cada vão no painel, ou arraste até o vão."); } return; }
+    if (t === "led" && e && e.r.led && e.r.led.length) { porLed(id, e); return; }
+    if (T.em !== "parede" && s && s.i != null && ctxDe(s.wid || Ra.wid, s.layer, s.i) && !(t === "mao" && s.layer === "balcao")) { porNoModulo(id, s.wid || Ra.wid, s.layer, s.i); return; }
     if (T.em === "modulo") { A.Ga("Arraste até um módulo, ou toque no módulo no 3D e use \"Adicionar componente\"."); return; }
-    var w0 = walls[Ra.wid], tam = C.calc({ t: t, p: T.padrao({}) }).tam, q = limitar(w0, w0.len / 2 - tam[0] / 2, t === "rip" ? 900 : t === "mao" ? 1700 : 1200, tam); porNaParede(t, w0.w, q.x, q.z);
+    if (t === "led") { A.Ga("Arraste o perfil até o móvel onde ele vai ficar."); return; }
+    var w0 = walls[Ra.wid] || segs[0], c0 = { t: t, p: C.par(id) }, tam = C.calc(c0).tam, col0 = colisoes(), q = encaixa(w0, w0.len / 2 - tam[0] / 2, B.l.z != null ? B.l.z : t === "mao" ? 1700 : C.chao(c0) ? 0 : 900, tam, c0); if (q.com) { A.Ga("Não sobra lugar nesta parede. Arraste até outra ou diminua a largura."); return; } porNaParede(id, w0.w, q.x, q.z); conferir(col0);
   }
   function mudarCps(wid, l, i, fn) { // refaz a parede: o tamponamento empurra o vizinho
     var col0 = colisoes(), ini = foto(), r = aplicar(ini, l, wid, function (q) { var x = q.itens.filter(function (y) { return y.i === i; })[0]; if (x) { x.cp = JSON.parse(JSON.stringify(x.cp || [])); fn(x.cp); } return x; });
@@ -797,48 +843,62 @@
     salvar(); conferir(col0); return r.m.i;
   }
   function porNoModulo(t, wid, l, i) {
-    var ctx = ctxDe(wid, l, i); if (!ctx) return; var ja = A.cpMod({ id: wid }, l, i), T = C.T[t], n = -1; ja.forEach(function (c, k) { if (c.t === t && (t === "tamp" || t === "mao")) n = k; });
+    var id = t; t = C.base(id).t; var ctx = ctxDe(wid, l, i); if (!ctx) return; var ja = A.cpMod({ id: wid }, l, i), T = C.T[t], n = -1; ja.forEach(function (c, k) { if (c.t === t && (t === "tamp" || t === "mao")) n = k; });
     Ra.wid = wid; cam.wid = wid;
     if (n < 0) {
       if (T.dentro && t !== "mao" && ctx.H - ctx.usado < 100) { A.Ga("Não sobra altura dentro deste módulo."); return; }
       if (t === "gavint" && ctx.usado) { A.Ga("Este módulo já tem gaveteiro interno. Toque nele para mudar."); return; }
-      var p = T.padrao(ctx), pr0 = t === "gavint" && ja.some(function (c) { return c.t === "prat"; }); if (pr0) { p.alt = Math.round(ctx.H * .55); p.n = p.alt < 450 ? 2 : 3; }
+      var p = C.par(id, ctx), pr0 = t === "gavint" && ja.some(function (c) { return c.t === "prat"; }); if (pr0) { p.alt = Math.round(ctx.H * .55); p.n = p.alt < 450 ? 2 : 3; }
       var j = mudarCps(wid, l, i, function (cp) { if (pr0) cp.forEach(function (c) { if (c.t === "prat") { c.p.base = p.alt; c.p.alt = Math.round(ctx.H - p.alt); c.p.n = c.p.alt < 500 ? 1 : 2; } }); cp.push({ t: t, p: p }); n = cp.length - 1; }); if (j == null) return; i = j;
     }
     if (T.dentro && !DENTRO) verDentro(true);
     editarC({ wid: wid, l: l, i: i, n: n });
   }
-  function acharC(ref) { return ref.l ? A.cpMod({ id: ref.wid }, ref.l, ref.i)[ref.n] : (A.He({ id: ref.wid }).comps || [])[ref.n]; }
+  function acharC(ref) { if (ref.s != null) { var pai = acharC({ wid: ref.wid, n: ref.n }); return pai && (pai.leds || [])[ref.s]; } return ref.l ? A.cpMod({ id: ref.wid }, ref.l, ref.i)[ref.n] : (A.He({ id: ref.wid }).comps || [])[ref.n]; }
   function editarC(ref) {
     var c = acharC(ref); if (!c) { abrir("mods"); return; }
-    var T = C.T[c.t], ctx = ref.l ? ctxDe(ref.wid, ref.l, ref.i) : {}, b = pnLivre, rol = b.scrollTop; ctx = ctx || {};
-    abrir("mod"); selC = ref; Ra.sel = ref.l ? { layer: ref.l, i: ref.i, wid: ref.wid } : null; sTit.textContent = T.n; b.textContent = "";
-    function muda(k, x) { if (ref.l) { var j = mudarCps(ref.wid, ref.l, ref.i, function (cp) { cp[ref.n].p[k] = x; if (c.t === "gavint" && k === "corr") cp[ref.n].p.folgaCorr = x === "invis" ? 12 : 27; }); if (j != null) ref.i = j; } else { c.p[k] = x; var s = walls[ref.wid], q = limitar(s, c.x, c.z, C.calc(c).tam); c.x = q.x; c.z = q.z; salvar(); } editarC(ref); }
+    var T = C.T[c.t], sub = ref.s != null, pai = sub ? acharC({ wid: ref.wid, n: ref.n }) : null, ctx = ref.l ? ctxDe(ref.wid, ref.l, ref.i) : sub ? { ondes: C.calc(pai).led || [] } : {}, b = pnLivre, rol = b.scrollTop; ctx = ctx || {};
+    abrir("mod"); selC = ref; Ra.sel = ref.l ? { layer: ref.l, i: ref.i, wid: ref.wid } : null; sTit.textContent = ref.l || sub ? T.n : C.tit(c); b.textContent = "";
+    function muda(k, x) { var col0 = colisoes(); if (sub) { c.p[k] = x; salvar(); } else if (ref.l) { var j = mudarCps(ref.wid, ref.l, ref.i, function (cp) { cp[ref.n].p[k] = x; if (c.t === "gavint" && k === "corr") cp[ref.n].p.folgaCorr = x === "invis" ? 12 : 27; }); if (j != null) ref.i = j; } else { c.p[k] = x; if (T.muda) T.muda(c.p, k); lugarC(); salvar(); } editarC(ref); if (!ref.l && !sub) conferir(col0); }
+    function lugarC() { var s = walls[ref.wid], q = limitar(s, c.x, c.z, C.calc(c).tam); c.x = q.x; c.z = C.chao(c) ? 0 : q.z; }
     function num(t, v, fn, st, lo, hi) {
       b.appendChild(A.f("span", "rm-ang-t", t)); var row = A.f("div", "d3-w"), inp = document.createElement("input"); inp.className = "rm-in"; inp.type = "text"; inp.inputMode = "decimal"; inp.value = v; inp.setAttribute("aria-label", t);
       function vai(x) { x = Math.max(lo || 0, Math.min(hi || 6000, Math.round(x * 10) / 10)); if (x !== +v) fn(x); }
       inp.addEventListener("change", function () { vai(w(inp.value)); }); row.appendChild(A.ma("−", "", function () { vai(+v - st); })); row.appendChild(inp); row.appendChild(A.ma("+", "", function () { vai(+v + st); })); b.appendChild(row);
     }
-    b.appendChild(A.f("p", "rm-note", ref.l ? "Em " + A.ve(A.Te().res[ref.wid][ref.l].mods.filter(function (q) { return q.it && q.it.i === ref.i; })[0].it) + " · " + (ref.l === "aereo" ? "aéreo, " : "") + "parede " + ref.wid : "Na parede " + ref.wid + ". Arraste no 3D para mudar de lugar."));
+    b.appendChild(A.f("p", "rm-note", sub ? "Em " + C.tit(pai).toLowerCase() + ", parede " + ref.wid : ref.l ? "Em " + A.ve(A.Te().res[ref.wid][ref.l].mods.filter(function (q) { return q.it && q.it.i === ref.i; })[0].it) + " · " + (ref.l === "aereo" ? "aéreo, " : "") + "parede " + ref.wid : "Na parede " + ref.wid + ". Arraste no 3D para mudar de lugar."));
     var R = C.calc(c, ctx); R.info.forEach(function (x) { b.appendChild(A.f("p", "rm-note", x)); }); if (ref.l && T.dentro && c.t !== "mao" && A.cpMod({ id: ref.wid }, ref.l, ref.i).some(function (o, k) { return k !== ref.n && (o.t === "prat" || o.t === "gavint") && C.v(o.p.base, 0) < C.v(c.p.base, 0) + C.v(c.p.alt, 0) - 1 && C.v(c.p.base, 0) < C.v(o.p.base, 0) + C.v(o.p.alt, 0) - 1; })) R.avisos.push("Está em cima do outro componente deste módulo. Ajuste a altura ou a distância do fundo.");
     R.avisos.forEach(function (x) { b.appendChild(A.f("p", "rm-note bad", x)); });
+    if (!ref.l && !sub && T.mov && !T.ref) { var cs = vizinhos(ref.wid, "c" + ref.n).filter(function (o) { return (o.l !== "comp" || C.fino(c) === !!o.fino) && Math.min(c.z + R.tam[1], o.z1) - Math.max(c.z, o.z0) > 5 && Math.min(c.x + R.tam[0], o.x1) - Math.max(c.x, o.x0) > 2; })[0]; if (cs) b.appendChild(A.f("p", "rm-note bad", "Está em cima de: " + cs.nome + ". Mude a posição ou a largura.")); }
+    if (T.teto && !ref.l) { var rw = A.f("div", "row"); rw.appendChild(A.ma("Encher o espaço livre", "", function () { var s = walls[ref.wid], a = 0, z = s.len; vizinhos(ref.wid, "c" + ref.n).forEach(function (o) { if (o.l === "comp" && C.fino(c) !== !!o.fino || Math.min(c.z + R.tam[1], o.z1) - Math.max(c.z, o.z0) < 5) return; var m = c.x + R.tam[0] / 2; if ((o.x0 + o.x1) / 2 < m) a = Math.max(a, o.x1); else z = Math.min(z, o.x0); }); if (z - a < 200) { A.Ga("Não sobra espaço ao lado."); return; } c.x = Math.round(a); muda("larg", Math.floor(z - a)); })); rw.appendChild(A.ma("Ir até o teto", "", function () { muda("alt", Math.floor(A.Ue(walls[ref.wid].w) - c.z)); })); b.appendChild(rw); }
     T.campos.forEach(function (f) {
-      var k = f[0], x = c.p[k], se = f[f.length - 1]; if (typeof se === "function" && !se(c.p, ctx)) return;
+      var k = f[0], x = c.p[k], se = f[f.length - 1]; if (f.length > 3 && typeof se === "function" && !se(c.p, ctx)) return; if (typeof f[2] === "function") f = [f[0], f[1], f[2](c.p, ctx)]; if (f[2] === "vaos") { vaosC(); return; }
       if (f[2] === "sim") { b.appendChild(A.f("span", "rm-ang-t", f[1])); b.appendChild(A.ee([{ k: "1", n: "Sim" }, { k: "0", n: "Não" }], x ? "1" : "0", function (y) { muda(k, +y); })); }
       else if (f[2] === "qtd") num(f[1], x, function (y) { muda(k, Math.round(y)); }, 1, f[3], f[4]);
       else if (Array.isArray(f[2])) { b.appendChild(A.f("span", "rm-ang-t", f[1])); b.appendChild(A.ee(f[2].map(function (o) { return { k: o[0], n: o[1] }; }), String(x), function (y) { muda(k, y); })); }
       else num(f[1], x, function (y) { muda(k, y); }, f[2]);
     });
-    if (!ref.l) { num("Distância da esquerda (mm)", c.x, function (y) { c.x = limitar(walls[ref.wid], y, c.z, R.tam).x; salvar(); editarC(ref); }, 50); num("Altura do piso (mm)", c.z, function (y) { c.z = limitar(walls[ref.wid], c.x, y, R.tam).z; salvar(); editarC(ref); }, 50); }
-    b.appendChild(A.f("span", "rm-ang-t", "Peças")); var g = A.f("div", "d3-gr"); R.pecas.forEach(function (q) { var l = A.f("div"); l.appendChild(A.f("span", "", q.qtd + "× " + q.nome.replace(/_/g, " "))); l.appendChild(A.f("b", "", (q.comp + " × " + q.larg + " × " + q.esp).replace(/\./g, ","))); g.appendChild(l); }); R.ferr.forEach(function (q) { var l = A.f("div"); l.appendChild(A.f("span", "", q[1] + "× " + q[0])); g.appendChild(l); }); b.appendChild(g);
-    var row = A.f("div", "row"); if (!ref.l) row.appendChild(A.ma("Duplicar", "", function () { var o = A.He({ id: ref.wid }).comps, n = JSON.parse(JSON.stringify(c)), q = limitar(walls[ref.wid], c.x + R.tam[0] + 50, c.z, R.tam); n.x = q.x; o.push(n); salvar(); editarC({ wid: ref.wid, n: o.length - 1 }); }));
-    row.appendChild(A.ma("Tirar componente", "dk-del", function () { if (ref.l) { var j = mudarCps(ref.wid, ref.l, ref.i, function (cp) { cp.splice(ref.n, 1); }); selC = null; if (j != null) { Ra.sel = { layer: ref.l, i: j, wid: ref.wid }; editar(ref.wid, ref.l, j); } } else { A.He({ id: ref.wid }).comps.splice(ref.n, 1); fecharMod(); salvar(); } })); b.appendChild(row);
-    row = A.f("div", "row"); if (ref.l) row.appendChild(A.ma("Voltar ao módulo", "", function () { selC = null; editar(ref.wid, ref.l, ref.i); })); row.appendChild(A.ma("Pronto", "primary", fecharMod)); b.appendChild(row); b.scrollTop = rol; pedir();
+    function vaosC() { // interior do roupeiro, um vão de cada vez
+      var n = Math.max(1, Math.round(+c.p.nv)), at = Math.min(ref.vao || 0, n - 1), q = C.vao(c.p.v[at]), i, l = []; ref.vao = at; for (i = 0; i < n; i++) l.push({ k: String(i), n: "Vão " + (i + 1) }); b.appendChild(A.f("span", "rm-ang-t", "Por dentro")); if (n > 1) b.appendChild(A.ee(l, String(at), function (y) { ref.vao = +y; editarC(ref); }));
+      function mv(k, y) { while (c.p.v.length < n) c.p.v.push(C.vao()); q[k] = y; if (k === "b" && y === "cab" && +q.hb < 850) q.hb = 950; c.p.v[at] = q; if (!DENTRO && c.p.porta !== "sem") verDentro(true); salvar(); editarC(ref); }
+      function op(t, k, li) { b.appendChild(A.f("span", "rm-ang-t", t)); b.appendChild(A.ee(li.map(function (o) { return { k: o[0], n: o[1] }; }), q[k], function (y) { mv(k, y); })); }
+      op("Em cima", "c", [["cab", "Cabideiro"], ["prat", "Prateleiras"], ["livre", "Livre"]]); if (q.c === "prat") num("Prateleiras em cima", q.n, function (y) { mv("n", Math.round(y)); }, 1, 1, 15);
+      op("Embaixo", "b", [["nada", "Nada"], ["gav", "Gavetas"], ["prat", "Prateleiras"], ["sapa", "Sapateira"], ["calc", "Calceiro"], ["cab", "Outro cabideiro"]]);
+      if (/gav|prat|sapa/.test(q.b)) num(q.b === "gav" ? "Quantidade de gavetas" : "Prateleiras embaixo", q.nb, function (y) { mv("nb", Math.round(y)); }, 1, 1, 15); if (q.b !== "nada") num("Altura da parte de baixo (mm)", q.hb, function (y) { mv("hb", y); }, 50, 100, 2400);
+      if (n > 1) { var r2 = A.f("div", "row"); r2.appendChild(A.ma("Usar este interior em todos os vãos", "", function () { for (var j = 0; j < n; j++) c.p.v[j] = JSON.parse(JSON.stringify(q)); salvar(); editarC(ref); })); b.appendChild(r2); }
+    }
+    if (!ref.l && !sub && R.led && R.led.length) { b.appendChild(A.f("span", "rm-ang-t", "LED")); var rl = A.f("div", "row"); (c.leds || []).forEach(function (l, i) { var on = R.led.filter(function (o) { return o[0] === l.p.onde; })[0] || R.led[0]; rl.appendChild(A.ma((on[1] || "LED") + " · mudar", "", function () { editarC({ wid: ref.wid, n: ref.n, s: i }); })); }); if ((c.leds || []).length < R.led.length) rl.appendChild(A.ma("+ Colocar LED", "", function () { porLed("l1", { wid: ref.wid, n: ref.n, r: R }); })); b.appendChild(rl); }
+    if (!ref.l && !sub) { num("Distância da esquerda (mm)", c.x, function (y) { c.x = limitar(walls[ref.wid], y, c.z, R.tam).x; salvar(); editarC(ref); }, 50); if (!C.chao(c)) num("Altura do piso (mm)", c.z, function (y) { c.z = limitar(walls[ref.wid], c.x, y, R.tam).z; salvar(); editarC(ref); }, 50); }
+    if (R.pecas.length || R.ferr.length) b.appendChild(A.f("span", "rm-ang-t", "Peças")); var g = A.f("div", "d3-gr"); R.pecas.forEach(function (q) { var l = A.f("div"); l.appendChild(A.f("span", "", q.qtd + "× " + q.nome.replace(/_/g, " "))); l.appendChild(A.f("b", "", (q.comp + " × " + q.larg + " × " + q.esp).replace(/\./g, ","))); g.appendChild(l); }); R.ferr.forEach(function (q) { var l = A.f("div"); l.appendChild(A.f("span", "", q[1] + "× " + q[0])); g.appendChild(l); }); b.appendChild(g);
+    var row = A.f("div", "row"); if (!ref.l && !sub) row.appendChild(A.ma("Duplicar", "", function () { var o = A.He({ id: ref.wid }).comps, n = JSON.parse(JSON.stringify(c)), q = encaixa(walls[ref.wid], c.x + R.tam[0] + (T.mov ? 0 : 50), c.z, R.tam, c); if (q.com) { A.Ga("Não cabe outro igual nesta parede."); return; } n.x = q.x; o.push(n); salvar(); editarC({ wid: ref.wid, n: o.length - 1 }); }));
+    if (!ref.l && !sub && T.mov && !T.ref && R.pecas.length) row.appendChild(A.ma("Ver montagem", "", function () { A.verMontagem(ref.wid, "comp", c.x); }));
+    row.appendChild(A.ma(sub ? "Tirar o LED" : T.mov ? "Tirar este móvel" : "Tirar componente", "dk-del", function () { if (sub) { pai.leds.splice(ref.s, 1); salvar(); editarC({ wid: ref.wid, n: ref.n }); } else if (ref.l) { var j = mudarCps(ref.wid, ref.l, ref.i, function (cp) { cp.splice(ref.n, 1); }); selC = null; if (j != null) { Ra.sel = { layer: ref.l, i: j, wid: ref.wid }; editar(ref.wid, ref.l, j); } } else { A.He({ id: ref.wid }).comps.splice(ref.n, 1); fecharMod(); salvar(); } })); b.appendChild(row);
+    row = A.f("div", "row"); if (sub) row.appendChild(A.ma("Voltar ao móvel", "", function () { editarC({ wid: ref.wid, n: ref.n }); })); if (ref.l) row.appendChild(A.ma("Voltar ao módulo", "", function () { selC = null; editar(ref.wid, ref.l, ref.i); })); row.appendChild(A.ma("Pronto", "primary", fecharMod)); b.appendChild(row); b.scrollTop = rol; pedir();
   }
   function listaC(b, wid, l, i) { // no painel do módulo
     var ja = A.cpMod({ id: wid }, l, i); b.appendChild(A.f("span", "rm-ang-t", "Componentes"));
     ja.forEach(function (c, n) { if (C.T[c.t]) b.appendChild(A.ma(C.T[c.t].n + " · mudar", "", function () { if (C.T[c.t].dentro && !DENTRO) verDentro(true); editarC({ wid: wid, l: l, i: i, n: n }); })); });
-    b.appendChild(A.f("p", "rm-note", "Adicionar componente:")); var row = A.f("div", "row"); Object.keys(C.T).forEach(function (t) { var T = C.T[t]; if (T.em === "parede" || t === "mao" && l === "balcao" || ja.some(function (c) { return c.t === t && t !== "prat"; })) return; row.appendChild(A.ma("+ " + T.n, "", function () { porNoModulo(t, wid, l, i); })); }); b.appendChild(row);
+    b.appendChild(A.f("p", "rm-note", "Adicionar componente:")); var row = A.f("div", "row"); Object.keys(C.T).forEach(function (t) { var T = C.T[t]; if (T.em === "parede" || t === "mao" && l === "balcao" || ja.some(function (c) { return c.t === t && t !== "prat" && t !== "led"; })) return; row.appendChild(A.ma("+ " + T.n, "", function () { porNoModulo(t, wid, l, i); })); }); b.appendChild(row);
   }
 
   /* ---------- toque, giro e zoom ---------- */
@@ -858,7 +918,7 @@
     var dx = e.clientX - a[0], dy = e.clientY - a[1], ids = Object.keys(pts);
     if (pega) {
       if (Math.hypot(e.clientX - pega.x, e.clientY - pega.y) < 8) return; andou = true;
-      if (pega.cc) { var k0 = pega.cc, w1 = naParede({ clientX: pega.x, clientY: pega.y }, 0); fechaCartao(); cdr = { t: k0.c.t, T: { n: C.T[k0.c.t].n, em: "parede" }, p: k0.c.p, ref: { wid: k0.wid, n: k0.n }, ox: w1 && w1.s.w.id === k0.wid ? w1.x - k0.x : null, oz: w1 && w1.s.w.id === k0.wid ? w1.z - k0.z : null }; pega = null; passoC(e); return; }
+      if (pega.cc) { var k0 = pega.cc, w1 = naParede({ clientX: pega.x, clientY: pega.y }, 0); fechaCartao(); cdr = { id: k0.c.t, t: k0.c.t, T: { n: C.T[k0.c.t].n, em: "parede" }, p: k0.c.p, ref: { wid: k0.wid, n: k0.n }, ox: w1 && w1.s.w.id === k0.wid ? w1.x - k0.x : null, oz: w1 && w1.s.w.id === k0.wid ? w1.z - k0.z : null }; pega = null; passoC(e); return; }
       if (pega.c.m.k !== "cantoA") {
         var c = pega.c, T = A.Te(), q = ler(T, c.wid, c.l).itens.filter(function (m) { return m.i === c.i; })[0];
         if (q) {
@@ -1017,7 +1077,7 @@
       draws.forEach(function (d) {
         if (d.a < 1 !== tr || d.wid && hid[d.wid]) return;
         gl.bindBuffer(gl.ARRAY_BUFFER, d.p); gl.vertexAttribPointer(loc.ap, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, d.n); gl.vertexAttribPointer(loc.an, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ARRAY_BUFFER, d.t); gl.vertexAttribPointer(loc.at, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform4f(loc.C, d.col[0], d.col[1], d.col[2], d.a); gl.uniform1f(loc.T, d.tex ? 1 : 0); if (d.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[d.tex].t); }
+        gl.uniform4f(loc.C, d.col[0], d.col[1], d.col[2], d.a); gl.uniform1f(loc.T, d.tex ? 1 : d.luz ? -1 : 0); if (d.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[d.tex].t); }
         gl.drawArrays(gl.TRIANGLES, 0, d.cnt);
       });
     });
@@ -1064,7 +1124,7 @@
   window.addEventListener("keydown", function (e) {
     if (!Ra.on || !gl || $("pjDesk").hidden || !$("pjSheet").hidden || !$("pjView").hidden || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     var k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (con()) { if (c && k === "z" && !e.shiftKey) CON.desfazer(); else if (c && (k === "y" || k === "z")) CON.refazer(); else if (k === "escape" && CON.arrastando()) CON.up(e, true); else return; e.preventDefault(); return; }
-    if (c && k === "z" && !e.shiftKey) desfazer(); else if (c && (k === "y" || k === "z")) refazer(); else if (k === "delete" || k === "backspace") { if (selC && !selC.l) { A.He({ id: selC.wid }).comps.splice(selC.n, 1); fecharMod(); salvar(); } else if (!selC) apagarSel(); } else if (k === "escape") { if (drag) soltar({ clientX: 0, clientY: 0 }, true); else if (tool === "mod") fecharMod(); } else return;
+    if (c && k === "z" && !e.shiftKey) desfazer(); else if (c && (k === "y" || k === "z")) refazer(); else if (k === "delete" || k === "backspace") { if (selC && selC.s != null) { acharC({ wid: selC.wid, n: selC.n }).leds.splice(selC.s, 1); fecharMod(); salvar(); } else if (selC && !selC.l) { A.He({ id: selC.wid }).comps.splice(selC.n, 1); fecharMod(); salvar(); } else if (!selC) apagarSel(); } else if (k === "escape") { if (drag) soltar({ clientX: 0, clientY: 0 }, true); else if (tool === "mod") fecharMod(); } else return;
     e.preventDefault();
   });
   function draw() {
@@ -1079,7 +1139,7 @@
     if (!cam.c) vista("iso", true); else if (cam.wid !== Ra.wid) vista("iso");
     var T = A.Te(), av = [], tem = false, s = walls[Ra.wid] || segs[0];
     ["balcao", "aereo", "alto"].forEach(function (l) { T.segs.forEach(function (q) { var r = T.res[q.w.id][l]; if (r.mods.length) tem = true; r.warn.forEach(function (x) { if (!/^Sobra/.test(x)) av.push(q.w.id + " · " + (A.he().L[l] || l) + ": " + x); }); }); });
-    var wEl = $("dkWarn"); wEl.hidden = !av.length; wEl.textContent = av.join("  ·  "); wEl.classList.toggle("soft", !/n[ãa]o cabe|passa|n[ãa]o entendi|precisa/i.test(wEl.textContent));
+    if (!tem) tem = T.segs.some(function (q) { return (A.He(q.w).comps || []).length; }); var wEl = $("dkWarn"); wEl.hidden = !av.length; wEl.textContent = av.join("  ·  "); wEl.classList.toggle("soft", !/n[ãa]o cabe|passa|n[ãa]o entendi|precisa/i.test(wEl.textContent));
     $("dkHint").hidden = tem; $("dkHint").textContent = "Arraste um módulo da lista e solte na parede. No vazio, arraste para girar o ambiente."; $("dkTitle").textContent = s ? "Parede " + s.w.id + " · " + Math.round(s.len) + " mm" : "";
     pintar();
   }
