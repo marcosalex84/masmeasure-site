@@ -118,18 +118,20 @@
     paraMoveis(); if (lim(r.obra) && lim(r.ambiente)) { salvar(null, true); window.__deskApi.hr(); } else salvar(function () { window.__deskApi.hr(); });
   }
 
+  window.__progProduzir = function () { if (!temMovel(room())) { if (paraMoveis()) aviso("Coloque os móveis no ambiente para produzir."); return; } if (paraMoveis()) window.__deskApi.Kr("prod"); };
+
   /* ---------- barra do topo ---------- */
   var dk = document.querySelector("#pjDesk .dk-top"), nome, est, bS, bV;
   function sair(fn) { // só pergunta quando há algo para perder
     var r = room(); if (!r.paredes.length && !r.pid) { window.__masDescartar(fn); return; } if (!window.__masSujo() && lim(r.obra)) { window.__masLeave(fn); return; }
     janela("Salvar antes de sair?", function (c, fecha) { c.appendChild(el("p", "", "Se sair sem salvar, " + (lim(r.obra) ? "o ambiente volta para como estava na última vez que você salvou." : "este ambiente novo será descartado."))); c.appendChild(bt("Salvar e sair", "pg-bt", function () { fecha(); salvar(function () { window.__masLeave(fn); }); })); c.appendChild(bt("Sair sem salvar", "pg-b2", function () { fecha(); window.__masDescartar(fn); })); c.appendChild(bt("Continuar aqui", "pg-b2", fecha)); });
   }
-  function novaTela(p) { window.__sairCons && window.__sairCons(); ["room", "proj", "pjDesk", "pjView", "pjOrc", "lib"].forEach(function (i) { var e = $(i); if (e) e.hidden = true; }); passo = p; window.__masVolta = null; home.classList.remove("cls"); if (home.hidden) home.hidden = false; else atualiza(); }
+  function novaTela(p) { window.__sairCons && window.__sairCons(); ["room", "proj", "pjDesk", "pjView", "pjOrc", "pjPc", "lib"].forEach(function (i) { var e = $(i); if (e) e.hidden = true; }); passo = p; window.__masVolta = null; home.classList.remove("cls"); if (home.hidden) home.hidden = false; else atualiza(); }
   function menu(ev) {
     var a = $("pgMenu"); if (a) { a.remove(); return; } var m = el("div", "pg-menu"); m.id = "pgMenu"; m.setAttribute("role", "menu"); function fecha(e) { if (e && (m.contains(e.target) || nome.contains(e.target))) return; m.remove(); document.removeEventListener("pointerdown", fecha, true); document.removeEventListener("keydown", tk, true); } function tk(e) { if (e.key === "Escape") { e.stopPropagation(); fecha(); nome.focus(); } }
     function op(t, fn, at) { var b = bt(t, "pg-mi", function () { fecha(); fn(); }); b.setAttribute("role", "menuitem"); if (at && matchMedia("(hover:hover)").matches) b.appendChild(el("kbd", "", at)); m.appendChild(b); } function sep() { m.appendChild(el("hr")); }
     op("Novo ambiente", function () { sair(function () { novaTela("criar"); }); }); op("Abrir…", function () { sair(function () { novaTela("todos"); }); }); sep(); op("Salvar", function () { salvar(); }, "Ctrl+S"); op("Salvar como…", salvarComo, "Ctrl+Shift+S"); op("Renomear…", renomear); sep();
-    op("Orçamento e PDF", function () { if (!temMovel(room())) { aviso("Coloque os móveis para ver o orçamento."); return; } if (paraMoveis()) window.__deskApi.eo(); }); op("Gerar imagem", function () { if (paraMoveis()) $("dkV3d").click(); }); op("Produção e arquivos", function () { if (paraMoveis()) $("dkOk").click(); }); op(vendido(room()) ? "Refazer o contrato" : "Fechar venda", venda); sep(); op("Tela inicial", function () { sair(function () { novaTela("q"); }); });
+    op("Orçamento e PDF", function () { if (!temMovel(room())) { aviso("Coloque os móveis para ver o orçamento."); return; } if (paraMoveis()) window.__deskApi.eo(); }); op("Gerar imagem", function () { if (paraMoveis()) $("dkV3d").click(); }); op("Produzir (corte e etiquetas)", window.__progProduzir); op("Produção e arquivos", function () { if (paraMoveis()) $("dkOk").click(); }); op(vendido(room()) ? "Refazer o contrato" : "Fechar venda", venda); sep(); op("Tela inicial", function () { sair(function () { novaTela("q"); }); });
     document.body.appendChild(m); var q = nome.getBoundingClientRect(); m.style.top = q.bottom + 6 + "px"; m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, q.left)) + "px"; document.addEventListener("pointerdown", fecha, true); document.addEventListener("keydown", tk, true); m.querySelector("button").focus({ preventScroll: true });
   }
   (function () {
