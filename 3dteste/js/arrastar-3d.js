@@ -70,7 +70,7 @@
     pnMods.appendChild(document.querySelector("#pjDesk .dk-pal")); pnMods.appendChild(A.f("p", "rm-note", "Arraste o módulo para o ambiente e solte na parede. Um clique coloca no primeiro lugar livre."));
     document.body.classList.add("d3app");
     desk.querySelector(".dk-top").appendChild(modoD = chaves("moveis")); fazCon();
-    var v = $("dkV3d").querySelector("span"); if (v) v.textContent = "Gerar imagem"; $("dkV3d").setAttribute("aria-label", "Gerar imagem");
+    var v = $("dkV3d").querySelector("span"); if (v) v.textContent = "Gerar imagem"; $("dkV3d").setAttribute("aria-label", "Gerar imagem"); window.__progTopo && window.__progTopo();
     if (window.ResizeObserver) new ResizeObserver(function () { if (Ra.on && cam && cam.c) { if (con()) { draw(); CON.cabe(); return; } if (!mexeu) { tamanho(); vista(ultVista, true); } draw(); } }).observe(stage);
     // o formulário do app mora no painel enquanto esta tela está aberta e volta para a tela "Projetar" quando ela abre
     new MutationObserver(function () { if (!$("proj").hidden && corpo.parentNode !== $("proj")) { $("proj").appendChild(corpo); [].forEach.call(corpo.children, function (c) { c.hidden = false; }); A.ne(); } }).observe($("proj"), { attributes: true, attributeFilter: ["hidden"] });
@@ -120,7 +120,7 @@
   function chaves(onde) {
     var d = A.f("div", "d3-modo"); d.setAttribute("role", "group"); d.setAttribute("aria-label", "Etapa");
     [["amb", "Construir ambiente"], ["moveis", "Projetar móveis"]].forEach(function (m) {
-      var b = A.f("button", "", m[1]); b.type = "button"; b.setAttribute("aria-pressed", m[0] === onde);
+      var b = A.f("button", "", m[1].split(" ")[0]); b.appendChild(A.f("span", "pg-lg", " " + m[1].split(" ")[1])); b.setAttribute("aria-label", m[1]); b.type = "button"; b.setAttribute("aria-pressed", m[0] === onde);
       b.addEventListener("click", function () {
         if (m[0] === "moveis") { if (con()) CON.concluir(); else if (onde !== "moveis") window.__projetarMoveis(); return; }
         if (!con()) abrirCon();
@@ -1083,5 +1083,6 @@
   }
   window.addEventListener("blur", function () { if (con() && CON.arrastando()) CON.up({ clientX: 0, clientY: 0 }, true); if (drag) soltar({ clientX: 0, clientY: 0 }, true); pts = {}; pega = null; });
   window.__openCons = abrirCon; window.__sairCons = sairCon;
-  window.__desk3d = { con: function () { return CON; }, ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
+  window.__desk3d = { capa: function (w, h) { // miniatura do 3D para a lista de ambientes
+      if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c) return ""; try { var L = LINHAS, amb = con(), a = cam, M = MOV, wid = Ra.wid; if (amb) CON.on = false; Ra.sel = null; anim = null; cam = Object.assign({}, a, { c: a.c.slice() }); montar(); vista("iso", true); pintar(); w = w || 360; h = h || 225; var c = document.createElement("canvas"), x = c.getContext("2d"), s = Math.max(w / cv.width, h / cv.height); c.width = w; c.height = h; x.drawImage(cv, (w - cv.width * s) / 2, (h - cv.height * s) / 2, cv.width * s, cv.height * s); var u = c.toDataURL("image/jpeg", .72); if (amb) CON.on = true; cam = a; MOV = M; LINHAS = L; draw(); return u; } catch (e) { if (amb) CON.on = true; return ""; } }, con: function () { return CON; }, ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
 })();
