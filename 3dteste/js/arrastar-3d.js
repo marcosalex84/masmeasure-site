@@ -176,6 +176,8 @@
       x.appendChild(i); x.appendChild(A.f("span", "", c.n)); x.addEventListener("click", function () { pintarAlvo("tampo", c.k); granito(); }); g.appendChild(x);
     });
     b.appendChild(g);
+    b.appendChild(A.f("span", "rm-ang-t", "Rodapé dos balcões")); b.appendChild(A.rodOp(function (k) { A.kr().socCor = k; A.Ea(); granito(); }));
+    if (A.rodCor() === "pedra") b.appendChild(A.f("p", "rm-note", "Na lista de corte fica só o sóculo, sem a peça da frente. A pedra do rodapé entra no valor do granito."));
     if (!pedra) { b.appendChild(A.f("p", "rm-note", G.hex ? "Tampo em MDF não entra como granito. Escolha uma pedra para calcular." : "Sem tampo. Escolha uma pedra para cobrir a bancada.")); return; }
     b.appendChild(A.f("span", "rm-ang-t", "Vãos de lava-louças e máquina"));
     b.appendChild(A.ee([{ k: "s", n: "Pedra por cima" }, { k: "n", n: "Cortar no vão" }], p.pedraVao === false ? "n" : "s", function (k) { p.pedraVao = k === "s"; A.Ea(); granito(); }));
@@ -188,13 +190,13 @@
       function m(v) { return (v / 1000).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m"; }
       T.segs.forEach(function (s) { var pc = []; A.pedraTr(T.res[s.w.id].balcao).forEach(function (r) { A.Pt(r.a, r.b, A.Oe(s.w)).forEach(function (x) { if (x[1] - x[0] > 10) pc.push(x[1] - x[0]); }); }); pc.forEach(function (v, i) { lin("Parede " + s.w.id + (pc.length > 1 ? " · pedra " + (i + 1) : ""), m(v)); tot += v; n++; }); });
       if (!n) { cx.appendChild(A.f("p", "rm-note", "Coloque os balcões e a metragem aparece aqui.")); return; }
-      lin("Total linear", m(tot), "t");
-      var pr = p.precos; if (pr && pr.on) { var z = A.Zr(A.Ze()).pedra; if (z) { z.lines.forEach(function (l) { lin(l.a.replace(/ · .*/, "") + " (venda)", A.pe(l.vv)); }); if (z.lines.length > 1) lin("Granito e cuba", A.pe(z.v), "t"); } }
+      lin("Total linear", m(tot), "t"); var rm = A.Ze().sum.rml; if (rm > 0) lin("Rodapé", m(rm * 1000));
+      var pr = p.precos; if (pr && pr.on) { var z = A.Zr(A.Ze()).pedra; if (z) { z.lines.forEach(function (l) { lin(l.a.replace(/ · .*/, "") + " (venda)", A.pe(l.vv)); }); if (z.lines.length > 1) lin("Total do granito", A.pe(z.v), "t"); } }
     }
     soma();
     if (p.precos && p.precos.on) {
       var gd = A.f("div", "rm-grid2");
-      [["tampoML", "Custo do metro", A.Me("tampoML")], ["margemPedra", "Margem (%)", Math.round((A.voP() - 1) * 100)]].forEach(function (c) {
+      [["tampoML", "Custo do metro", A.Me("tampoML")]].concat(A.rodCor() === "pedra" ? [["rodapeML", "Metro do rodapé", Math.round(A.rodPr(+p.rodape || 150) * 100) / 100]] : [], [ ["margemPedra", "Margem (%)", Math.round((A.voP() - 1) * 100)]]).forEach(function (c) {
         var e = A.Ia(c[1], c[2] || "", function (v) { A.setP(c[0], v); soma(); }, ""); e.querySelector("input").inputMode = "decimal"; gd.appendChild(e);
       });
       b.appendChild(A.f("span", "rm-ang-t", "Preço")); b.appendChild(gd);
@@ -225,7 +227,7 @@
     marca(at); b.appendChild(g);
     if (mdf) {
       var qual = alvoCor; b.appendChild(A.f("span", "rm-ang-t", "Todas as cores, por fornecedor")); b.appendChild(A.lo(p[qual], function (v) { pintarAlvo(qual, v); marca(v); }));
-      if (qual === "portas") { puxadores(b, p); }
+      if (qual === "portas") { puxadores(b, p); b.appendChild(A.f("span", "rm-ang-t", "Rodapé dos balcões")); b.appendChild(A.rodOp(function (k) { A.kr().socCor = k; A.Ea(); cores(); })); }
       b.appendChild(A.f("p", "rm-note", "A cor vale para todos os módulos do projeto."));
     }
     if (livre) {

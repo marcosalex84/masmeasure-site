@@ -92,10 +92,10 @@
     R.cx(x0 + e, x1 - e, z + 10 + k.ef, z + corpo - 5, b - pg, b - pg + e, "caixa", "trav_gav" + pre); R.cx(x0 + e, x1 - e, z + 10 + k.ef, z + corpo - 5, b - e, b, "caixa", "trav_gav" + pre); R.cx(x0 + e - 12, x1 - e + 12, z + 10, z + 10 + k.ef, b - pg, b, "caixa", "fundo_gav" + pre);
     if (q.pux !== false) puxa(R, k, (q.fx0 + q.fx1) / 2, k.pux === "ponto" || k.pux === "concha" || fr < 130 ? (q.z0 + q.z1) / 2 : q.z1 - 45, b + k.eF, false, (q.fx1 - q.fx0) * .6, q.z1); return pg;
   }
-  /* Calço da gaveta interna atrás de porta de abrir (regra do Marcos): tiras de 80 em pé, na altura do gaveteiro, duas parafusadas uma na outra (36 mm).
+  /* Calço da gaveta interna atrás de porta de abrir (regra do Marcos): tiras de 80 em pé, na altura do gaveteiro, duas parafusadas uma na outra (36 mm; 30 na chapa de 15).
      Só no lado da dobradiça: um par na frente, 70 mm para trás da frente das gavetas, e um par atrás, no fim da corrediça. */
   var TIRA = 80;
-  function tiras(k) { return Math.ceil(35 / k.e); }
+  function tiras() { return 2; } // sempre duas: 36 mm na chapa de 18, 30 na de 15
   function calcos(R, k, xa, xb, al, ar, z, h, b, pg) {
     var nt = tiras(k), f1 = b + k.eF - k.cr, f0 = f1 - TIRA, t0 = b - pg, t1f = t0 + TIRA; if (!al && !ar) return; if (t1f > f0) R.avisos.push("Os dois calços da gaveta se encostam: a corrediça é curta para o recuo de " + t1(k.cr) + " mm.");
     R.pc("calco_gav_int", ((al ? 1 : 0) + (ar ? 1 : 0)) * 2 * nt, h, TIRA, k.e, "caixa", "LAM 1C"); [[al, xa], [ar, xb - ar]].forEach(function (q) { if (q[0]) for (var i = 0; i < nt; i++) { R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, f0, f1, "caixa", "calco_gav_int"); R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, t0, t1f, "caixa", "calco_gav_int"); } });
