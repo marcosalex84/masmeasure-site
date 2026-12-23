@@ -879,7 +879,7 @@
       else num(f[1], x, function (y) { muda(k, y); }, f[2]);
     });
     function vaosC() { // interior do roupeiro, um vão de cada vez
-      var n = Math.max(1, Math.round(+c.p.nv)), at = Math.min(ref.vao || 0, n - 1), q = C.vao(c.p.v[at]), i, l = []; ref.vao = at; for (i = 0; i < n; i++) l.push({ k: String(i), n: "Vão " + (i + 1) }); b.appendChild(A.f("span", "rm-ang-t", "Por dentro")); if (n > 1) b.appendChild(A.ee(l, String(at), function (y) { ref.vao = +y; editarC(ref); }));
+      var n = (R.vaos || [1]).length, at = Math.min(ref.vao || 0, n - 1), q = C.vao(c.p.v[at]), i, l = []; ref.vao = at; for (i = 0; i < n; i++) l.push({ k: String(i), n: "Vão " + (i + 1) }); b.appendChild(A.f("span", "rm-ang-t", "Por dentro")); if (n > 1) b.appendChild(A.ee(l, String(at), function (y) { ref.vao = +y; editarC(ref); }));
       function mv(k, y) { while (c.p.v.length < n) c.p.v.push(C.vao()); q[k] = y; if (k === "b" && y === "cab" && +q.hb < 850) q.hb = 950; c.p.v[at] = q; if (!DENTRO && c.p.porta !== "sem") verDentro(true); salvar(); editarC(ref); }
       function op(t, k, li) { b.appendChild(A.f("span", "rm-ang-t", t)); b.appendChild(A.ee(li.map(function (o) { return { k: o[0], n: o[1] }; }), q[k], function (y) { mv(k, y); })); }
       op("Em cima", "c", [["cab", "Cabideiro"], ["prat", "Prateleiras"], ["livre", "Livre"]]); if (q.c === "prat") num("Prateleiras em cima", q.n, function (y) { mv("n", Math.round(y)); }, 1, 1, 15);
