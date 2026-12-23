@@ -904,10 +904,11 @@
   /* ---------- toque, giro e zoom ---------- */
   var pts = {}, pega = null, pin = 0, andou = false;
   cv.addEventListener("pointerdown", function (e) {
-    if (e.button > 0 && e.pointerType === "mouse" && e.button !== 2) return;
+    if (e.button > 2 && e.pointerType === "mouse") return;
+    if (e.button === 1) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} pts = {}; pts[e.pointerId] = [e.clientX, e.clientY]; pega = null; andou = true; anim = null; return; }
     try { cv.setPointerCapture(e.pointerId); } catch (x) {}
     pts[e.pointerId] = [e.clientX, e.clientY]; pin = 0;
-    if (Object.keys(pts).length > 1) { if (drag) soltar(e, true); if (con() && CON.arrastando()) CON.up(e, true); pega = null; andou = true; return; }
+    if (Object.keys(pts).length > 1) { if (drag) soltar(e, true); if (con() && CON.arrastando()) CON.up(e, true); pega = null; andou = true; var pk = Object.keys(pts); if (pk.length === 2) pin = Math.max(10, Math.hypot(pts[pk[0]][0] - pts[pk[1]][0], pts[pk[0]][1] - pts[pk[1]][1])); return; }
     andou = false; anim = null; if (con()) { pega = null; if (e.button !== 2) CON.down(e); return; } var cc = e.button === 2 ? null : tocarC(e), c = e.button === 2 || cc ? null : tocar(e); pega = cc ? { cc: cc, x: e.clientX, y: e.clientY, id: e.pointerId } : c ? { c: c, x: e.clientX, y: e.clientY, id: e.pointerId } : null;
   });
   cv.addEventListener("pointermove", function (e) {
@@ -931,8 +932,9 @@
     pts[e.pointerId] = [e.clientX, e.clientY];
     if (Math.hypot(dx, dy) > 0) andou = andou || Math.hypot(dx, dy) > 2;
     mexeu = true;
-    if (ids.length === 1) { cam.yaw -= dx * .007; cam.pitch = Math.max(.04, Math.min(1.5, cam.pitch + dy * .006)); }
-    else { var p = pts[ids[0]], r = pts[ids[1]], u = Math.hypot(p[0] - r[0], p[1] - r[1]); if (pin) zoom(pin / u); pin = u; }
+    if (ids.length === 1 && (e.buttons & 4)) desliza(dx, dy);
+    else if (ids.length === 1) { cam.yaw -= dx * .007; cam.pitch = Math.max(.04, Math.min(1.5, cam.pitch + dy * .006)); }
+    else { var p = pts[ids[0]], r = pts[ids[1]], u = Math.max(10, Math.hypot(p[0] - r[0], p[1] - r[1])); if (pin) { desliza(dx / 2, dy / 2); zoom(pin / u, { clientX: (p[0] + r[0]) / 2, clientY: (p[1] + r[1]) / 2 }); } pin = u; }
     pedir();
   });
   function sobe(e, c) {
@@ -950,8 +952,29 @@
   cv.addEventListener("pointercancel", function (e) { sobe(e, true); });
   cv.addEventListener("touchend", function (e) { e.preventDefault(); }, { passive: false }); // o "clique" que vem depois do toque fechava a janela de medidas
   cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-  cv.addEventListener("wheel", function (e) { e.preventDefault(); anim = null; mexeu = true; zoom(1 + e.deltaY * .001); pedir(); }, { passive: false });
-  function zoom(f) { cam.dist = Math.max(R * .3, Math.min(R * 5, cam.dist * f)); }
+  cv.addEventListener("mousedown", function (e) { if (e.button === 1) e.preventDefault(); });
+  cv.addEventListener("wheel", function (e) { e.preventDefault(); anim = null; mexeu = true; zoom(Math.exp(Math.max(-240, Math.min(240, e.deltaY * (e.deltaMode ? 30 : 1))) * .0012), e); pedir(); }, { passive: false });
+  /* o zoom anda na direção do ponto apontado, até encostar na parede (ou no piso) do fundo */
+  function fundo(ev) {
+    var r = raio(ev), b = base(), t = 1e9;
+    segs.forEach(function (s) {
+      if (escondida(s, b.e)) return; var dn = r.d[0] * s.n[0] + r.d[1] * s.n[1]; if (Math.abs(dn) < 1e-4) return;
+      var k = ((s.a[0] - r.o[0]) * s.n[0] + (s.a[1] - r.o[1]) * s.n[1]) / dn; if (k <= 0 || k >= t) return;
+      var x = (r.o[0] + r.d[0] * k - s.a[0]) * s.u[0] + (r.o[1] + r.d[1] * k - s.a[1]) * s.u[1], z = r.o[2] + r.d[2] * k; if (x > -1 && x < s.len + 1 && z > -1 && z < A.Ue(s.w) + 1) t = k;
+    });
+    if (r.d[2] < -1e-3) { var kp = -r.o[2] / r.d[2]; if (kp > 0 && kp < t) t = kp; }
+    if (t > R * 6) t = cam.dist / Math.max(.2, dot(r.d, b.f));
+    return { r: r, b: b, t: t };
+  }
+  var PERTO = 250;
+  function zoom(f, ev) {
+    var q = fundo(ev), t = Math.max(Math.min(PERTO, q.t), Math.min(Math.max(R * 5, q.t), q.t * f)), k = q.t - t; if (f > 1 && t < q.t) return;
+    var e = q.r.o.map(function (v, i) { return v + q.r.d[i] * k; }), d = Math.max(100, t * dot(q.r.d, q.b.f));
+    cam.dist = d; cam.c = e.map(function (v, i) { return v + q.b.f[i] * d; });
+  }
+  function desliza(dx, dy) { // leva a imagem junto com os dedos (ou com o botão do meio do mouse)
+    var b = base(), k = 2 * cam.dist * b.tan / Math.max(1, cv.clientHeight); cam.c = cam.c.map(function (v, i) { return v - b.r[i] * dx * k + b.u[i] * dy * k; });
+  }
 
   /* ---------- editar o módulo ---------- */
   function editar(wid, l, i) {
@@ -1114,7 +1137,9 @@
   }
   function tamanho() {
     var dpr = Math.min(2, window.devicePixelRatio || 1), W = stage.clientWidth, H = stage.clientHeight; if (W < 10 || H < 10) return false;
-    [cv, ov].forEach(function (c) { if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } }); return true;
+    [cv, ov].forEach(function (c) { if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } });
+    if (cam && cam.c) { var k = H / base().tan; if (tamanho.k && Math.abs(k - tamanho.k) > .5 && mexeu && !con()) { anim = null; cam.dist *= k / tamanho.k; } tamanho.k = k; } // a tela mudou de tamanho: o desenho fica do mesmo tamanho
+    return true;
   }
   function apagarSel() {
     var q = Ra.sel; if (!q) return; var ini = foto(), wid = q.wid || Ra.wid, p = ler(A.Te(), wid, q.layer), canto = !p.itens.some(function (m) { return m.i === q.i; });
@@ -1136,7 +1161,7 @@
       $("dkWarn").hidden = !ac.length; $("dkWarn").textContent = ac.length ? "Móveis: " + ac.join("  ·  ") : ""; $("dkWarn").classList.remove("soft"); $("dkHint").hidden = segs.length > 0; $("dkHint").textContent = "Arraste o dedo no piso para puxar a primeira parede."; var sc = walls[Ra.wid]; $("dkTitle").textContent = sc ? "Parede " + sc.w.id + " · " + Math.round(sc.len).toLocaleString("pt-BR") + " mm" : ""; pintar(); return;
     }
     if (cam.sala0 !== A.Za()) { cam.sala0 = A.Za(); fechaCartao(); cam.c = null; pilha = []; frente = []; ultimo = estado(); botoesHist(); if (tool !== "mods") { Ra.sel = null; abrir("mods"); } }
-    if (!cam.c) vista("iso", true); else if (cam.wid !== Ra.wid) vista("iso");
+    if (!cam.c) vista("iso", true); else cam.wid = Ra.wid; // mexer nos móveis nunca muda o zoom nem o ângulo
     var T = A.Te(), av = [], tem = false, s = walls[Ra.wid] || segs[0];
     ["balcao", "aereo", "alto"].forEach(function (l) { T.segs.forEach(function (q) { var r = T.res[q.w.id][l]; if (r.mods.length) tem = true; r.warn.forEach(function (x) { if (!/^Sobra/.test(x)) av.push(q.w.id + " · " + (A.he().L[l] || l) + ": " + x); }); }); });
     if (!tem) tem = T.segs.some(function (q) { return (A.He(q.w).comps || []).length; }); var wEl = $("dkWarn"); wEl.hidden = !av.length; wEl.textContent = av.join("  ·  "); wEl.classList.toggle("soft", !/n[ãa]o cabe|passa|n[ãa]o entendi|precisa/i.test(wEl.textContent));
@@ -1146,5 +1171,5 @@
   window.addEventListener("blur", function () { if (con() && CON.arrastando()) CON.up({ clientX: 0, clientY: 0 }, true); if (drag) soltar({ clientX: 0, clientY: 0 }, true); pts = {}; pega = null; });
   window.__openCons = abrirCon; window.__sairCons = sairCon;
   window.__desk3d = { capa: function (w, h) { // miniatura do 3D para a lista de ambientes
-      if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c) return ""; try { var L = LINHAS, amb = con(), a = cam, M = MOV, wid = Ra.wid; if (amb) CON.on = false; Ra.sel = null; anim = null; cam = Object.assign({}, a, { c: a.c.slice() }); montar(); vista("iso", true); pintar(); w = w || 360; h = h || 225; var c = document.createElement("canvas"), x = c.getContext("2d"), s = Math.max(w / cv.width, h / cv.height); c.width = w; c.height = h; x.drawImage(cv, (w - cv.width * s) / 2, (h - cv.height * s) / 2, cv.width * s, cv.height * s); var u = c.toDataURL("image/jpeg", .72); if (amb) CON.on = true; cam = a; MOV = M; LINHAS = L; draw(); return u; } catch (e) { if (amb) CON.on = true; return ""; } }, con: function () { return CON; }, ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
+      if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c) return ""; try { var L = LINHAS, amb = con(), a = cam, M = MOV, wid = Ra.wid, mx = mexeu, uv = ultVista; if (amb) CON.on = false; Ra.sel = null; anim = null; cam = Object.assign({}, a, { c: a.c.slice() }); montar(); vista("iso", true); pintar(); w = w || 360; h = h || 225; var c = document.createElement("canvas"), x = c.getContext("2d"), s = Math.max(w / cv.width, h / cv.height); c.width = w; c.height = h; x.drawImage(cv, (w - cv.width * s) / 2, (h - cv.height * s) / 2, cv.width * s, cv.height * s); var u = c.toDataURL("image/jpeg", .72); if (amb) CON.on = true; cam = a; mexeu = mx; ultVista = uv; MOV = M; LINHAS = L; draw(); return u; } catch (e) { if (amb) CON.on = true; cam = a || cam; mexeu = mx; return ""; } }, con: function () { return CON; }, ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
 })();

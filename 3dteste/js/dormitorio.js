@@ -10,7 +10,16 @@
   function r1(x) { return Math.round(x * 10) / 10; }
   function t1(x) { return String(r1(x)).replace(".", ","); }
   function sim(x) { return !!+x || x === true; }
-  function cfg() { return window.__cfgMov ? window.__cfgMov() : { e: 18, ef: 6, eF: 18, reb: true, corr: "tele", pux: "barra" }; }
+  function cfg() { return window.__cfgMov ? window.__cfgMov() : { e: 18, ef: 6, eF: 18, sb: 4, fg: 4, reb: true, corr: "tele", pux: "barra" }; }
+
+  /* Recobrimento das portas (regra geral do Marcos, para todo móvel): a sobra é o que aparece da chapa.
+     Sobra 4 e chapa 18: dobradiça reta recobre 14 da lateral; duas portas na mesma divisória, dobradiça curva, recobrem 7 cada e sobram 4 no meio.
+     Portas todas iguais, então os vãos das pontas ficam 7 mm menores que os do meio. Ex.: portas de 500 = vãos de 983, 990 e 983. */
+  function recob(W, n, dv, e, s, g) { // W largura do móvel, n portas, dv portas por vão. Devolve la (largura da porta), fo (início da 1ª porta), vs (vãos: [x0, x1])
+    var la = Math.floor((W - 2 * s - g * (n - 1)) / n * 10 + 1e-6) / 10, fo = (W - n * la - g * (n - 1)) / 2, nv = Math.ceil(n / dv), vs = [], i;
+    for (i = 0; i < nv; i++) vs.push([r1(i ? vs[i - 1][1] + e : e), r1(i === nv - 1 ? W - e : fo + (i + 1) * dv * (la + g) - g / 2 - e / 2)]); return { la: la, fo: fo, vs: vs };
+  }
+  C.recob = recob;
 
   /* ---------- puxadores ---------- */
   var PUX = [["barra", "Alça reta", 12], ["longa", "Alça longa", 30], ["concha", "Concha", 12], ["ponto", "Ponto", 8], ["slim", "Aba slim", 8], ["cava", "Cava 45°", 0], ["toque", "Sem puxador (toque)", 10]];
@@ -102,10 +111,10 @@
       if (k === "nv" || k === "np" || k === "dv" || k === "porta") while (p.v.length < Math.max(+p.nv, +p.np)) p.v.push(vaoPad());
     },
     calc: function (p) {
-      var R = C.novo(), k = cfg(), e = k.e, W = v(p.larg, 1800), H = v(p.alt, 2400), P = v(p.prof, 600), rod = Math.max(0, v(p.rod, 80)), np = Math.max(1, Math.round(v(p.np, 2))), rc = v(p.recuo, 80), giro = p.porta === "giro", dv = +p.dv === 1 ? 1 : 2, nv = giro ? Math.ceil(np / dv) : Math.max(1, Math.round(v(p.nv, 2))), L = W - 2 * e, zi = rod + e, zt = H - e, Hi = zt - zi, Di = P - 7 - rc, lv = (L - (nv - 1) * e) / nv, mal = v(p.mal, 0), la = giro ? Math.floor((W - 4 * (np + 1)) / np) : 0, fo = giro ? (W - np * la - 4 * (np - 1)) / 2 : 0, vs = [], cor = p.porta === "correr", i;
+      var R = C.novo(), k = cfg(), e = k.e, W = v(p.larg, 1800), H = v(p.alt, 2400), P = v(p.prof, 600), rod = Math.max(0, v(p.rod, 80)), np = Math.max(1, Math.round(v(p.np, 2))), rc = v(p.recuo, 80), giro = p.porta === "giro", dv = +p.dv === 1 ? 1 : 2, nv = giro ? Math.ceil(np / dv) : Math.max(1, Math.round(v(p.nv, 2))), L = W - 2 * e, zi = rod + e, zt = H - e, Hi = zt - zi, Di = P - 7 - rc, lv = (L - (nv - 1) * e) / nv, mal = v(p.mal, 0), rb = giro ? recob(W, np, dv, e, k.sb, k.fg) : null, la = giro ? rb.la : 0, fo = giro ? rb.fo : 0, vs = giro ? rb.vs : [], cor = p.porta === "correr", i;
       R.tam = [W, H, P + (giro ? k.eF : 0)];
       // porta de abrir: a divisória fica bem atrás do encontro das portas, para as dobradiças dos dois lados prenderem nela
-      for (i = 0; i < nv; i++) { var va = i ? vs[i - 1][1] + e : e, vb = i === nv - 1 ? W - e : giro ? fo + (i + 1) * dv * (la + 4) - 2 - e / 2 : va + lv; vs.push([r1(va), r1(vb)]); }
+      if (!giro) for (i = 0; i < nv; i++) { var va = i ? vs[i - 1][1] + e : e; vs.push([r1(va), r1(i === nv - 1 ? W - e : va + lv)]); }
       if (nv) lv = Math.min.apply(0, vs.map(function (q) { return q[1] - q[0]; }));
       if (lv < 150 || Hi < 400 || Di < 150) { R.avisos.push("As medidas ficam pequenas demais por dentro."); if (lv < 60 || Hi < 100 || Di < 60) return R; }
       if (H > 2730) R.avisos.push("A lateral passa do comprimento da chapa (2750 mm)."); if (L > 2730) R.avisos.push("A base passa do comprimento da chapa (2750 mm): divida em dois móveis.");
@@ -137,9 +146,9 @@
         if (+p.esp) R.ferr.push(["Espelho colado (m²)", r1((+p.esp === 9 ? np : 1) * hp * lp / 1e4) / 100]);
       }
       if (giro) {
-        var ha = H - rod - 8, nr = 0, nd = ha <= 900 ? 2 : ha <= 1600 ? 3 : ha <= 2000 ? 4 : 5; if (la > 600) R.avisos.push("Porta de " + t1(la) + " mm de largura fica pesada: use mais portas."); chapa(R, ha, la, "A porta");
-        R.info.push("Porta de " + t1(ha) + " × " + t1(la) + " mm · " + nd + " dobradiças cada"); R.pc("portas", np, ha, la, k.eF, "frente", "LAM 2C 2L", "frente"); if (+p.esp) R.ferr.push(["Espelho colado (m²)", r1((+p.esp === 9 ? np : 1) * ha * la / 1e4) / 100]);
-        for (i = 0; i < np; i++) { var xp = fo + i * (la + 4), dir = dv === 2 ? i % 2 === 0 && !(i === np - 1 && np > 1) : i < np - 1 || np === 1; if (dir ? i === 0 : i === np - 1) nr++; R.cx(xp, xp + la, rod + 4, rod + 4 + ha, P, P + k.eF, "frente", "portas"); if (+p.esp === 9 || +p.esp === 1 && i === 0) R.cx(xp + 4, xp + la - 4, rod + 8, rod + ha, P + k.eF, P + k.eF + 3, "espelho", "porta_espelho"); puxa(R, k, dir ? xp + la - 35 : xp + 35, 1050, P + k.eF, true, 900, dir ? xp + la : xp, "porta_puxador"); }
+        var ha = H - rod - 2 * k.sb, nr = 0, nd = ha <= 900 ? 2 : ha <= 1600 ? 3 : ha <= 2000 ? 4 : 5; if (la > 600) R.avisos.push("Porta de " + t1(la) + " mm de largura fica pesada: use mais portas."); chapa(R, ha, la, "A porta");
+        R.info.push("Porta de " + t1(ha) + " × " + t1(la) + " mm · " + nd + " dobradiças cada"); R.info.push("Recobre " + t1(e - k.sb) + " mm da lateral" + (nv > 1 ? " e " + t1((e - k.fg) / 2) + " mm da divisória" : "")); R.pc("portas", np, ha, la, k.eF, "frente", "LAM 2C 2L", "frente"); if (+p.esp) R.ferr.push(["Espelho colado (m²)", r1((+p.esp === 9 ? np : 1) * ha * la / 1e4) / 100]);
+        for (i = 0; i < np; i++) { var xp = fo + i * (la + k.fg), dir = dv === 2 ? i % 2 === 0 && !(i === np - 1 && np > 1) : i < np - 1 || np === 1; if (dir ? i === 0 : i === np - 1) nr++; R.cx(xp, xp + la, rod + k.sb, rod + k.sb + ha, P, P + k.eF, "frente", "portas"); if (+p.esp === 9 || +p.esp === 1 && i === 0) R.cx(xp + 4, xp + la - 4, rod + 8, rod + ha, P + k.eF, P + k.eF + 3, "espelho", "porta_espelho"); puxa(R, k, dir ? xp + la - 35 : xp + 35, 1050, P + k.eF, true, 900, dir ? xp + la : xp, "porta_puxador"); }
         R.ferr.push(["Dobradiças reta", nr * nd], ["Dobradiças curva", (np - nr) * nd]); R.ferr = R.ferr.filter(function (q) { return q[1] > 0; });
       }
       R.info.push((nv > 1 ? nv + " vãos: " : "Vão de ") + vs.map(function (q) { return t1(q[1] - q[0]); }).join(" + ") + " mm por dentro"); R.vaos = xs; if (R.ruim) R.avisos.push("As gavetas não cabem com essa medida: aumente a altura delas ou a largura do vão.");
@@ -166,9 +175,9 @@
       if (p.apoio === "pes" && rod) { R.ferr.push(["Pé para móvel", 4]); [[30, 40], [W - 65, 40], [30, P - 75], [W - 65, P - 75]].forEach(function (q) { R.cx(q[0], q[0] + 35, 0, rod, q[1], q[1] + 35, "pux", "pe"); }); }
       if (p.apoio === "susp") R.ferr.push(["Suporte para móvel suspenso", 2]);
       var zf = z1; if (nic > 0) { zf = z1 - e - nic - e; R.pc("prateleira_nicho", 1, L, P - 7, e, "caixa"); R.cx(e, W - e, zf, zf + e, 7, P, "caixa", "prateleira_nicho"); zf += e; }
-      var hf = Math.floor((zf - z0 - 4 * (n + 1)) / n), lf = Math.floor((W - 4 * (col + 1)) / col), lv = (L - (col - 1) * e) / col; if (hf < 70) { R.avisos.push("As gavetas ficam baixas demais: aumente a altura ou use menos gavetas."); return R; } if (hf > 1810) return R;
-      R.pc("divisoria", col - 1, zf - z0 - 2 * e, P - 7, e, "caixa"); for (j = 1; j < col; j++) R.cx(e + j * lv + (j - 1) * e, e + j * (lv + e), z0 + e, zf - e, 7, P, "caixa", "divisoria");
-      for (j = 0; j < col; j++) for (i = 0; i < n; i++) gaveta(R, { xa: e + j * (lv + e), xb: e + j * (lv + e) + lv, fx0: 4 + j * (lf + 4), fx1: 4 + j * (lf + 4) + lf, z0: z0 + 4 + i * (hf + 4), z1: z0 + 4 + i * (hf + 4) + hf, d: P, prof: P - 7, cor: "frente" }, k);
+      var g = k.fg, rb = recob(W, col, 1, e, k.sb, g), vs = rb.vs, hf = Math.floor((zf - z0 - 2 * k.sb - g * (n - 1)) / n), lf = rb.la; if (hf < 70) { R.avisos.push("As gavetas ficam baixas demais: aumente a altura ou use menos gavetas."); return R; } if (hf > 1810) return R;
+      R.pc("divisoria", col - 1, zf - z0 - 2 * e, P - 7, e, "caixa"); for (j = 1; j < col; j++) R.cx(vs[j][0] - e, vs[j][0], z0 + e, zf - e, 7, P, "caixa", "divisoria");
+      for (j = 0; j < col; j++) for (i = 0; i < n; i++) gaveta(R, { xa: vs[j][0], xb: vs[j][1], fx0: rb.fo + j * (lf + g), fx1: rb.fo + j * (lf + g) + lf, z0: z0 + k.sb + i * (hf + g), z1: z0 + k.sb + i * (hf + g) + hf, d: P, prof: P - 7, cor: "frente" }, k);
       R.info.push("Frente de " + t1(hf) + " × " + t1(lf) + " mm"); if (R.ruim) R.avisos.push("As gavetas não cabem com essa medida.");
       R.led = [["baixo", p.apoio === "susp" ? "Embaixo, luz no piso" : "No rodapé", [["x", e, W - e, z0, P - 10, -1]]], ["atras", "Atrás do tampo, luz na parede", [["x", 0, W, H, 12, 1]], [[0, W, H, H + 260, 0, 1.5]]]]; if (nic > 0) R.led.unshift(["nicho", "Dentro do nicho", [["x", e, W - e, tp ? z1 : z1 - e, P - 30, -1]]]); return R;
     }
@@ -239,10 +248,10 @@
       ["esq", "dir"].forEach(function (l, d) {
         if (p[l] === "painel") { R.pc("painel_lateral", 1, z, Pc, e, "frente", "LAM 2C", "frente"); R.cx(d ? W - e : 0, d ? W : e, 0, z, 0, Pc, "frente", "painel_lateral"); x[d] = d ? W - e : e; }
         if (p[l] === "gav") {
-          var a = d ? W - lg : 0, b = a + lg, D = Pc - k.eF, n = Math.max(1, +p.n), hf = Math.floor((z - 60 - 4 * (n + 1)) / n); x[d] = d ? a : b;
+          var a = d ? W - lg : 0, b = a + lg, D = Pc - k.eF, n = Math.max(1, +p.n), hf = Math.floor((z - 60 - 2 * k.sb - k.fg * (n - 1)) / n); x[d] = d ? a : b;
           R.pc("lateral_gaveteiro", 2, z, D, e, "caixa"); R.cx(a, a + e, 0, z, 0, D, "caixa", "lateral_gaveteiro"); R.cx(b - e, b, 0, z, 0, D, "caixa", "lateral_gaveteiro"); R.pc("base_gaveteiro", 1, lg - 2 * e, D - 7, e, "caixa"); R.cx(a + e, b - e, 60, 60 + e, 7, D, "caixa", "base_gaveteiro"); R.pc("travessa_gaveteiro", 2, lg - 2 * e, 80, e, "caixa"); R.cx(a + e, b - e, z - e, z, 7, 87, "caixa", "travessa_gaveteiro"); R.cx(a + e, b - e, z - e, z, D - 80, D, "caixa", "travessa_gaveteiro");
           R.pc("fundo_gaveteiro", 1, z - 61, lg - (k.reb ? 11 : 1), k.ef, "caixa", "NÃO LAMINAR", "fundo"); R.cx(a + 6, b - 6, 60, z - 1, 0, k.ef, "caixa", "fundo_gaveteiro"); R.pc("rodape_gaveteiro", 1, lg - 2 * e, 60, e, "caixa"); R.cx(a + e, b - e, 0, 60, D - 20 - e, D - 20, "caixa", "rodape_gaveteiro");
-          for (i = 0; i < n; i++) gaveta(R, { xa: a + e, xb: b - e, fx0: a + 4, fx1: b - 4, z0: 64 + i * (hf + 4), z1: 64 + i * (hf + 4) + hf, d: D, prof: D - 7, cor: "frente" }, k);
+          for (i = 0; i < n; i++) gaveta(R, { xa: a + e, xb: b - e, fx0: a + k.sb, fx1: b - k.sb, z0: 60 + k.sb + i * (hf + k.fg), z1: 60 + k.sb + i * (hf + k.fg) + hf, d: D, prof: D - 7, cor: "frente" }, k);
         }
       });
       var vl = x[1] - x[0]; if (vl < 450) R.avisos.push("Só " + Math.round(vl) + " mm para as pernas."); else R.info.push(Math.round(vl) + " mm livres para as pernas");
