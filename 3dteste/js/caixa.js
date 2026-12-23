@@ -47,13 +47,13 @@ window.__caixa = (function () {
       if (tg && lg) {
         var eg = esp(lg.mat), Wg = w(tg.comp) + 2 * eg, xg = c0 + (Wc - Wg) / 2, hg = w(lg.larg), up = Math.min(15, w(fs[0].comp) - hg - 1); up = Math.max(up, zi - zs[0] + 1); if (zs[ng - 1] + up + hg > zt) up = Math.max(e - o.sb, zt - zs[ng - 1] - hg);
         cada("lat_gav", function (p, i, c, l, t) { var j = Math.floor(i / 2), x = i % 2 ? xg + Wg - t : xg; cx(p, x, x + t, zs[j] + up, zs[j] + up + l, D - c, D); });
-        cada("trav_gav", function (p, i, c, l, t) { var j = Math.floor(i / 2), d = i % 2 ? D - t : D - w(lg.comp), a = zs[j] + up + hg - l; cx(p, xg + eg, xg + eg + c, a, a + l, d, d + t); });
-        cada("fundo_gav", function (p, i, c, l, t) { var x = xg + (Wg - l) / 2, a = zs[i] + up + hg - w(tg.larg) - t; cx(p, x, x + l, a, a + t, D - c, D); }); // logo embaixo das travessas
+        cada("trav_gav", function (p, i, c, l, t) { var j = Math.floor(i / 2), d = i % 2 ? D - t : D - w(lg.comp), a = zs[j] + up + 10 + ef; cx(p, xg + eg, xg + eg + c, a, a + l, d, d + t); });
+        cada("fundo_gav", function (p, i, c, l, t) { var x = xg + (Wg - l) / 2, a = zs[i] + up + 10; cx(p, x, x + l, a, a + t, D - c, D); }); // no canal das laterais, a 10 mm da borda de baixo; as travessas sentam nele
       }
     }
     /* canto do aéreo: frente fixa na ponta da direita, com o fechamento em L que encosta no móvel da outra parede */
     if (canto) {
-      cada("frente_fixa", function (p, i, c, l, t) { cx(p, c1 - l, c1, 0, c, D, D + t); });
+      cada("frente_fixa", function (p, i, c, l, t) { cx(p, c1 - l, c1, (H - c) / 2, (H + c) / 2, D, D + t); });
       cada("fechamento", function (p, i, c, l, t) { var xv = W - D; if (c > H - 1) cx(p, xv - t, xv, 0, c, D + t, D + t + l); else cx(p, xv, xv + c, 0, t, D + t, D + t + l); });
     }
     return { cx: B, H: H, rod: rod, e: e, falta: Object.keys(g).filter(function (n) { return !B.some(function (b) { return b[7] === n; }); }) };

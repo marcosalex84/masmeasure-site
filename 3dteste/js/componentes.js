@@ -16,6 +16,8 @@
     return R;
   }
   var ESPS = [["15", "15"], ["18", "18"], ["25", "25"]];
+  function espP(k) { return window.__cfgMov ? window.__cfgMov()[k] : 18; } // espessura escolhida: "e" caixas, "eF" portas
+  function folga() { return window.__cfgMov ? window.__cfgMov().fg : 4; } // a mesma folga em cima, embaixo, nas laterais e entre as frentes
   function afas() { return window.__cfgMov ? window.__cfgMov().gi : 40; } // distância da gaveta interna até a lateral, quando há porta de abrir
   function vaosOp(c) { return (c.vs || []).map(function (q, i) { return [String(i + 1), "Vão " + (i + 1)]; }); }
   function quais(c, ctx) { var k = ctx.vs ? Math.min(ctx.vs.length, Math.max(0, Math.round(v(c.p.vao, 0)))) : 0; return c.t === "gavint" ? [Math.max(0, k - 1)] : k ? [k - 1] : ctx.vs.map(function (q, i) { return i; }); }
@@ -31,7 +33,7 @@
   var TIPOS = {
     tamp: {
       n: "Tamponamento", em: "modulo", ic: '<path d="M5 5h3v15H5zM8 6h9v13H8z"/><path d="M17 5h3v15h-3z" stroke-dasharray="2 2"/>',
-      padrao: function (c) { return { esq: 1, dir: 1, cima: 0, baixo: 0, esp: 18, avanco: v(c.avanco, 25), chao: 1 }; },
+      padrao: function (c) { return { esq: 1, dir: 1, cima: 0, baixo: 0, esp: espP("eF"), avanco: v(c.avanco, 25), chao: 1 }; },
       campos: [["esq", "Lateral esquerda", "sim"], ["dir", "Lateral direita", "sim"], ["cima", "Em cima", "sim", function (p, c) { return c.l !== "balcao"; }], ["baixo", "Embaixo", "sim", function (p, c) { return c.l === "aereo"; }],
         ["chao", "Vai até o piso", "sim", function (p, c) { return c.l === "balcao" && (p.esq || p.dir); }], ["esp", "Espessura", ESPS], ["avanco", "Avanço para cobrir a porta (mm)", 5]],
       calc: function (p, c) {
@@ -47,12 +49,12 @@
     },
     gavint: {
       n: "Gaveteiro interno", em: "modulo", dentro: true, ic: '<path d="M4 4h16v16H4z"/><path d="M7 7h10v3H7zM7 11.500h10v3H7zM7 16h10v2H7z"/>',
-      padrao: function (c) { return { n: c.H < 450 ? 2 : c.H < 600 ? 3 : 4, alt: Math.round(Math.min(700, c.H)), base: 0, folga: c.k === "portas" ? 2 * Math.max(1, afas() - 4) : 2, ff: 35, fc: 4, dif: 30, corr: c.corr || "tele", folgaCorr: (c.corr || "tele") === "invis" ? 12 : 27, prof: Math.min(470, c.D - 35), trav: 70, avf: 12, cor: "caixa", tirar: 1 }; },
+      padrao: function (c) { return { n: c.H < 450 ? 2 : c.H < 600 ? 3 : 4, alt: Math.round(Math.min(700, c.H)), base: 0, folga: c.k === "portas" ? 2 * Math.max(1, afas() - folga()) : 2, ff: 35, dif: 30, corr: c.corr || "tele", folgaCorr: (c.corr || "tele") === "invis" ? 12 : 26, prof: Math.min(470, c.D - 35), trav: 70, avf: 12, cor: "caixa", tirar: 1 }; },
       campos: [["vao", "Em qual vão", function (p, c) { return vaosOp(c); }, function (p, c) { return !!c.vs; }], ["n", "Gavetas", [["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"]]], ["alt", "Altura do gaveteiro (mm)", 10], ["base", "Distância do fundo do módulo (mm)", 10], ["prof", "Profundidade da caixa (mm)", 10], ["corr", "Corrediça", [["tele", "Telescópica"], ["invis", "Invisível"]]],
-        ["folgaCorr", "Folga total das corrediças (mm)", 1], ["ff", "Vão entre as frentes (mm)", 5], ["fc", "Folga da frente na caixa (mm)", 1], ["dif", "Gaveta mais baixa que a frente (mm)", 5], ["folga", "Folga do gaveteiro no módulo (mm)", 1], ["cor", "Cor das frentes", [["caixa", "Cor da caixa"], ["frente", "Cor das portas"]]], ["tirar", "Tirar as prateleiras do módulo", "sim"]],
+        ["folgaCorr", "Folga total das corrediças (mm)", 1], ["ff", "Vão entre as frentes (mm)", 5], ["dif", "Gaveta mais baixa que a frente (mm)", 5], ["folga", "Folga do gaveteiro no módulo (mm)", 1], ["cor", "Cor das frentes", [["caixa", "Cor da caixa"], ["frente", "Cor das portas"]]], ["tirar", "Tirar as prateleiras do módulo", "sim"]],
       calc: function (p, c) {
-        var R = novo(), e = c.esp, ef = c.espFundo, n = Math.round(v(p.n, 4)), L = c.L - v(p.folga, 2), H = v(p.alt, 700), P = v(p.prof, 470), t = v(p.trav, 70), g = v(p.fc, 4), ff = v(p.ff, 35), z = c.zi + v(p.base, 0), x = e + v(p.folga, 2) / 2, D0 = ef + 1;
-        var fr = (H - 2 * g - ff * n) / n, corpo = fr - v(p.dif, 30), pg = TRILHOS.filter(function (q) { return q <= P - ef - 10; }).pop() || 250, Lg = L - 2 * e, fk = v(p.folgaCorr, 27), tr = Lg - 2 * e - fk;
+        var R = novo(), e = c.esp, ef = c.espFundo, n = Math.round(v(p.n, 4)), L = c.L - v(p.folga, 2), H = v(p.alt, 700), P = v(p.prof, 470), t = v(p.trav, 70), g = folga(), ff = v(p.ff, 35), z = c.zi + v(p.base, 0), x = e + v(p.folga, 2) / 2, D0 = ef + 1;
+        var fr = (H - 2 * g - ff * n) / n, corpo = fr - v(p.dif, 30), pg = TRILHOS.filter(function (q) { return q <= P - ef - 10; }).pop() || 250, Lg = L - 2 * e, fk = v(p.folgaCorr, 26), tr = Lg - 2 * e - fk;
         R.info.push("Frente " + t1(fr) + " mm · gaveta " + t1(corpo) + " mm · corrediça " + pg + " mm");
         if (corpo < 60) R.avisos.push("As gavetas ficam baixas demais. Aumente a altura ou use menos gavetas.");
         if (tr < 100) R.avisos.push("O módulo é estreito demais para o gaveteiro.");
@@ -79,7 +81,7 @@
     },
     prat: {
       n: "Prateleiras e colmeia", em: "modulo", dentro: true, ic: '<path d="M4 4h16v16H4zM4 9.500h16M4 14.500h16M12 4v16"/>',
-      padrao: function (c) { return { n: c.H < 500 ? 1 : c.H < 1000 ? 2 : 4, col: 2, alt: Math.round(c.H - (c.usado || 0)), base: Math.round(c.usado || 0), recuo: 5, esp: 18, tirar: 1 }; },
+      padrao: function (c) { return { n: c.H < 500 ? 1 : c.H < 1000 ? 2 : 4, col: 2, alt: Math.round(c.H - (c.usado || 0)), base: Math.round(c.usado || 0), recuo: 5, esp: espP("e"), tirar: 1 }; },
       campos: [["vao", "Em qual vão", function (p, c) { return [["0", "Todos"]].concat(vaosOp(c)); }, function (p, c) { return !!c.vs; }], ["n", "Prateleiras", "qtd", 0, 12], ["col", "Colmeia", [["1", "Sem"], ["2", "2 colunas"], ["3", "3 colunas"], ["4", "4 colunas"], ["5", "5 colunas"]]], ["alt", "Altura ocupada (mm)", 10], ["base", "Distância do fundo do módulo (mm)", 10], ["recuo", "Recuo da colmeia (mm)", 5, function (p) { return +p.col > 1; }], ["esp", "Espessura", ESPS], ["tirar", "Tirar as prateleiras do módulo", "sim"]],
       calc: function (p, c) {
         var R = novo(), e = v(p.esp, 18), n = Math.max(0, Math.round(v(p.n, 3))), k = Math.max(1, Math.round(v(p.col, 1))), H = v(p.alt, c.H), z = c.zi + v(p.base, 0), F0 = c.espFundo + 1, P = c.D - 10 - F0, vao = (H - n * e) / (n + 1), lv = (c.L - (k - 1) * e) / k, i, j, rc = k > 1 ? v(p.recuo, 5) : 0;
@@ -111,7 +113,7 @@
     },
     mao: {
       n: "Mão amiga", em: "ambos", dentro: true, ic: '<path d="M4 5h16v6H4zM4 13h16v6H4z"/><path d="M4 11l3 2M20 11l-3 2"/>',
-      padrao: function (c) { return { tipo: "36", larg: c.L ? Math.round(Math.max(100, c.L - 60)) : 400, alt: 100, esp: 18 }; },
+      padrao: function (c) { return { tipo: "36", larg: c.L ? Math.round(Math.max(100, c.L - 60)) : 400, alt: 100, esp: espP("e") }; },
       campos: [["tipo", "Modelo", [["36", "Dupla, 36 mm"], ["meia", "Meia-madeira, 18 mm"]]], ["larg", "Largura (mm)", 50], ["alt", "Altura de cada peça (mm)", 10], ["esp", "Espessura", ESPS]],
       calc: function (p, c) {
         var R = novo(), L = v(p.larg, 400), H = v(p.alt, 100), e = v(p.esp, 18), T = p.tipo === "meia" ? 2 * H - 30 : 2.5 * H + 10, x = 0, z = 0, y0 = c.mod ? (c.espFundo || 6) + 1 : 0; // dentro do módulo: na frente do fundo

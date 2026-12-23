@@ -217,6 +217,11 @@
       var x = A.f("button"), i = A.f("i"); x.type = "button"; x.dataset.k = c.k; i.style.background = c.hex ? c.wood ? "linear-gradient(90deg,transparent,rgba(0,0,0,.14) 22%,transparent 38%,rgba(0,0,0,.09) 60%,transparent 74%,rgba(0,0,0,.13)) " + c.hex : c.hex : "repeating-linear-gradient(45deg,#ccc 0 4px,#fff 4px 8px)";
       x.appendChild(i); x.appendChild(A.f("span", "", c.n)); x.addEventListener("click", function () { pintarAlvo(alvoCor, c.k); if (mdf) cores(); else marca(c.k); }); g.appendChild(x);
     });
+    if (mdf) { // caixas e portas podem ser de 15 ou 18, cada uma por si
+      var ke = alvoCor === "portas" ? "espFrente" : "espCaixa"; b.appendChild(A.f("span", "rm-ang-t", alvoCor === "portas" ? "Espessura das portas e frentes" : "Espessura das caixas"));
+      b.appendChild(A.ee([{ k: "15", n: "15 mm" }, { k: "18", n: "18 mm" }], String(w(p[ke]) || 18), function (k) { var c0 = colisoes(); p[ke] = +k; salvar(); cores(); conferir(c0); }));
+      b.appendChild(A.f("span", "rm-ang-t", "Cor"));
+    }
     marca(at); b.appendChild(g);
     if (mdf) {
       var qual = alvoCor; b.appendChild(A.f("span", "rm-ang-t", "Todas as cores, por fornecedor")); b.appendChild(A.lo(p[qual], function (v) { pintarAlvo(qual, v); marca(v); }));
@@ -537,7 +542,7 @@
           nome: m.k === "cantoA" || m.k === "cantoB" ? "Canto L" : m.k === "vao" ? m.it.label.replace(/^./, function (y) { return y.toUpperCase(); }) : A.ve(m.it), key: s.w.id + l + m.k + Math.round(m.a) + "+" + Math.round(m.b - m.a) + "z" + Math.round(z[0]) });
       });
     });
-      A.cpDe(T, s.w).forEach(function (e) { // móveis soltos na parede
+      A.cpDe(T, s.w).forEach(function (e) { if (e.auto) return; // móveis soltos na parede (o sóculo dos balcões não conta)
         if (!e.livre || !C.T[e.c.t].mov || e.c.t === "led") return; var p = e.c.p, t = e.r.tam, giro = e.c.t === "roup" && p.porta === "giro", gav = e.c.t === "gavet";
         out.push({ s: s, wid: s.w.id, l: "comp", i: "c" + e.n, k: e.r.rot ? "movel" : giro ? "portas" : gav ? "gavetas" : "movel", m: { a: e.x, b: e.x + t[0], it: { n: giro ? Math.max(1, +p.np) : 1 } }, x0: e.x, x1: e.x + t[0], da: e.r.dw || 0, solta: !!C.T[e.c.t].solta, chapa: e.c.t === "chapa", ang: !!e.r.rot, d: t[2] + (e.off || 0), fino: C.fino(e.c), z0: e.z, z1: e.z + t[1], zf: e.z + (giro ? C.v(p.rod, 0) : 0), pux: barra && (giro || gav) ? FOLGA : 0, nome: C.tit(e.c), key: s.w.id + "comp" + e.c.t + Math.round(e.x) + "+" + Math.round(t[0]) + "z" + Math.round(e.z) });
       });
@@ -764,7 +769,7 @@
 
   /* ---------- componentes: tamponamento, gaveteiro interno, prateleiras, ripado, mão amiga, engrossada ---------- */
   var cdr = null, selC = null;
-  function livresC() { var T = A.Te(), o = []; segs.forEach(function (s) { A.cpDe(T, s.w).forEach(function (e) { if (e.livre) { e.s = s; o.push(e); } }); }); return o; }
+  function livresC() { var T = A.Te(), o = []; segs.forEach(function (s) { A.cpDe(T, s.w).forEach(function (e) { if (e.livre && !e.auto) { e.s = s; o.push(e); } }); }); return o; }
   function noRaio(r, s, lo, hi) { // caixa em coordenadas da parede; devolve a distância
     var v = [r.o[0] - s.a[0], r.o[1] - s.a[1]], o = [v[0] * s.u[0] + v[1] * s.u[1], -(v[0] * s.n[0] + v[1] * s.n[1]), r.o[2]], d = [r.d[0] * s.u[0] + r.d[1] * s.u[1], -(r.d[0] * s.n[0] + r.d[1] * s.n[1]), r.d[2]], t0 = 0, t1 = 1e9;
     for (var k = 0; k < 3; k++) { if (Math.abs(d[k]) < 1e-7) { if (o[k] < lo[k] || o[k] > hi[k]) return null; continue; } var a = (lo[k] - o[k]) / d[k], b = (hi[k] - o[k]) / d[k]; t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b)); }

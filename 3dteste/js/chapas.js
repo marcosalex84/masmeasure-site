@@ -51,6 +51,27 @@
     }
   };
 
+  /* sóculo: estrutura e rodapé do bloco SOCULO do SketchUp do Marcos. Duas peças compridas, travessas entre elas e a frente de acabamento por fora.
+     Medida pedida = tudo montado, com o acabamento. Embaixo dos balcões ele é criado sozinho (socs, em projetar.js). */
+  function esps() { var k = window.__cfgMov ? window.__cfgMov() : { e: 18, eF: 18 }; return [k.e, k.eF]; }
+  T.soc = {
+    n: "Sóculo", em: "parede", mov: true, solta: true, semLetra: true, chao: true, ic: '<path d="M3 10h18v6H3zM3 13h18M8 10v6M16 10v6"/>',
+    tit: function () { return "Sóculo"; },
+    padrao: function () { return { larg: 1200, alt: 150, prof: 500, sap: 15, nt: "", ff: 3, re: 0, rd: 0, cor: "caixa", ang: 0, dw: 0 }; },
+    campos: [["larg", "Largura (mm)", 50], ["alt", "Altura (mm)", 10], ["prof", "Profundidade (mm)", 10], ["nt", "Travessas no meio", [["", "Automático"], ["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]]], ["sap", "Altura da sapata (mm)", 5], ["ff", "Folga do rodapé até o chão (mm)", 1], ["re", "Rodapé na esquerda", "sim"], ["rd", "Rodapé na direita", "sim"], ["cor", "Cor do rodapé", [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]]], ["dw", "Distância da parede (mm)", 50]],
+    calc: function (p) {
+      var R = C.novo(), E = esps(), e = E[0], ef = p.cor === "frente" ? E[1] : e, W = v(p.larg, 1200), H = v(p.alt, 150), P = v(p.prof, 500), s = Math.max(0, v(p.sap, 15)), f = Math.max(0, v(p.ff, 3)), a = sim(p.re) ? ef : 0, b = sim(p.rd) ? ef : 0, L = W - a - b, D = P - ef, h = H - s, c = p.cor === "frente" ? "frente" : "caixa", i;
+      R.tam = [W, H, P]; if (h < 40 || L < 2 * e + 20 || D < 2 * e + 40) { R.avisos.push("As medidas ficam pequenas demais para o sóculo."); return R; }
+      var n = p.nt === "" || p.nt == null ? Math.max(0, Math.ceil((L - 2 * e) / 600) - 1) : Math.max(0, +p.nt), vao = (L - (n + 2) * e) / (n + 1);
+      R.pc("soculo_comprida", 2, L, h, e, "caixa", "NÃO LAMINAR"); R.cx(a, a + L, s, H, 0, e, "caixa", "soculo_comprida"); R.cx(a, a + L, s, H, D - e, D, "caixa", "soculo_comprida");
+      R.pc("soculo_travessa", n + 2, D - 2 * e, h, e, "caixa", "NÃO LAMINAR"); for (i = 0; i < n + 2; i++) R.cx(a + i * (vao + e), a + i * (vao + e) + e, s, H, e, D - e, "caixa", "soculo_travessa");
+      R.pc("rodape_frente", 1, W, H - f, ef, c, "LAM 2C 2L", c); R.cx(0, W, f, H, D, P, c, "rodape_frente");
+      if (a || b) R.pc("rodape_lateral", (a ? 1 : 0) + (b ? 1 : 0), D, H - f, ef, c, "LAM 2C 2L", c); if (a) R.cx(0, a, f, H, 0, D, c, "rodape_lateral"); if (b) R.cx(W - b, W, f, H, 0, D, c, "rodape_lateral");
+      if (s) { R.ferr.push(["Sapata", 2 * (n + 2)]); for (i = 0; i < n + 2; i++) [1, D - e + 1].forEach(function (y) { var x = a + i * (vao + e) + 1; R.cx(x, x + e - 2, 0, s, y, y + e - 2, "pux", "sapata"); }); }
+      if (L > 2730) R.avisos.push("O sóculo passa do comprimento da chapa (2750 mm). Divida em dois."); R.info.push(n + 2 + " travessas" + (s ? " · sapata de " + t1(s) + " mm" : "")); return R;
+    }
+  };
+
   /* módulo de cozinha solto da parede: mesmas peças do módulo normal, mas pode girar e ficar no meio do ambiente */
   T.mod = {
     n: "Módulo solto", em: "parede", mov: true, solta: true, chao: false, ic: '<path d="M4 5h16v14H4zM12 5v14"/>',
@@ -84,9 +105,9 @@
   C.espTxt = espTxt;
 
   /* ---------- biblioteca ---------- */
-  Object.assign(C.LIB, { ch1: { t: "chapa", n: "Chapa", p: {}, z: 700 }, ch2: { t: "chapa", n: "Chapa engrossada", p: { tipo: "eng" }, z: 700 }, ch3: { t: "chapa", n: "Chapa duplada", p: { tipo: "dup" }, z: 700 } });
+  Object.assign(C.LIB, { ch1: { t: "chapa", n: "Chapa", p: {}, z: 700 }, ch2: { t: "chapa", n: "Chapa engrossada", p: { tipo: "eng" }, z: 700 }, ch3: { t: "chapa", n: "Chapa duplada", p: { tipo: "dup" }, z: 700 }, soc: { t: "soc", n: "Sóculo", p: {} } });
   C.G.forEach(function (g) {
-    if (g[0] === "comp") g[2].unshift(["chapas", "Chapas", ["ch1", "ch2", "ch3"], "Vira tampo, lateral, prateleira ou rodapé. Dê o nome, a medida e gire como precisar."]);
+    if (g[0] === "comp") g[2].unshift(["chapas", "Chapas", ["ch1", "ch2", "ch3", "soc"], "Vira tampo, lateral, prateleira ou rodapé. Dê o nome, a medida e gire como precisar."]);
     g[2].forEach(function (s) { if (Array.isArray(s[2])) s[2] = s[2].filter(function (x) { return x !== "engr" && x !== "m1" && x !== "m2"; }); if (s[0] === "mesas") s[1] = "Nichos e estantes"; });
   });
 })();
