@@ -91,7 +91,7 @@
      As caixas continuam nas medidas da peça; R.rot diz como girar no desenho e R.tam vira o espaço que ela ocupa. */
   var calc0 = C.calc;
   C.calc = function (c, ctx) {
-    var R = calc0(c, ctx), a = ((v(c.p && c.p.ang, 0) % 360) + 360) % 360; if (!T[c.t] || !T[c.t].mov || !R.tam) return R;
+    var R = calc0(c, ctx), a = ((v(c.p && c.p.ang, 0) % 360) + 360) % 360; if (!T[c.t] || !T[c.t].mov && !(c.t === "rip" && v(c.p.dw, 0) > 0) || !R.tam) return R;
     R.dw = Math.max(0, v(c.p.dw, 0)); if (!a) return R;
     var g = a * Math.PI / 180, W = R.tam[0], D = R.tam[2], co = Math.cos(g), se = Math.sin(g); if (Math.abs(co) < 1e-9) co = 0; if (Math.abs(se) < 1e-9) se = 0;
     var Wa = Math.abs(W * co) + Math.abs(D * se), Da = Math.abs(W * se) + Math.abs(D * co); R.tam0 = R.tam.slice(); R.tam = [Wa, R.tam[1], Da]; R.rot = { a: a, co: co, se: se, W: W, D: D, Wa: Wa, Da: Da };

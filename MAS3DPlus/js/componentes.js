@@ -99,7 +99,7 @@
     rip: {
       n: "Painel ripado", em: "parede", ic: '<path d="M4 4h16v16H4z"/><path d="M7 4v16M10 4v16M14 4v16M17 4v16"/>',
       padrao: function () { return { larg: 1200, alt: 1200, n: 20, lr: 30, er: 18, esp: 18, base: 1, cor: "frente" }; },
-      campos: [["larg", "Largura (mm)", 50], ["alt", "Altura (mm)", 50], ["n", "Quantidade de ripas", "qtd", 2, 200], ["lr", "Largura da ripa (mm)", 5], ["er", "Espessura da ripa", ESPS], ["base", "Painel atrás das ripas", "sim"], ["esp", "Espessura do painel", [["6", "6"], ["15", "15"], ["18", "18"]], function (p) { return !!p.base; }], ["cor", "Cor", [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]]]],
+      campos: [["larg", "Largura (mm)", 50], ["alt", "Altura (mm)", 50], ["n", "Quantidade de ripas", "qtd", 2, 200], ["lr", "Largura da ripa (mm)", 5], ["er", "Espessura da ripa", ESPS], ["base", "Painel atrás das ripas", "sim"], ["esp", "Espessura do painel", [["6", "6"], ["15", "15"], ["18", "18"]], function (p) { return !!p.base; }], ["cor", "Cor", [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]]], ["dw", "Distância da parede (mm)", 50, function (p) { return v(p.dw, 0) > 0; }]],
       calc: function (p) {
         var R = novo(), L = v(p.larg, 1200), H = v(p.alt, 1200), n = Math.max(2, Math.round(v(p.n, 20))), r = v(p.lr, 30), ep = p.base ? v(p.esp, 18) : 0, er = v(p.er, 18), vao = (L - n * r) / (n - 1);
         R.tam = [L, H, ep + er]; R.info.push("Vão entre ripas " + t1(vao) + " mm");

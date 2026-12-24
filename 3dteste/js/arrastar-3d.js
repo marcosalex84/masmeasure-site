@@ -684,7 +684,7 @@
     return { p: foto(), c: JSON.stringify({ proj: c, par: room.paredes.map(function (x) { return [x.id, x.cor, x.corMan]; }), piso: room.piso ? [room.piso.cor, room.piso.manual] : null }) };
   }
   function repor(e) {
-    voltar(e.p); var c = JSON.parse(e.c), p = A.aa(), room = A.Za(); ["pedraVao", "comPedra", "guias", "portasA", "cubaN"].forEach(function (k) { if (!(k in c.proj)) delete p[k]; }); Object.assign(p, c.proj);
+    voltar(e.p); var c = JSON.parse(e.c), p = A.aa(), room = A.Za(); ["pedraVao", "comPedra", "guias", "portasA", "cubaN", "puxador", "puxCor"].forEach(function (k) { if (!(k in c.proj)) delete p[k]; }); Object.assign(p, c.proj);
     c.par.forEach(function (x) { room.paredes.forEach(function (q) { if (q.id === x[0]) { q.cor = x[1]; q.corMan = x[2]; } }); }); if (c.piso && room.piso) { room.piso.cor = c.piso[0]; room.piso.manual = c.piso[1]; }
   }
   function botoesHist() { undoB.disabled = !pilha.length; redoB.disabled = !frente.length; }
@@ -1224,9 +1224,13 @@
 
   function enquadra(ids, prop) { // de frente para uma ou duas paredes, com elas inteiras dentro da imagem
     var l = ids.map(function (i) { return walls[i]; }).filter(Boolean), v = [0, 0], P = [], c = [0, 0], d, W = cv.clientWidth, H = cv.clientHeight, lw = Math.min(W, H * prop) * .485, lh = Math.min(H, W / prop) * .485; if (!l.length) { vista("iso", true); return; }
-    l.forEach(function (s) { v[0] -= s.n[0]; v[1] -= s.n[1]; [0, s.len].forEach(function (x) { [0, A.Ue(s.w)].forEach(function (z) { P.push(ponto(s, x, z ? 0 : 650, z)); }); }); }); P.forEach(function (p) { c[0] += p[0] / P.length; c[1] += p[1] / P.length; });
+    l.forEach(function (s) { v[0] -= s.n[0]; v[1] -= s.n[1]; [0, s.len].forEach(function (x) { [0, A.Ue(s.w)].forEach(function (z) { P.push(ponto(s, x, z ? 0 : 650, z)); }); }); (A.He({ id: s.w.id }).comps || []).forEach(function (c) { if (!(+c.p.dw > 300)) return; var t = window.__comps.calc(c, {}).tam; [0, t[0]].forEach(function (x) { [0, t[1]].forEach(function (z) { P.push(ponto(s, c.x + x, +c.p.dw + t[2], c.z + z)); }); }); }); }); P.forEach(function (p) { c[0] += p[0] / P.length; c[1] += p[1] / P.length; });
     cam.yaw = Math.atan2(v[1], v[0]) + (l.length > 1 ? 0 : .42); cam.pitch = .4; cam.c = [c[0], c[1], A.Ue(l[0].w) * .42];
-    for (d = 2200; d < 16000; d += 150) { cam.dist = d; var b = base(); if (P.every(function (p) { var q = projetar(p, b); return q && Math.abs(q[0] - W / 2) < lw && Math.abs(q[1] - H / 2) < lh; })) break; }
+    for (var vez = 0; vez < 4; vez++) {
+      for (d = 2200; d < 16000; d += 150) { cam.dist = d; var b = base(); if (P.every(function (p) { var q = projetar(p, b); return q && Math.abs(q[0] - W / 2) < lw && Math.abs(q[1] - H / 2) < lh; })) break; }
+      var bb = base(), X = [1e9, -1e9, 1e9, -1e9]; if (vez === 3) break; P.forEach(function (p) { var q = projetar(p, bb); if (q) X = [Math.min(X[0], q[0]), Math.max(X[1], q[0]), Math.min(X[2], q[1]), Math.max(X[3], q[1])]; }); // põe os móveis no meio da imagem
+      var dx = ((X[0] + X[1]) / 2 - W / 2) / W * 2 * bb.tan * bb.asp * cam.dist, dy = ((X[2] + X[3]) / 2 - H / 2) / H * 2 * bb.tan * cam.dist; [0, 1, 2].forEach(function (n) { cam.c[n] += bb.r[n] * dx - bb.u[n] * dy; });
+    }
   }
   var SEMEL = false; // foto com os vãos de eletro vazios
   function eletros(cx) { // só nas imagens: geladeira, fogão e lava-louças com cara de eletro

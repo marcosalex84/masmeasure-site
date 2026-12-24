@@ -318,7 +318,7 @@
     var f = {}, o = []; R.ferr.forEach(function (q) { if (f[q[0]]) f[q[0]][1] = Math.round((f[q[0]][1] + q[1]) * 100) / 100; else { f[q[0]] = [q[0], q[1]]; o.push(f[q[0]]); } }); R.ferr = o; return R;
   };
   C.chao = function (c) { if (c.p && +c.p.alto) return false; var f = T[c.t].chao; return typeof f === "function" ? f(c.p) : !!f; };
-  C.fino = function (c) { return c.t === "pan" || c.t === "rip"; }; // painel na parede: os outros móveis encostam na frente dele
+  C.fino = function (c) { return c.t === "pan" || c.t === "rip" && !(+(c.p && c.p.dw) > 0); }; // painel na parede: os outros móveis encostam na frente dele
   C.tit = function (c) { return T[c.t].tit ? T[c.t].tit(c.p) : T[c.t].n; };
 
   /* ---------- biblioteca ---------- */
