@@ -7,9 +7,17 @@
   /* [chave, onde ela é reconhecida, [[botão (ou lista: vale o primeiro visível), título, texto], ...]] */
   var L = ".d3-side:not([hidden]) ", T = [
     ["inicio", ".pg-op.amb", [
-      [".pg-op.amb", "Comece por aqui", "Primeiro crie o ambiente: as paredes, as portas, as janelas e os pontos de água e luz."],
+      [".pg-op.med:not(label)", "Comece medindo", "Fotografe a parede e puxe as medidas em cima da foto, na obra mesmo."],
+      [".pg-op.amb", "Crie o ambiente", "Primeiro crie o ambiente: as paredes, as portas, as janelas e os pontos de água e luz."],
       [".pg-op.mov", "Depois, os móveis", "Escolha um ambiente pronto e coloque os móveis nele."],
-      [".pg-conta:not(.pg-aj)", "Projetos e conta", "Aqui ficam os seus clientes, os projetos salvos e a sua conta."]]],
+      [".pg-conta:not(.pg-aj)", window.__MAS_PLUS ? "Conta" : "Projetos e conta", window.__MAS_PLUS ? "Aqui ficam o seu plano, a sua logo e as pessoas da equipe." : "Aqui ficam os seus clientes, os projetos salvos e a sua conta."]]],
+    ["foto", "#app #btnSave", [
+      ["#stage", "Meça em cima da foto", "Toque em Medida e arraste de uma ponta até a outra. Depois digite o valor.", "miolo"],
+      ["#btnVoz", "Fale a medida", "Diga o valor em vez de digitar."],
+      ["#btnSave", "Salve no projeto", "Escolha o cliente e o ambiente. A foto fica guardada com as medidas."]]],
+    ["projeto", window.__MAS_PLUS ? "#lib:not([hidden]) #libBody" : ".nunca", [
+      [".mt-tabs", "Medição e montagem", "Aqui você mede e projeta. Na aba Montagem, libera a obra para o montador e recebe a ficha de aceite."],
+      ["#lib .cf-acts2", "Tudo do ambiente", "Foto, ambiente 3D, móveis, vídeo e áudio, no mesmo lugar."]]],
     ["perguntas", ".sg-q", [
       [".sg-q > div", "Conte o que o cliente quer", "Responda estas perguntas. O que você não mudar fica como está marcado."],
       [".sg-f .btn.primary", "Monte as opções", "O programa cria até 3 cozinhas diferentes para este ambiente."]]],

@@ -1,0 +1,421 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><meta name="color-scheme" content="dark light"></head><body><title>MAS 3D Plus</title><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MAS 3D Plus"><link rel="apple-touch-icon" href="../app/icone-180.png"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../app/icone-192.png">
+<script>window.__MAS_APP="3d";window.__MAS_PLUS=true;document.documentElement.setAttribute("data-app","3d");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="css/app.css?v=694ef546">
+
+<div id="app">
+  <header class="top">
+    <button class="btn" id="btnHome" type="button" aria-label="Voltar ao início" style="padding:0 10px"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="brand"><img src="data:image/png;base64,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" alt="" width="34" height="34"><span>MAS <b>Measure</b></span></div>
+    <label class="btn" aria-label="Tirar foto">
+      <input id="inCam" type="file" accept="image/*" capture="environment">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      <span class="opt-label">Foto</span>
+    </label>
+    <label class="btn" aria-label="Escolher da galeria">
+      <input id="inGal" type="file" accept="image/*">
+      <svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-8 9"/></svg>
+      <span class="opt-label">Galeria</span>
+    </label>
+    <button class="btn primary" id="btnSave" type="button">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+      Salvar
+    </button>
+  </header>
+
+  <div id="wallBar" hidden><div class="wb-t"><b id="wallBarT">Parede A</b><span>Faça as cotas e toque em Salvar</span></div><button class="btn" id="wallBarQ" type="button">Quadro</button><button class="btn" id="wallBarGo" type="button">Voltar</button><button class="btn wb-save" id="wallBarS" type="button">Salvar</button></div>
+  <section class="quadro" id="quadro" aria-label="Dados da foto">
+    <div class="q-f q-proj">
+      <label class="q-label" for="inProj">Projeto <em>*</em></label>
+      <input id="inProj" type="text" maxlength="40" placeholder="Nome do projeto" autocomplete="off" enterkeyhint="next" list="dlCli"><datalist id="dlCli"></datalist>
+    </div>
+    <div class="q-f">
+      <label class="q-label" for="inName">Ambiente <em>*</em></label>
+      <input id="inName" type="text" maxlength="30" placeholder="Obrigatório" autocomplete="off" enterkeyhint="done" list="dlAmb"><datalist id="dlAmb"></datalist>
+    </div>
+    <div class="q-date">
+      <div class="q-label">Foto</div>
+      <div id="photoTime"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="photoTimeText">Vem da foto</span></div>
+    </div>
+  </section>
+
+  <main id="stage">
+    <canvas id="cv" aria-label="Foto com as anotações"></canvas>
+    <canvas id="loupe" width="300" height="300" hidden></canvas>
+    <div id="chip"></div>
+    <div id="ctx" hidden>
+      <button class="btn" id="btnSnap" type="button">Achar parede</button>
+      <button class="btn" id="btnEdit" type="button">Editar</button>
+      <button class="btn del" id="btnDel" type="button">Excluir</button>
+      <span id="ctxTime" hidden></span>
+    </div>
+  </main>
+
+  <div id="legend" aria-label="Legenda dos pontos" hidden></div>
+
+  <nav class="tools" aria-label="Ferramentas">
+    <button class="tool" data-tool="move" type="button" aria-pressed="true">
+      <svg class="i" viewBox="0 0 24 24"><path d="M5 3l14 8-6 2-2 6z"/></svg>Mover
+    </button>
+    <button class="tool" data-tool="arrow" type="button" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 20L20 4M4 20v-6M4 20h6M20 4h-6M20 4v6"/></svg>Medida
+    </button>
+    <button class="tool" id="btnVoz" type="button">
+      <svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Falar
+    </button>
+    <button class="tool" data-tool="box" type="button" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="1"/><path d="M8 12h8"/></svg>Caixa
+    </button>
+    <button class="tool" data-tool="point" type="button" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>Ponto
+    </button>
+    <button class="tool" data-tool="pipe" type="button" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24"><path d="M4 19L20 5" stroke-width="5"/></svg>Canos
+    </button>
+    <button class="tool" data-tool="draw" type="button" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24"><path d="M3 17c3-6 5-6 7-2s4 4 6-1 4-6 5-4"/></svg>Traço
+    </button>
+    <button class="tool" id="btnInfo" type="button">
+      <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Info
+    </button>
+    <button class="tool" id="btnUndo" type="button" disabled>
+      <svg class="i" viewBox="0 0 24 24"><path d="M8 5L3 10l5 5"/><path d="M3 10h11a6 6 0 0 1 0 12h-3"/></svg>Desfazer
+    </button>
+    <button class="tool" id="btnMontar" type="button" onclick="window.__openRoom &amp;&amp; window.__openRoom(true)">
+      <svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Montar
+    </button>
+  </nav>
+</div>
+
+<div class="scrim" id="sheetWrap" hidden>
+  <form class="sheet" id="sheet">
+    <h2 id="shTitle">Medida</h2>
+    <div class="field" id="fMeasure">
+      <input id="inValue" type="text" inputmode="decimal" placeholder="Ex.: 240" autocomplete="off" aria-label="Valor da medida">
+      <div class="units" id="units">
+        <button type="button" data-u="mm" aria-pressed="false">mm</button>
+        <button type="button" data-u="cm" aria-pressed="true">cm</button>
+        <button type="button" data-u="m" aria-pressed="false">m</button>
+      </div>
+    </div>
+    <div class="field" id="fText"><textarea id="inText" placeholder="Ex.: Tomada 220 V" aria-label="Texto da caixa"></textarea></div>
+    <div id="roleBox" hidden>
+      <p class="q-label">Para o 3D, esta cota é</p>
+      <div class="chips role-chips" id="roleChips" role="group" aria-label="O que é esta cota"></div>
+      <div id="vaoRow" hidden><p class="q-label">De qual vão?</p><div class="chips" id="vaoChips" role="group" aria-label="Qual vão"></div></div>
+    </div>
+    <div class="swatches" id="swatches" role="group" aria-label="Cor"></div>
+    <div class="row-end">
+      <button class="btn" id="shCancel" type="button">Cancelar</button>
+      <button class="btn primary" type="submit">Aplicar</button>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="vzWrap" hidden>
+  <form class="sheet" id="vzForm">
+    <h2>Falar a medida</h2>
+    <p class="vz-note">Toque no microfone e diga, por exemplo: <b>“largura total da parede 2550”</b> ou <b>“pé direito 2600”</b>. A linha amarela entra na foto com a medida, e você ajusta as pontas depois.</p>
+    <div class="voice">
+      <input id="inVz" data-no-next="1" type="text" autocomplete="off" autocorrect="off" placeholder="Largura total da parede 2550" aria-label="Fale ou digite a medida">
+      <button class="btn" id="btnVzMic" type="button" aria-label="Falar"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <p class="vz-err" id="vzErr" hidden>Não entendi. Diga “largura total” ou “pé direito” e a medida.</p>
+    <div class="chips" id="vzEx"><button type="button">Largura total da parede 2550</button><button type="button">Pé direito 2600</button></div>
+    <div class="row-end">
+      <button class="btn" id="vzCancel" type="button">Cancelar</button>
+      <button class="btn primary" type="submit">Aplicar</button>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="ptWrap" hidden>
+  <form class="sheet" id="ptForm">
+    <div class="pt-head"><span class="pt-dot" id="ptDot"></span><h2 id="ptTitle">Qual é este ponto?</h2></div>
+    <div class="voice">
+      <input id="inVoice" data-no-next="1" type="text" autocomplete="off" autocorrect="off" placeholder="Água extremidade esquerda 900..." aria-label="Fale ou digite o ponto">
+      <button class="btn" id="btnMic" type="button" aria-label="Falar" hidden><svg class="i" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    </div>
+    <p class="hint" id="ptHint">Para falar, toque no campo e no microfone do teclado. Ao final, diga ok.</p>
+    <p id="ptPreview"></p>
+    <p id="ptMissing"></p>
+    <p class="hint">Preencha a referência lateral, a de altura ou as duas. A que ficar em branco não aparece.</p>
+    <div class="chips" id="ptNames" role="group" aria-label="Nome do ponto"></div>
+    <input id="inPtName" type="text" maxlength="24" placeholder="Outro nome" autocomplete="off" aria-label="Nome do ponto">
+    <div class="q">
+      <span class="q-label">Referência lateral</span>
+      <div class="q-row">
+        <div class="units" data-k="hRef"><button type="button" data-v="E">Extremidade</button><button type="button" data-v="C">Centro</button></div>
+        <div class="units" data-k="hSide"><button type="button" data-v="L">Esq</button><button type="button" data-v="R">Dir</button></div>
+        <input id="inH" type="text" inputmode="numeric" placeholder="mm" autocomplete="off" aria-label="Medida lateral em milímetros">
+      </div>
+    </div>
+    <div class="q">
+      <span class="q-label">Referência de altura</span>
+      <div class="q-row">
+        <div class="units" data-k="vRef"><button type="button" data-v="E">Extremidade</button><button type="button" data-v="C">Centro</button></div>
+        <div class="units" data-k="vSide"><button type="button" data-v="B">Chão</button><button type="button" data-v="T">Teto</button></div>
+        <input id="inV" type="text" inputmode="numeric" placeholder="mm" autocomplete="off" aria-label="Medida de altura em milímetros">
+      </div>
+    </div>
+    <div class="row-end">
+      <button class="btn" id="ptCancel" type="button">Cancelar</button>
+      <button class="btn primary" type="submit">OK, salvar</button>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="drWrap" hidden>
+  <form class="sheet" id="drForm">
+    <div class="pt-head"><span class="pt-dot" id="drDot"></span><h2>O que este traço indica?</h2></div>
+    <input id="inDraw" type="text" maxlength="60" placeholder="Ex.: Área do nicho" autocomplete="off" enterkeyhint="done" aria-label="Legenda do traço">
+    <p class="hint">A legenda sai na cor do traço, abaixo da foto.</p>
+    <div class="row-end">
+      <button class="btn" id="drCancel" type="button">Cancelar</button>
+      <button class="btn primary" type="submit">Aplicar</button>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="infoWrap" hidden>
+  <form class="sheet" id="infoForm">
+    <h2>Informações</h2>
+    <div id="infoList" class="info-list"></div>
+    <div class="field">
+      <input id="inInfo" type="text" maxlength="160" placeholder="Ex.: Medidas conferidas com trena a laser" autocomplete="off" enterkeyhint="done" aria-label="Nova informação">
+      <button class="btn primary" type="submit">Adicionar</button>
+    </div>
+    <p class="hint">Cada informação vira uma linha abaixo da foto.</p>
+    <div class="row-end">
+      <button class="btn" id="infoCancel" type="button">Pronto</button>
+    </div>
+  </form>
+</div>
+
+<div class="scrim" id="result" hidden>
+  <div class="res-head">
+    <button class="btn" id="resBack" type="button">Voltar</button>
+    <button class="btn primary" id="resDown" type="button" hidden>Baixar arquivo</button>
+  </div>
+  <div class="res-img"><img id="resImg" alt="Foto com as medidas e caixas aplicadas"></div>
+  <p class="res-note"><b>No celular:</b> toque e segure a imagem para salvar nas Fotos ou compartilhar no aplicativo de mensagens.</p>
+</div>
+
+<section id="login" aria-label="Entrar">
+  <form class="lg-card" id="lgForm" autocomplete="on" novalidate>
+    <img id="lgLogo" alt="MAS - Measure">
+    <div class="lg-tabs" role="tablist"><button type="button" role="tab" id="lgTabIn" aria-selected="true">Entrar</button><button type="button" role="tab" id="lgTabNew" aria-selected="false">Criar conta</button></div>
+    <h2 id="lgTitle">Entrar</h2>
+    <label class="rm-f" id="lgNomeF" hidden><span>Nome da empresa ou o seu nome</span><input id="lgNome" type="text" autocomplete="organization" placeholder="Ex.: Marcenaria Souza"></label>
+    <div class="rm-f" id="lgLogoF" hidden><span>Logo da empresa (opcional)</span><label class="lg-logo" id="lgLogoB"><input id="lgLogoIn" type="file" accept="image/*"><img id="lgLogoPv" alt="" hidden><b id="lgLogoTx">Escolher a imagem da logo</b></label></div>
+    <label class="rm-f"><span>E-mail</span><input id="lgUser" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email"></label>
+    <label class="rm-f" id="lgPassF"><span>Senha</span><input id="lgPass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+    <label class="lg-ck"><input id="lgKeep" type="checkbox" checked> Manter conectado neste aparelho</label>
+    <p class="lg-err" id="lgErr" hidden role="status"></p>
+    <button class="btn primary" type="submit" id="lgGo">Entrar</button>
+    <button class="lg-link" type="button" id="lgForgot">Esqueci a senha</button>
+    <button class="lg-link" type="button" id="lgBack" hidden>Voltar</button>
+    <p class="lg-free">MAS 3D · versão de teste. Entre com a mesma conta do MAS Measure.</p>
+  </form>
+</section>
+<section id="home" aria-label="Tela inicial">
+  <button class="lg-out" id="lgOut" type="button">Sair</button>
+  <div class="skin-corner"><button class="skin-btn" id="skinBtn" type="button" aria-label="Visual do app" aria-expanded="false"><span class="skin-dot"></span><span>Visual</span></button>
+    <div class="skin-menu" id="skinMenu" hidden role="menu">
+      <button type="button" data-v="branco" role="menuitemradio"><i style="background:#ffffff;border-color:#0e7c86"></i>Branco (padrão)</button>
+      <button type="button" data-v="grafite" role="menuitemradio"><i style="background:#1b2638;border-color:#22d8d0"></i>Grafite azul</button>
+      <button type="button" data-v="cinza" role="menuitemradio"><i style="background:#e6e9ed;border-color:#0f8a86"></i>Cinza claro</button>
+      <button type="button" data-v="oliva" role="menuitemradio"><i style="background:#3a412d;border-color:#d2b850"></i>Oliva</button>
+      <button type="button" data-v="marrom" role="menuitemradio"><i style="background:#3a2c23;border-color:#e3a65c"></i>Marrom</button>
+      <button type="button" data-v="rosa" role="menuitemradio"><i style="background:#f7e6ec;border-color:#c03f78"></i>Rosa</button>
+    </div>
+  </div>
+  <img src="data:image/webp;base64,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" alt="MAS - Measure">
+  <div class="home-actions">
+    <label class="btn primary tile"><input id="homeCam" type="file" accept="image/*" capture="environment"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.3" r="3.4"/></svg><span>Tirar foto</span></label>
+    <label class="btn tile"><input id="homeGal" type="file" accept="image/*"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5L20 17"/></svg><span>Escolher da galeria</span></label>
+    <button class="btn tile" id="homeContinue" type="button" hidden><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.6l5 3.4-5 3.4z"/></svg><span>Continuar último trabalho</span></button>
+    <button class="btn primary tile" id="homeRoom" type="button" onclick="window.__startWizard &amp;&amp; window.__startWizard('3d')"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>Construir ambiente</span></button>
+    <button class="btn tile" id="homeLib" type="button" onclick="window.__openLib &amp;&amp; window.__openLib()"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.2V18a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5V9a1.5 1.5 0 0 0-1.5-1.5h-7L10 5H5a1.5 1.5 0 0 0-1.5 1.5z"/></svg><span>Clientes</span></button>
+    <button class="btn tile" id="homeTermos" type="button" onclick="window.__termos &amp;&amp; window.__termos()"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9.5 12h6M9.5 15h6M9.5 18h4"/></svg><span>Termos de uso</span></button>
+    <button class="btn tile" id="homeSample" type="button"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 12S6.2 6 12 6s9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Ver exemplo</span></button>
+  </div>
+  <div id="homeList"></div>
+  <div class="home-foot"><button class="btn link" type="button" onclick="window.__termos &amp;&amp; window.__termos()">Termos de uso</button><a class="btn link" href="https://masmeasure.com.br/privacidade/" target="_blank" rel="noopener">Privacidade</a></div>
+</section>
+
+<section id="room" hidden aria-label="Construir ambiente">
+  <div class="rm-head">
+    <button class="btn" id="rmBack" type="button">Voltar</button>
+    <button class="btn home-go" type="button" aria-label="Voltar ao início" onclick="window.__masLeave &amp;&amp; window.__masLeave()"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <h2>Construir ambiente</h2>
+    <button class="btn v3d" id="rmV3d" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>Ver 3D</span></button>
+    <button class="btn primary" id="rmExport" type="button">Gerar 3D</button>
+  </div>
+  <div class="rm-body" id="rmBody"></div>
+</section>
+
+<div id="rmPick" hidden aria-label="Marcar na foto">
+  <div class="rm-pk-top"><b id="rmPkTitle">Marcar na foto</b><button class="btn" id="rmPkCancel" type="button">Cancelar</button><button class="btn primary" id="rmPkOk" type="button">Usar</button></div>
+  <div class="rm-pk-stage" id="rmPkStage"><canvas id="rmPkCv"></canvas></div>
+  <div class="rm-pk-bot">
+    <p id="rmPkHint"></p>
+    <div class="rm-pk-row"><canvas id="rmPkPrev" width="144" height="144"></canvas><div id="rmPkSw" class="rm-pk-sw" hidden></div>
+      <div class="rm-grid2" id="rmPkSize" style="flex:1">
+        <label class="rm-f"><span id="rmPkWL">Largura 1→2</span><input id="rmPkW" type="text" inputmode="numeric" placeholder="mm"></label>
+        <label class="rm-f"><span id="rmPkHL">Compr. 1→4</span><input id="rmPkH" type="text" inputmode="numeric" placeholder="mm"></label>
+      </div></div>
+  </div>
+</div>
+
+<section id="wallEd" hidden aria-label="Quadro de medidas">
+  <div class="rm-pk-top"><b id="weTitle">Quadro</b><button class="btn" id="weCancel" type="button">Cancelar</button><button class="btn primary" id="weOk" type="button">Pronto</button></div>
+  <div class="rm-pk-stage" id="weStage"><canvas id="weCv" aria-label="Foto da parede"></canvas></div>
+  <div class="we-panel" id="wePanel"></div>
+</section>
+
+<div id="angPop" hidden role="dialog" aria-label="Ângulo da parede">
+  <b id="apTitle">Ângulo</b>
+  <div class="ap-row"><button class="btn" type="button" data-d="-5">−5</button><button class="btn" type="button" data-d="-1">−1</button><input id="apVal" type="text" inputmode="numeric" aria-label="Ângulo em graus"><span>°</span><button class="btn" type="button" data-d="1">+1</button><button class="btn" type="button" data-d="5">+5</button></div>
+  <div class="chips" id="apChips"></div>
+  <p class="rm-note">Visto de dentro do ambiente. A junção fica parada e a ponta solta gira na planta.</p>
+  <button class="btn primary" id="apOk" type="button">Ok</button>
+</div>
+
+<section id="drawFull" hidden aria-label="Desenhar paredes">
+  <div class="df-top"><b>Desenhar paredes</b><p id="dfHint" class="rm-note"></p></div>
+  <canvas id="dfCv" aria-label="Planta: desenhe as paredes com o dedo"></canvas>
+  <div class="df-bar" id="dfBar"></div>
+</section>
+
+<section id="voiceEd" hidden aria-label="Montar por voz">
+  <div class="rm-pk-top"><b>Montar por voz</b><button class="btn" id="vCancel" type="button">Cancelar</button><button class="btn primary" id="vBuild" type="button">Construir</button></div>
+  <div class="v-body">
+    <p class="rm-note">Comece pelo tamanho: <b>“2450 x 3500 com pé-direito de 2600”</b>. Depois escolha a parede e fale o que tem nela: <b>“janela de 1200 de largura x 1200 de altura, a 900 do chão e 700 da esquerda”</b>, “tomada a 300 do chão e 500 da direita”, “porta de 800 por 2100 a 400 da esquerda”. Medidas em milímetros (ou diga “metros”).</p>
+    <div class="v-walls" id="vWalls" hidden></div>
+    <div class="rm-add"><button class="btn primary" id="vMic" type="button">Falar</button><button class="btn" id="vEx" type="button">Ver exemplo</button><button class="btn" id="vClear" type="button">Limpar</button></div>
+    <textarea id="vText" rows="7" placeholder="Formato em U. Pé-direito 2600. Parede A 2500…" aria-label="O que você disse"></textarea>
+    <div id="vOut"></div>
+  </div>
+</section>
+
+<div class="scrim" id="rmFix" hidden>
+  <div class="sheet">
+    <div class="fix-head"><h2 id="rmFixTitle">Conferência</h2><button class="btn v3d" id="rmFixV3d" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>Ver 3D</span></button><button class="btn" id="rmFixX" type="button">Voltar</button></div>
+    <div id="rmFixBody" class="rm-fix"></div>
+    <div class="row-end"><button class="btn" id="rmFixClose" type="button">Voltar e revisar</button></div>
+  </div>
+</div>
+
+<section id="pjDesk" hidden aria-label="Projetar móveis">
+  <div class="dk-top">
+    <button class="btn" id="dkBack" type="button">Voltar</button>
+    <button class="btn home-go" type="button" aria-label="Voltar ao início" onclick="window.__masLeave &amp;&amp; window.__masLeave()"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <div class="dk-walls" id="dkWalls"></div>
+    <b class="dk-title" id="dkTitle"></b>
+    <button class="btn dk-cfg" id="dkCfg" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span>Configurações do móvel</span></button>
+    <button class="btn v3d" id="dkV3d" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l7.5 4.2v8.6L12 20.5l-7.5-4.2V7.7z"/><path d="M4.5 7.7L12 12l7.5-4.3M12 12v8.5"/></svg><span>Ver 3D</span></button>
+    <button class="btn primary" id="dkOk" type="button">Concluir</button>
+  </div>
+  <div class="dk-pal"><div class="dk-tabs" id="dkTabs"></div><div class="dk-strip" id="dkStrip"></div></div>
+  <div class="dk-stage" id="dkStage"><canvas id="dkCv"></canvas><p class="dk-hint" id="dkHint">Arraste os módulos lá de cima para a parede. Toque num módulo para mudar a largura, as portas ou tirar.</p><p class="dk-warn" id="dkWarn" hidden></p></div>
+  <div class="dk-rot" id="dkRot" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="8" width="20" height="36" rx="4"/><path d="M14 46a20 20 0 0 0 30 8"/><path d="M40 50l4 4-5 2"/><rect x="10" y="40" width="40" height="18" rx="4" opacity=".35"/></svg><b>Gire o celular na horizontal</b><small>Deitado, a parede aparece inteira e fica mais fácil arrastar os módulos.</small><button class="btn" id="dkRotGo" type="button">Continuar assim mesmo</button></div>
+  <div id="dkGhost" hidden></div>
+</section>
+<section id="proj" hidden aria-label="Concluir projeto">
+  <div class="rm-head">
+    <button class="btn" id="pjBack" type="button">Voltar</button>
+    <button class="btn home-go" type="button" aria-label="Voltar ao início" onclick="window.__masLeave &amp;&amp; window.__masLeave()"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <h2>Concluir projeto</h2>
+    <button class="btn primary" id="pjSee" type="button">Ver 3D</button>
+  </div>
+  <div class="rm-body" id="pjBody"></div>
+</section>
+<section id="pjView" hidden aria-label="Projeto em 3D">
+  <div class="rm-head">
+    <button class="btn" id="pvBack" type="button">Voltar</button>
+    <button class="btn home-go" type="button" aria-label="Voltar ao início" onclick="window.__masLeave &amp;&amp; window.__masLeave()"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></button>
+    <h2>Projeto em 3D</h2>
+    <button class="btn primary" id="pvSnap" type="button">Gerar imagem</button>
+  </div>
+  <div class="pv-stage"><canvas id="pjCv" aria-label="Projeto em 3D: arraste para girar, pinça para aproximar"></canvas></div>
+  <div class="pv-bot"><p class="rm-note">Arraste para girar. Pinça para aproximar.</p>
+    <div class="rm-add"><button class="btn" id="pvFront" type="button">De frente</button><button class="btn" id="pvIso" type="button">Em ângulo</button><button class="btn" id="pvTop" type="button">De cima</button></div><div class="rm-add" id="pvOrcRow" hidden><button class="btn rm-wide" id="pvOrc" type="button">Ver orçamento</button></div></div>
+  <div id="pjShot" hidden role="dialog" aria-label="Imagem do projeto">
+    <div class="ps-card">
+      <img id="pjImg" alt="Imagem do projeto em 3D">
+      <p class="rm-note">Para um render de alta qualidade: salve a imagem, abra o aplicativo de inteligência artificial que preferir, envie a imagem e cole o texto abaixo. Depois converse com ela para decorar.</p>
+      <textarea id="pjPrompt" rows="6" aria-label="Texto para a IA"></textarea>
+      <div class="rm-add"><button class="btn primary" id="psSave" type="button">Salvar imagem</button><button class="btn" id="psCopy" type="button">Copiar texto</button></div>
+      <div class="rm-add" id="psOrcRow" hidden><button class="btn primary rm-wide" id="psOrc" type="button">Quer ver o orçamento?</button></div>
+      <div class="rm-add"><button class="btn" id="psClose" type="button">Fechar</button></div>
+    </div>
+  </div>
+</section>
+<div id="pjOrc" hidden role="dialog" aria-label="Orçamento">
+  <div class="ps-card orc-card">
+    <div class="orc-head"><b>Orçamento</b><button class="btn" id="orcClose" type="button">Fechar</button></div>
+    <div id="orcBody"></div>
+    <div class="rm-grid2"><label class="rm-f"><span>Nome do cliente</span><input type="text" id="orcCliente" autocomplete="off" placeholder="Ex.: Maria Silva"></label>
+    <label class="rm-f"><span>Desconto (%)</span><input type="text" id="orcDesc" inputmode="decimal" autocomplete="off" placeholder="0"></label></div>
+    <div id="orcImgRow" class="wz-sec"></div>
+    <div class="rm-add"><button class="btn primary rm-wide" id="orcPdf" type="button">Gerar PDF para o cliente</button></div>
+    <div class="rm-add"><button class="btn" id="orcCopy" type="button">Copiar orçamento</button><button class="btn" id="orcEdit" type="button">Editar preços</button></div>
+  </div>
+</div>
+<div id="pjAsk" hidden role="dialog" aria-label="Aviso">
+  <div class="ps-card"><div class="fix-head"><b id="askT" class="ask-t" style="flex:1"></b><button class="btn" id="askBack" type="button">Voltar</button></div><p id="askP" class="rm-note"></p><div id="askX"></div><div id="askB" class="ask-b"></div></div>
+</div>
+<div id="pjSheet" hidden role="dialog" aria-label="Cores e texturas">
+  <div class="ps-card sh-card"><div class="fix-head"><b id="pjShT" class="ask-t" style="flex:1"></b><button class="btn" id="pjShX" type="button">Voltar</button></div><div id="pjShB"></div></div>
+</div>
+<div id="pjHit" hidden role="dialog" aria-label="Colisão com ponto">
+  <div class="ps-card hit-card"><div class="fix-head"><b id="hitT" class="ask-t" style="flex:1"></b><button class="btn" id="hitBack" type="button">Voltar</button></div><div id="hitBody"></div></div>
+</div>
+<section id="pjPc" hidden aria-label="Corte e material">
+  <div class="rm-head">
+    <button class="btn" id="pjPcBack" type="button">Voltar</button>
+    <h2>Produzir</h2>
+  </div>
+  <div class="rm-body" id="pjPcBody"></div>
+</section>
+<section id="lib" hidden aria-label="Clientes">
+  <div class="rm-head">
+    <button class="btn" id="libBack" type="button">Voltar</button>
+    <h2 id="libTitle">Clientes</h2>
+  </div>
+  <div class="rm-body" id="libBody"></div>
+</section>
+<div id="cfSheet" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="js/base.js?v=6749a7e3"></script>
+<script src="js/nuvem.js?v=043a021c"></script>
+<script src="js/trena.js?v=f392c7d5"></script>
+<script src="js/otimizador.js?v=9cdea8de"></script>
+<script src="js/modelo-dados.js?v=73e11369"></script>
+<script src="js/motor-calculo.js?v=289e9da2"></script>
+<script src="js/idiomas.js?v=787015f4"></script>
+
+<script src="js/editor-foto.js?v=fdb97d6d"></script>
+<script src="js/exp-proj-modelo.js?v=9d2bebee"></script>
+<script src="js/ambiente-3d.js?v=bbed8a77"></script>
+<script src="js/componentes.js?v=69b61e41"></script><script src="js/dormitorio.js?v=c60a82b5"></script>
+<script src="js/chapas.js?v=e741a838"></script>
+<script src="js/precos-medios.js?v=2ee40dc7"></script>
+<script src="js/caixa.js?v=7ef10f2d"></script>
+<script src="js/projetar.js?v=81fcf702"></script>
+<script src="js/construir-3d.js?v=259e8905"></script>
+<script src="js/medir.js?v=3ce8324b"></script>
+<script src="js/arrastar-3d.js?v=849037d0"></script>
+<script src="js/sugerir.js?v=351fa3e4"></script>
+<script src="js/fotos-orcamento.js?v=cd9642cb"></script>
+<script src="js/tutorial.js?v=331e2c98"></script>
+<script src="js/clientes.js?v=9c9e0ee9"></script>
+<script src="js/audio.js?v=cb67628b"></script>
+<script src="js/montagem.js?v=f2c1411e"></script>
+<script src="js/leitor.js?v=bd3f12d2"></script>
+<script src="js/programa.js?v=863cb528"></script>
+
+</body></html>
