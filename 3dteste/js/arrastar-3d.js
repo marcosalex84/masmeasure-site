@@ -11,7 +11,7 @@
     aereo: { "1 porta": 400, "2 portas": 900, "basculante": 700, "2 basculantes": 700, "nicho": 600 },
     alto: { "1 porta": 500, "2 portas": 900, "nicho": 600 }
   };
-  var IMA = 80, MIN = 150, CON = null, MED = null, NACAPA = false, MOV = false; // CON: modo Construir ambiente (construir-3d.js)
+  var IMA = 80, MIN = 150, CON = null, MED = null, NACAPA = false, MOV = false, FOTO = false, QF = null; // FOTO: escolhendo ângulo para o orçamento. CON: modo Construir ambiente (construir-3d.js)
   function con() { return !!(CON && CON.on); }
   Ra.rotOk = true; // no 3D dá para usar com o celular em pé
 
@@ -49,10 +49,12 @@
   bar.appendChild(A.ma("Em ângulo", "", function () { vista("iso"); }));
   bar.appendChild(A.ma("De frente", "", function () { vista("frente"); }));
   bar.appendChild(A.ma("De cima", "", function () { vista("cima"); }));
-  bar.appendChild(linB = A.ma("Linhas", "", function () { LINHAS = !LINHAS; linB.setAttribute("aria-pressed", LINHAS); draw(); })); linB.setAttribute("aria-pressed", "true"); bar.appendChild(denB = A.ma("Por dentro", "", function () { verDentro(!DENTRO); })); denB.setAttribute("aria-pressed", "false"); var movB; bar.appendChild(movB = A.ma("Móveis", "", function () { MOV = !MOV; movB.setAttribute("aria-pressed", MOV); draw(); })); movB.setAttribute("aria-pressed", "false"); movB.hidden = true; var medB = A.ma("Medir", "", function () { if (!MED) return; if (MED.on()) abrir(volta); else { fechaCartao(); Ra.sel = null; selC = null; abrir("medir"); MED.liga(); } }); medB.setAttribute("aria-pressed", "false"); bar.appendChild(medB); var girB = A.ma("Girar peça", "", function () { if (tool === "girar") { selC = null; abrir(volta); return; } var at = selC && !selC.l && selC.s == null ? selC : null, sl = Ra.sel; if (at) girar(at); else if (sl && sl.i != null && sl.layer !== "comp") girarM({ wid: sl.wid || Ra.wid, l: sl.layer, i: sl.i }); else girar(null); }); girB.setAttribute("aria-pressed", "false"); bar.appendChild(girB); stage.appendChild(bar);
+  bar.appendChild(linB = A.ma("Linhas", "", function () { LINHAS = !LINHAS; linB.setAttribute("aria-pressed", LINHAS); draw(); })); linB.setAttribute("aria-pressed", "true"); bar.appendChild(denB = A.ma("Por dentro", "", function () { verDentro(!DENTRO); })); denB.setAttribute("aria-pressed", "false"); var movB; bar.appendChild(movB = A.ma("Móveis", "", function () { MOV = !MOV; movB.setAttribute("aria-pressed", MOV); draw(); })); movB.setAttribute("aria-pressed", "false"); movB.hidden = true; var medB = A.ma("Medir e linha guia", "", function () { if (!MED) return; if (MED.on()) abrir(volta); else { fechaCartao(); Ra.sel = null; selC = null; abrir("medir"); MED.liga(); } }); medB.setAttribute("aria-pressed", "false"); bar.appendChild(medB); var girB = A.ma("Girar peça", "", function () { if (tool === "girar") { selC = null; abrir(volta); return; } var at = selC && !selC.l && selC.s == null ? selC : null, sl = Ra.sel; if (at) girar(at); else if (sl && sl.i != null && sl.layer !== "comp") girarM({ wid: sl.wid || Ra.wid, l: sl.layer, i: sl.i }); else girar(null); }); girB.setAttribute("aria-pressed", "false"); bar.appendChild(girB); stage.appendChild(bar);
   /* ---------- celular: o desenho fica com a tela toda ---------- */
   var manual = false, MAO = false; // manual: a pessoa pediu para configurar; MAO: arrastar leva o desenho em linha reta
-  function cel() { return matchMedia("(max-width:760px),(max-aspect-ratio:1/1)").matches; }
+  var DEIT = "(max-height:520px) and (min-aspect-ratio:1/1)"; // celular deitado: barra fina, ícones de lado e painel só quando pede
+  function cel() { return matchMedia("(max-width:760px),(max-aspect-ratio:1/1)," + DEIT).matches; }
+  css.textContent += "@media" + DEIT + "{#pjDesk .dk-top{flex-wrap:nowrap;gap:6px;padding:3px max(8px,env(safe-area-inset-right,0px)) 3px max(8px,env(safe-area-inset-left,0px));min-height:0}#pjDesk .dk-top button{min-height:34px!important}#pjDesk .dk-top .pg-casa{width:36px;height:34px}#pjDesk .dk-top .pg-nome{flex:1 1 60px;padding:0 4px}#pjDesk .dk-top .pg-nome small{display:none}#pjDesk .dk-top .d3-modo{padding:2px;flex:none;width:auto}#pjDesk .dk-top .d3-modo button{min-height:30px!important;padding:0 9px}#pjDesk .dk-top .pg-v{padding:0 9px}#pjDesk .dk-top .dk-walls{gap:4px;flex:0 1 auto;overflow-x:auto}#pjDesk .dk-top .dk-w{min-width:34px;padding:0 6px}#pjDesk .d3-main{flex-direction:row;position:relative}#pjDesk .d3-tools{order:0;width:auto;flex:none;flex-direction:column;gap:0;padding:2px 3px 2px max(3px,env(safe-area-inset-left,0px));border-top:0;border-right:1px solid var(--line);overflow-x:hidden;overflow-y:auto}#pjDesk .d3-t{flex:1 0 34px;width:54px;min-height:34px;max-height:50px;padding:1px 0;gap:0;font-size:8.500px;letter-spacing:-.01em}#pjDesk .d3-t svg{width:18px;height:18px}#pjDesk .d3-t.sep{margin-top:0}#pjDesk .d3-side{position:absolute;right:0;top:0;bottom:0;order:2;width:min(300px,44%);max-height:none;border-top:0;border-left:1px solid var(--line);z-index:8;padding-right:env(safe-area-inset-right,0px);box-shadow:-8px 0 24px rgba(0,0,0,.18)}#pjDesk .d3-sh{display:flex;padding:2px 4px 2px 10px}#pjDesk .d3-sh .btn{min-height:38px;min-width:42px}#pjDesk .d3-pn{padding:8px}.d3-vis{display:flex;order:12;margin-left:0;min-height:34px;padding:0 9px;background:#26384d;border-color:#34495f;color:#eef3f6}.d3-vis span,.d3-mao span,.d3-acao span{display:none}.d3-bar{display:none}.d3-bar.ab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px;border-radius:14px;background:var(--ground);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:9;right:6px;top:6px}.d3-ib{min-width:42px;justify-content:center;padding:0 10px}#pjDesk #dkHint{bottom:6px;max-width:46%}}";
   var IV = { vista: '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/>', mao: '<path d="M7.500 12.500V6.200a1.500 1.500 0 0 1 3 0V11M10.500 11V4.500a1.500 1.500 0 0 1 3 0V11M13.500 11V5.700a1.500 1.500 0 0 1 3 0V12M16.500 12V8.200a1.500 1.500 0 0 1 3 0V15a6.500 6.500 0 0 1-6.500 6.500c-3 0-4.500-1.200-6-3.700L4.300 13.600c-.9-1.600 1.200-2.900 2.300-1.500l.9 1.200"/>', cfg: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>', lixo: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>' };
   function ico(k, t, c, fn) { var b = A.f("button", "d3-ib " + (c || "")); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IV[k] + "</svg>"; b.appendChild(A.f("span", "", t)); b.setAttribute("aria-label", t); b.addEventListener("click", fn); return b; }
   var maoB = ico("mao", "Mão", "d3-mao", function () { MAO = !MAO; maoB.setAttribute("aria-pressed", MAO); cv.style.cursor = MAO ? "move" : "grab"; }); maoB.setAttribute("aria-pressed", "false"); stage.appendChild(maoB);
@@ -69,7 +71,7 @@
     if (selC) { var c = acharC(selC); return c ? selC.l || selC.s != null ? C.T[c.t].n : C.tit(c) : ""; }
     var q = Ra.sel; if (!q || q.i == null || q.layer === "comp") return ""; var m = ler(A.Te(), q.wid || Ra.wid, q.layer).itens.filter(function (x) { return x.i === q.i; })[0]; return m ? A.ve(m.it).replace(/^./, function (y) { return y.toUpperCase(); }) : "Canto L";
   }
-  function pintaAcao() { if (NACAPA) return; var n = ""; try { n = escolhido(); } catch (x) {} if (acao.hidden !== !n) acao.hidden = !n; if (!n) return; if (acT.textContent !== n) { acT.textContent = n; acX.setAttribute("aria-label", "Excluir " + n.toLowerCase()); } var h = !side.hidden && (tool === "mod" || tool === "girar" || con()); if (acC.hidden !== h) acC.hidden = h; }
+  function pintaAcao() { if (NACAPA) return; var n = ""; try { n = FOTO ? "" : escolhido(); } catch (x) {} if (acao.hidden !== !n) acao.hidden = !n; if (!n) return; if (acT.textContent !== n) { acT.textContent = n; acX.setAttribute("aria-label", "Excluir " + n.toLowerCase()); } var h = !side.hidden && (tool === "mod" || tool === "girar" || con()); if (acC.hidden !== h) acC.hidden = h; }
   function excluirSel() {
     var s = selC; if (s && s.s != null) { acharC({ wid: s.wid, n: s.n }).leds.splice(s.s, 1); fecharMod(); salvar(); }
     else if (s && s.l) { mudarCps(s.wid, s.l, s.i, function (cp) { cp.splice(s.n, 1); }); fecharMod(); salvar(); }
@@ -92,7 +94,7 @@
   };
   var main = A.f("div", "d3-main"), tools = A.f("div", "d3-tools"), side = A.f("div", "d3-side"), sh1 = A.f("div", "d3-sh"), sTit = A.f("b"), pnMods = A.f("div", "d3-pn"), pnForm = A.f("div", "d3-pn form"), pnLivre = A.f("div", "d3-pn"), botoes = {}, tool = "mods", volta = "mods", undoB, redoB, corpo = $("pjBody"), paredeForm = null;
   tools.setAttribute("role", "toolbar"); tools.setAttribute("aria-label", "Ferramentas");
-  function bot(k, t, fn, c) { var b = A.f("button", "d3-t" + (c || "")); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + "</svg>"; b.appendChild(A.f("span", "", t)); b.addEventListener("click", fn); tools.appendChild(b); return b; }
+  function bot(k, t, fn, c) { var b = A.f("button", "d3-t" + (c || "")); b.type = "button"; b.dataset.t = k; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k] + "</svg>"; b.appendChild(A.f("span", "", t)); b.addEventListener("click", fn); tools.appendChild(b); return b; }
   var TOOLS = [["mods", "Módulos"], ["cores", "Cores"], ["config", "Ajustes", "Ajustes de configurações"], ["granito", "Granito"], ["eletro", "Cuba e coifa"], ["preco", "Orçamento"]];
   bot("sug", "Sugerir", function () { window.__sugerir && window.__sugerir(); }, " sug");
   TOOLS.forEach(function (t) { botoes[t[0]] = bot(t[0], t[1], function () { if (tool === t[0] && !side.hidden) { side.hidden = true; marcar(); } else abrir(t[0]); }); });
@@ -678,7 +680,7 @@
   var pilha = [], frente = [], ultimo = null, tUlt = 0, voltando = false;
   function guardar() {} // o histórico é feito em mudou(), que vale também para cores e ajustes
   function estado() {
-    var p = A.aa(), c = {}, room = A.Za(); Object.keys(p).forEach(function (k) { if (["paredes", "texP", "precos", "pjStep", "sug"].indexOf(k) < 0) c[k] = p[k]; });
+    var p = A.aa(), c = {}, room = A.Za(); Object.keys(p).forEach(function (k) { if (["paredes", "texP", "precos", "pjStep", "sug", "orcImgs", "orcImg"].indexOf(k) < 0) c[k] = p[k]; });
     return { p: foto(), c: JSON.stringify({ proj: c, par: room.paredes.map(function (x) { return [x.id, x.cor, x.corMan]; }), piso: room.piso ? [room.piso.cor, room.piso.manual] : null }) };
   }
   function repor(e) {
@@ -715,11 +717,25 @@
     if (!r.ok) return { ok: false, msg: "O canto L não cabe: afaste os módulos do canto entre " + id + " e " + prox + "." };
     return { ok: true, wid: id, canto: true };
   }
+  /* espaços livres de uma parede numa camada, do jeito que os módulos estão agora. fora: índice do módulo que não conta */
+  function vagos(wid, l, fora) {
+    var T = A.Te(), oc = ocupado(T, wid, l), q = l === "alto" ? { k: "portas" } : { k: "portas", a: 0, b: 600 }, z = [0, 1e9]; try { z = A.mZ(q, l, T.res[wid][l].hs); } catch (e) {} if (l !== "aereo") z = [0, z[1]];
+    ler(T, wid, l).itens.forEach(function (m) { if (m.i === fora) return; var k = C ? C.marg(m.cp) : { e: 0, d: 0 }; oc.push([m.a - k.e, m.a + m.w + k.d]); });
+    (A.He({ id: wid }).comps || []).forEach(function (c) { var D = C && C.T[c.t]; if (!D || +c.p.ang || C.fino(c)) return; if (c.t === "chapa" ? !/^E/.test(c.p.pos) || w(c.p.dw) > 300 : D.solta && c.t !== "mod" || !D.mov || w(c.p.dw) > 0) return; var t = C.calc(c, {}).tam; if (Math.min(w(c.z) + t[1], z[1]) - Math.max(w(c.z), z[0]) > 5) oc.push([w(c.x), w(c.x) + t[0]]); });
+    return livres(T.res[wid][l].segs, oc);
+  }
+  function crescer(gE, gD, falta) { // quanto cresce para cada lado: primeiro para a direita, depois para a esquerda, até encostar
+    var t = Math.floor(Math.min(falta, gE + gD) + .01), d = Math.min(t, gD); return { t: t, e: t - d };
+  }
   function tentar(d, alvo) {
     if (d.it.k === "canto") return cantoL(d.ini, d.l, alvo);
     var a0 = alvo.x - (d.off != null ? d.off : d.it.w / 2); if (MED && d.it.w) a0 = MED.ima(alvo.wid, "v", a0, d.it.w);
+    var lg = d.it.w; if (d.it.k !== "vao") { // cai num espaço menor que ele: ajusta a largura e não empurra os vizinhos
+      voltar(d.ini); var mg = C ? C.marg(d.cp) : { e: 0, d: 0 }, g = vagos(alvo.wid, d.l, d.de && d.de.wid === alvo.wid ? d.de.i : null).filter(function (s) { return alvo.x >= s.a && alvo.x <= s.b; })[0], lv = g ? Math.floor(g.b - g.a - mg.e - mg.d + .01) : 0;
+      if (g && lv >= MIN && lv >= Math.min(250, d.it.w)) { lg = Math.min(d.it.w, lv); a0 = Math.max(g.a + mg.e, Math.min(g.b - mg.d - lg, a0)); }
+    }
     var r = aplicar(d.ini, d.l, alvo.wid, function (q) {
-      var n = { it: Object.assign({}, d.it), w: d.it.w, a: a0, novo: true, encolhe: !d.de && d.it.k !== "vao", dz: d.dz, md: d.md, cp: d.cp };
+      var n = { it: Object.assign({}, d.it), w: lg, a: a0, novo: true, encolhe: !d.de && d.it.k !== "vao", dz: d.dz, md: d.md, cp: d.cp };
       q.itens.push(n); return n;
     }, d.de);
     r.wid = alvo.wid; return r;
@@ -936,7 +952,12 @@
       if (f[2] === "sim") { b.appendChild(A.f("span", "rm-ang-t", f[1])); b.appendChild(A.ee([{ k: "1", n: "Sim" }, { k: "0", n: "Não" }], x ? "1" : "0", function (y) { muda(k, +y); })); }
       else if (f[2] === "qtd") num(f[1], x, function (y) { muda(k, Math.round(y)); }, 1, f[3], f[4]);
       else if (Array.isArray(f[2])) { b.appendChild(A.f("span", "rm-ang-t", f[1])); b.appendChild(A.ee(f[2].map(function (o) { return { k: o[0], n: o[1] }; }), String(x), function (y) { muda(k, y); })); }
-      else num(f[1], x, function (y) { muda(k, y); }, f[2]);
+      else num(f[1], x, function (y) {
+        if (k === "larg" && y > w(x) && !ref.l && !sub && T.mov && !T.solta && !+c.p.ang) { // móvel solto: cresce até encostar no vizinho
+          var s = walls[ref.wid], a = 0, z = s.len, m = c.x + R.tam[0] / 2; vizinhos(ref.wid, "c" + ref.n).forEach(function (o) { if (o.solta || o.da > 0 || o.l === "comp" && C.fino(c) !== !!o.fino || Math.min(c.z + R.tam[1], o.z1) - Math.max(c.z, o.z0) < 5) return; if ((o.x0 + o.x1) / 2 < m) a = Math.max(a, o.x1); else z = Math.min(z, o.x0); });
+          var gE = c.x - a, gD = z - c.x - R.tam[0]; if (gE > -2 && gD > -2) { var r = crescer(Math.max(0, gE), Math.max(0, gD), y - w(x)); if (r.t < 1) { A.Ga("Já está encostado nos dois lados."); editarC(ref); return; } if (r.t < y - w(x) - .5) A.Ga("Encostou: largura " + Math.round(w(x) + r.t) + " mm."); c.x -= r.e; y = w(x) + r.t; }
+        }
+        muda(k, y); }, f[2]);
     });
     function vaosC() { // interior do roupeiro, um vão de cada vez
       var n = (R.vaos || [1]).length, at = Math.min(ref.vao || 0, n - 1), q = C.vao(c.p.v[at]), i, l = []; ref.vao = at; for (i = 0; i < n; i++) l.push({ k: String(i), n: "Vão " + (i + 1) }); b.appendChild(A.f("span", "rm-ang-t", "Por dentro")); if (n > 1) b.appendChild(A.ee(l, String(at), function (y) { ref.vao = +y; editarC(ref); }));
@@ -1005,10 +1026,10 @@
     if (Object.keys(pts).length > 1) { if (MED && MED.arrasta()) MED.up(e, true); if (drag) soltar(e, true); if (con() && CON.arrastando()) CON.up(e, true); pega = null; andou = true; var pk = Object.keys(pts); if (pk.length === 2) pin = Math.max(10, Math.hypot(pts[pk[0]][0] - pts[pk[1]][0], pts[pk[0]][1] - pts[pk[1]][1])); return; }
     piv = null; if (MAO) { pega = null; anim = null; andou = false; if (con()) return; if (MED && MED.on()) return; }
     if (MED && MED.on() && !con() && !MAO && e.button !== 2) { pega = null; anim = null; andou = false; MED.down(e); return; }
-    andou = false; anim = null; if (con()) { pega = null; if (e.button !== 2) CON.down(e, e.pointerType !== "mouse"); return; } var cc = e.button === 2 ? null : tocarC(e), c = e.button === 2 || cc ? null : tocar(e); pega = cc ? { cc: cc, x: e.clientX, y: e.clientY, id: e.pointerId } : c ? { c: c, x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+    andou = false; anim = null; if (con()) { pega = null; if (e.button !== 2) CON.down(e, e.pointerType !== "mouse"); return; } var cc = e.button === 2 || FOTO ? null : tocarC(e), c = e.button === 2 || cc || FOTO ? null : tocar(e); pega = cc ? { cc: cc, x: e.clientX, y: e.clientY, id: e.pointerId } : c ? { c: c, x: e.clientX, y: e.clientY, id: e.pointerId } : null;
   });
   cv.addEventListener("pointermove", function (e) {
-    var a = pts[e.pointerId]; if (!a) { if (MED && MED.on() && !con()) { if (e.pointerType === "mouse") MED.passa(e); return; } if (e.pointerType === "mouse") cv.style.cursor = !con() && tocar(e) ? "pointer" : "grab"; return; }
+    var a = pts[e.pointerId]; if (!a) { if (MED && MED.on() && !con()) { if (e.pointerType === "mouse") MED.passa(e); return; } if (e.pointerType === "mouse") cv.style.cursor = !FOTO && !con() && tocar(e) ? "pointer" : "grab"; return; }
     if (con() && CON.arrastando()) { CON.move(e); return; }
     if (MED && MED.arrasta()) { MED.move(e); return; }
     if (drag) { levar(e); return; }
@@ -1113,7 +1134,12 @@
         row.appendChild(A.ma("−", "", function () { vai(v - st); })); row.appendChild(inp); row.appendChild(A.ma("+", "", function () { vai(v + st); })); b.appendChild(row);
       }
       if (m) {
-        num("Largura (mm)", m.w, function (x) { mudar(function (q) { q.w = Math.max(MIN, x); }); }, 50);
+        num("Largura (mm)", m.w, function (x) {
+          if (x <= m.w) { mudar(function (q) { q.w = Math.max(MIN, x); }); return; }
+          var mg = C ? C.marg(m.cp) : { e: 0, d: 0 }, g = vagos(wid, l, i).filter(function (s) { var c = m.a + m.w / 2; return c >= s.a && c <= s.b; })[0]; if (!g) { mudar(function (q) { q.w = x; }); return; }
+          var r = crescer(Math.max(0, m.a - mg.e - g.a), Math.max(0, g.b - m.a - m.w - mg.d), x - m.w); if (r.t < 1) { A.Ga("Já está encostado nos dois lados."); editar(wid, l, i); return; }
+          mudar(function (q) { q.w = m.w + r.t; q.a = m.a - r.e; }); if (r.t < x - m.w - .5) A.Ga("Encostou: largura " + Math.round(m.w + r.t) + " mm.");
+        }, 50);
         if (m.it.k !== "vao" || l !== "balcao") (function () { // medidas só deste módulo; vazio = padrão do ambiente
           var res = T.res[wid][l], M = res.mods.filter(function (q) { return q.it && q.it.i === i; })[0]; if (!M || M.k === "vao" || M.k === "cantoA") return; var z = A.mZ(M, l, res.hs), S = Object.assign({}, M, { pr: null }), z0 = A.mZ(S, l, res.hs), P0 = A.mP(S, l), pr = M.pr || {};
           function poe(k, x, pad) { mudar(function (q) { var d = Object.assign({}, q.md || {}); if (Math.abs(x - pad) < .5) delete d[k]; else d[k] = x; q.md = d; }); }
@@ -1184,11 +1210,11 @@
   function difAng(a, b) { return Math.atan2(Math.sin(a - b), Math.cos(a - b)); }
   function vista(t, ja) {
     var s = walls[Ra.wid] || segs[0]; if (!s) { if (con()) CON.camera(); return; }
-    var y = Math.atan2(-s.n[1], -s.n[0]), H = A.Ue(s.w), asp = cv.clientWidth / Math.max(1, cv.clientHeight), tan = Math.tan((asp < 1 ? .95 : .7) / 2), m = ponto(s, s.len / 2, 0, 0), c, p, d;
+    var deit = matchMedia(DEIT).matches, y = Math.atan2(-s.n[1], -s.n[0]), H = A.Ue(s.w), asp = cv.clientWidth / Math.max(1, cv.clientHeight), tan = Math.tan((asp < 1 ? .95 : .7) / 2), m = ponto(s, s.len / 2, 0, 0), c, p, d; if (QF) { tan *= QF.h / Math.max(1, cv.clientHeight); asp = QF.w / QF.h; }
     var L = Math.max(s.len, 2200), cabe = function (lg, al) { return Math.max(al / 2 / tan, lg / 2 / (tan * asp)); };
     if (t === "cima") { c = cam.sala.slice(); p = 1.5; d = cabe(R * 1.1, R * 1.05) + 1200; }
     else if (t === "frente") { c = [m[0], m[1], H * .45]; p = .12; d = cabe(L * 1.1, H * 1.15) + 300; }
-    else { c = [m[0] * .6 + cam.sala[0] * .4, m[1] * .6 + cam.sala[1] * .4, H * .36]; y += .5; p = .42; d = cabe(L * 1.15, H * 1.45) + 1300; }
+    else { c = [m[0] * .6 + cam.sala[0] * .4, m[1] * .6 + cam.sala[1] * .4, H * .36]; y += .5; p = .42; d = deit && !QF ? cabe(L * 1.05, H * 1.12) + 900 : cabe(L * 1.15, H * 1.45) + 1300; }
     var f = { c: c, yaw: y, pitch: p, dist: d }; cam.wid = Ra.wid; mexeu = false; ultVista = t;
     if (ja || !cam.c) { cam.c = c; cam.yaw = y; cam.pitch = p; cam.dist = d; anim = null; } else { anim = f; f.t0 = performance.now(); f.de = { c: cam.c.slice(), yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist }; }
     pedir();
@@ -1252,10 +1278,10 @@
     gl.disable(gl.POLYGON_OFFSET_FILL);
     pintaAcao(); if (con()) { CON.pintar(b, hid); gl.depthMask(true); legendas(b, [], hid); return; }
     var cx = caixas(), verde = [.05, .55, .56], verm = [.78, .16, .2];
-    if (NACAPA) eletros(cx);
+    if (NACAPA || FOTO) eletros(cx);
     cx.forEach(function (c) { // vão de eletro: volume claro; módulo escolhido ou na mão: destaque
       if (DENTRO && !cdr && !drag && selC) return; var on = drag ? prev && prev.ok && prev.m && prev.wid === c.wid && drag.l === c.l && prev.m.i === c.i : Ra.sel && Ra.sel.layer === c.l && Ra.sel.i === c.i && (Ra.sel.wid || Ra.wid) === c.wid;
-      if (c.m.k === "vao" && !NACAPA) solto(caixaTri(c.s, c.x0 + 8, c.x1 - 8, c.z0, c.l === "balcao" ? Math.min(c.z1, A.Ur(A.Ue(c.s.w), c.s.w).top - 4) : c.z1, 0, c.d), [.35, .42, .48], .16);
+      if (c.m.k === "vao" && !NACAPA && !FOTO) solto(caixaTri(c.s, c.x0 + 8, c.x1 - 8, c.z0, c.l === "balcao" ? Math.min(c.z1, A.Ur(A.Ue(c.s.w), c.s.w).top - 4) : c.z1, 0, c.d), [.35, .42, .48], .16);
       if (on) solto(caixaTri(c.s, c.x0 - 3, c.x1 + 3, c.z0, c.z1 + 3, 0, c.d + 24), verde, .34);
     });
     if (cdr && cdr.mod) { var cm = cdr.mod; solto(caixaTri(cm.s, cm.x0 - 3, cm.x1 + 3, cm.z0, cm.z1 + 3, 0, cm.d + 24), verde, .34); }
@@ -1266,7 +1292,7 @@
       var s = walls[prev.alvo.wid], H = A.Ur(A.Ue(s.w), s.w), z = drag.l === "balcao" ? [0, H.bancada] : drag.l === "aereo" ? [H.base, H.aTop] : [H.altoZ, H.altoTop], x = prev.alvo.x - (drag.off != null ? drag.off : drag.it.w / 2);
       solto(caixaTri(s, x, x + (drag.it.w || 900), z[0], z[1], 0, prof(drag.l)), verm, .4);
     }
-    gl.depthMask(true); legendas(b, cx, hid); if (MED && !NACAPA) MED.pinta(b, ov.getContext("2d"));
+    gl.depthMask(true); legendas(b, cx, hid); if (MED && !NACAPA && !FOTO) MED.pinta(b, ov.getContext("2d"));
   }
   function legendas(b, cx, hid) {
     var g = ov.getContext("2d"), r = ov.width / Math.max(1, ov.clientWidth); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, ov.clientWidth, ov.clientHeight); g.textAlign = "center"; g.textBaseline = "middle";
@@ -1294,7 +1320,7 @@
   }
   window.addEventListener("keydown", function (e) {
     if (!Ra.on || !gl || $("pjDesk").hidden || !$("pjSheet").hidden || !$("pjView").hidden || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-    var k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (con()) { if (c && k === "z" && !e.shiftKey) CON.desfazer(); else if (c && (k === "y" || k === "z")) CON.refazer(); else if (k === "escape" && CON.arrastando()) CON.up(e, true); else if ((k === "delete" || k === "backspace") && CON.escolhido()) CON.excluir(); else return; e.preventDefault(); return; }
+    if (FOTO) return; var k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (con()) { if (c && k === "z" && !e.shiftKey) CON.desfazer(); else if (c && (k === "y" || k === "z")) CON.refazer(); else if (k === "escape" && CON.arrastando()) CON.up(e, true); else if ((k === "delete" || k === "backspace") && CON.escolhido()) CON.excluir(); else return; e.preventDefault(); return; }
     if (c && k === "z" && !e.shiftKey) desfazer(); else if (c && (k === "y" || k === "z")) refazer(); else if (k === "delete" || k === "backspace") { if (MED && MED.on()) MED.apaga(); else if (selC && selC.s != null) { acharC({ wid: selC.wid, n: selC.n }).leds.splice(selC.s, 1); fecharMod(); salvar(); } else if (selC && !selC.l) { A.He({ id: selC.wid }).comps.splice(selC.n, 1); fecharMod(); salvar(); } else if (!selC) apagarSel(); } else if (k === "escape") { if (drag) soltar({ clientX: 0, clientY: 0 }, true); else if (MED && MED.on()) MED.volta(); else if (tool === "mod") fecharMod(); } else return;
     e.preventDefault();
   });
@@ -1314,9 +1340,21 @@
     $("dkHint").hidden = tem; $("dkHint").textContent = "Arraste um módulo da lista e solte na parede. Arraste o dedo no desenho para girar."; $("dkTitle").textContent = s ? "Parede " + s.w.id + " · " + Math.round(s.len) + " mm" : "";
     pintar();
   }
+  try { matchMedia(DEIT).addEventListener("change", function () { setTimeout(function () { // virou o celular: enquadra de novo no tamanho novo e fecha o painel
+    if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c || FOTO) return; if (cel() && !con()) { side.hidden = true; marcar(); } tamanho.k = 0; draw(); if (con()) CON.camera(); else vista(ultVista, true); }, 250); }); } catch (e) {}
+  /* Safari: a página não amplia com dois dedos nem ao tocar num campo; quem amplia é o desenho */
+  ["gesturestart", "gesturechange"].forEach(function (n) { document.addEventListener(n, function (e) { if (!$("pjDesk").hidden) e.preventDefault(); }, { passive: false }); });
+  css.textContent += "@media(pointer:coarse){#pjDesk input,#pjDesk select,.sg input,#pjOrc input,#pjSheet input,.pg-jc input{font-size:16px!important}#pjDesk{touch-action:manipulation}}";
   window.addEventListener("blur", function () { if (con() && CON.arrastando()) CON.up({ clientX: 0, clientY: 0 }, true); if (drag) soltar({ clientX: 0, clientY: 0 }, true); pts = {}; pega = null; });
   if (window.__medir) MED = window.__medir({ A: A, stage: stage, cv: cv, botao: medB, base: base, raio: raio, ponto: ponto, projetar: projetar, escondida: escondida, noRaio: noRaio, corpos: corpos, pedir: pedir, cam: function () { return cam; }, segs: function () { return segs; }, walls: function () { return walls; }, fecha: function () { abrir(volta); } });
   window.__openCons = abrirCon; window.__sairCons = sairCon;
-  window.__desk3d = { _s: { ler: ler, gravar: gravar, colisoes: function () { return unicos(colisoes()); }, titCol: titCol, txtCol: txtCol, estado: estado, repor: repor, ponto: ponto, segs: function () { return segs; }, montar: montar, salvar: function () { fechaCartao(); Ra.sel = null; selC = null; if (MED) MED.refaz(); cam.c = null; salvar(); vista("iso", true); if (tool === "mod") abrir("mods"); else if (tool !== "mods" && !side.hidden) abrir(tool, paredeForm); if (cel()) { side.hidden = true; marcar(); } }, desfazer: desfazer }, capa: function (w, h, vis) { // miniatura do 3D para a lista de ambientes
+  window.__desk3d = { foto: { // usado por fotos-orcamento.js
+    liga: function (on, fr) { if (on) { fechaCartao(); if (MED && MED.on()) abrir(volta); if (tool === "girar" || tool === "mod") abrir("mods"); Ra.sel = null; selC = null; } FOTO = on; side.hidden = on || cel(); if (MAO) maoB.click(); marcar(); draw(); if (on) this.vista("iso", null, fr); },
+    vista: function (t, wid, fr) { if (wid) Ra.wid = wid; QF = fr || null; vista(t, true); QF = null; if (fr && t === "iso") cam.dist *= 1.22; mexeu = true; pintar(); },
+    dentro: function () { verDentro(!DENTRO); return DENTRO; }, ehDentro: function () { return DENTRO; },
+    tira: function (r, w, h) { // r: quadro na tela. Redesenha maior, para a foto sair nítida, e corta no quadro
+      if (anim) { cam.c = anim.c; cam.yaw = anim.yaw; cam.pitch = anim.pitch; cam.dist = anim.dist; anim = null; } var W = cv.clientWidth, H = cv.clientHeight, W0 = cv.width, H0 = cv.height, k = Math.min(w / r.w, 4096 / Math.max(W, H)), c = document.createElement("canvas"); c.width = w; c.height = h;
+      try { cv.width = Math.round(W * k); cv.height = Math.round(H * k); pintar(); c.getContext("2d").drawImage(cv, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, w, h); } finally { cv.width = W0; cv.height = H0; draw(); } return c.toDataURL("image/jpeg", .82);
+    } }, _s: { ler: ler, gravar: gravar, colisoes: function () { return unicos(colisoes()); }, titCol: titCol, txtCol: txtCol, editar: editar, soltarEm: function (tok, larg, l, wid, x) { var it = item(tok, l), ini = foto(); it.w = larg; var r = tentar({ it: it, l: l, ini: ini }, { wid: wid, x: x }); if (!r.ok) { voltar(ini); draw(); return false; } guardar(ini); salvar(); return true; }, estado: estado, repor: repor, ponto: ponto, segs: function () { return segs; }, montar: montar, salvar: function () { fechaCartao(); Ra.sel = null; selC = null; if (MED) MED.refaz(); cam.c = null; salvar(); vista("iso", true); if (tool === "mod") abrir("mods"); else if (tool !== "mods" && !side.hidden) abrir(tool, paredeForm); if (cel()) { side.hidden = true; marcar(); } }, desfazer: desfazer }, capa: function (w, h, vis) { // miniatura do 3D para a lista de ambientes
       if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c) return ""; try { var L = LINHAS, amb = con(), a = cam, nc = NACAPA = true, M = MOV, wid = Ra.wid, mx = mexeu, uv = ultVista; if (amb) CON.on = false; Ra.sel = null; anim = null; cam = Object.assign({}, a, { c: a.c.slice() }); montar(); if (vis && vis.w) enquadra(vis.w, (w || 360) / (h || 225)); else vista(vis || "iso", true); pintar(); w = w || 360; h = h || 225; var c = document.createElement("canvas"), x = c.getContext("2d"), s = Math.max(w / cv.width, h / cv.height); c.width = w; c.height = h; x.drawImage(cv, (w - cv.width * s) / 2, (h - cv.height * s) / 2, cv.width * s, cv.height * s); var u = c.toDataURL("image/jpeg", .72); if (amb) CON.on = true; NACAPA = false; cam = a; mexeu = mx; ultVista = uv; MOV = M; LINHAS = L; draw(); return u; } catch (e) { if (amb) CON.on = true; NACAPA = false; cam = a || cam; mexeu = mx; return ""; } }, con: function () { return CON; }, ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { med: function () { return MED; }, colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
 })();
