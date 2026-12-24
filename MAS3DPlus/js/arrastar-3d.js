@@ -31,7 +31,7 @@
   css.textContent += ".d3-pn .rm-in.ch-nome{width:100%;max-width:none;min-width:0;align-self:stretch;box-sizing:border-box;text-align:left;padding:0 12px;flex:none}.ch-f[aria-pressed=true]{background:var(--tape);color:var(--tape-ink);border-color:var(--tape)}.d3-gi svg{height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}";
   css.textContent += ".cf-acts2{grid-template-columns:1fr 1fr!important}.cf-acts2>.btn:only-child{grid-column:1/-1}.cf-acts2 .btn{white-space:normal;line-height:1.15}.cf-etapas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 6px}.cf-etapas .btn{flex-direction:column;min-height:84px;gap:6px;font-size:16px;white-space:normal;text-align:center;line-height:1.15}.cf-etapas .btn svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}.cf-etapas .btn b{display:flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:50%;border:2px solid currentColor;font-size:15px}.cf-etapas .cf-off{opacity:.5}.pj-esc{width:100%}" +
     ".d3-modo{display:flex;gap:4px;padding:4px;background:var(--panel-2);border-radius:12px;flex:none}.d3-modo button{flex:1;min-height:36px;padding:0 12px;border:0;border-radius:9px;background:none;font-weight:600;font-size:14px;white-space:nowrap}.d3-modo button[aria-pressed=true]{background:var(--tape);color:var(--tape-ink)}#room>.d3-modo{margin:8px 16px 0}.dk-top .d3-modo{order:-1}.dk-top .d3-modo button{min-height:32px;font-size:13px}#pjDesk.dk-port .d3-modo{order:9;width:100%;box-sizing:border-box}.d3app #proj .wz-bar{display:none}" +
-    ".orc-res{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);font-size:14px;flex:none}.orc-res>div{display:flex;justify-content:space-between;gap:10px}.orc-res b{white-space:nowrap}.orc-res .t{font-size:17px;border-top:1px solid var(--line);padding-top:6px}.orc-mat{display:flex;flex-direction:column;gap:8px}.om{display:flex;gap:10px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:8px}.om-n{flex:1;min-width:0;font-size:14px}.om-s{border:0;padding-bottom:0}.om small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.om-p{flex:none;width:84px}.om-p input{width:100%;box-sizing:border-box;min-height:40px;text-align:right}.cp-ic{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;color:var(--tape);width:34px;height:34px}.d3-pn .dk-tabs{flex-wrap:wrap}.d3-pn .d3-w input{min-width:0}.d3-col{position:absolute;left:12px;right:12px;bottom:12px;max-width:440px;margin:0 auto;z-index:6;background:var(--panel);border:2px solid #b4303a;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:14px;line-height:1.35}.d3-col b{font-size:15.5px}.d3-col p{margin:0}.d3-col .row{display:flex;gap:8px;margin:0}.d3-col .btn{flex:1}@media (min-width:700px){.d3-col{bottom:64px}}.d3-gr{display:flex;flex-direction:column;gap:6px;font-size:14px;flex:none}.d3-gr>div{display:flex;justify-content:space-between;gap:10px}.d3-gr .t{border-top:1px solid var(--line);padding-top:6px;font-size:15px}.d3-gr b{white-space:nowrap}.pm-obs{border:1px solid var(--tape);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.4;display:flex;flex-direction:column;gap:6px;flex:none}.pm-obs p{margin:0}.pm-obs .btn{min-height:38px;font-size:13px;white-space:normal}.pm-selo{color:var(--muted);font-size:11.5px;font-weight:500;min-height:14px}" +
+    ".orc-res{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);font-size:14px;flex:none}.orc-res>div{display:flex;justify-content:space-between;gap:10px}.orc-res b{white-space:nowrap}.orc-res .t{font-size:17px;border-top:1px solid var(--line);padding-top:6px}.orc-mat{display:flex;flex-direction:column;gap:8px}.om{display:flex;gap:10px;align-items:flex-end;border-bottom:1px solid var(--line);padding-bottom:8px}.om-n{flex:1;min-width:0;font-size:14px}.om-s{border:0;padding-bottom:0}.om small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.om-p{flex:none;width:84px}.om-p input{width:100%;box-sizing:border-box;min-height:40px;text-align:right}.cp-ic{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;color:var(--tape);width:34px;height:34px}.d3-pn .dk-tabs{flex-wrap:wrap}.d3-pn .d3-w input{min-width:0}.d3-col{position:absolute;left:12px;right:12px;bottom:12px;max-width:440px;margin:0 auto;z-index:6;background:var(--panel);border:2px solid #b4303a;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 28px rgba(0,0,0,.28);font-size:14px;line-height:1.35}.d3-col b{font-size:15.5px}.d3-pf{border-color:#0e7c86}.d3-pf .btn{white-space:normal}.d3-col .d3-pd{align-self:center;flex:none;border:0;background:none;min-height:36px;font-size:13px}.d3-col p{margin:0}.d3-col .row{display:flex;gap:8px;margin:0}.d3-col .btn{flex:1}@media (min-width:700px){.d3-col{bottom:64px}}.d3-gr{display:flex;flex-direction:column;gap:6px;font-size:14px;flex:none}.d3-gr>div{display:flex;justify-content:space-between;gap:10px}.d3-gr .t{border-top:1px solid var(--line);padding-top:6px;font-size:15px}.d3-gr b{white-space:nowrap}.pm-obs{border:1px solid var(--tape);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.4;display:flex;flex-direction:column;gap:6px;flex:none}.pm-obs p{margin:0}.pm-obs .btn{min-height:38px;font-size:13px;white-space:normal}.pm-selo{color:var(--muted);font-size:11.5px;font-weight:500;min-height:14px}" +
     "#toast{pointer-events:none}.d3-main{flex:1;min-height:0;display:flex}.d3-main .dk-stage{flex:1;min-width:0}" +
     ".d3-tools{flex:none;width:76px;display:flex;flex-direction:column;gap:4px;padding:6px;border-right:1px solid var(--line);background:var(--panel);overflow:auto}" +
     ".d3-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;border:1px solid transparent;border-radius:10px;background:none;font-size:11px;font-weight:600;line-height:1.1;text-align:center}" +
@@ -489,7 +489,7 @@
     (l === "alto" ? ["balcao", "aereo"] : ["alto"]).forEach(function (o) {
       T.res[wid][o].mods.forEach(function (m) { if (m.k !== "sobre" && !(m.k === "vao" && (!m.it || !m.it.label || l !== "balcao" && o !== "balcao"))) { var k = C && m.it ? C.marg(A.cpMod({ id: wid }, o, m.it.i)) : { e: 0, d: 0 }; out.push([m.a - k.e, m.b + k.d]); } });
     });
-    (A.He({ id: wid }).comps || []).forEach(function (c) { if (c.t === "torre") out.push([w(c.x), w(c.x) + w(c.p.larg)]); }); // a torre vai do chão até em cima
+    (A.He({ id: wid }).comps || []).forEach(function (c) { if (c.t === "torre") out.push([w(c.x), w(c.x) + w(c.p.larg)]); else if (c.t === "tgel" && C) out.push([w(c.x), w(c.x) + C.calc(c, {}).tam[0]]); }); // a torre vai do chão até em cima
     return out;
   }
   function livres(sg, oc) {
@@ -692,7 +692,7 @@
     if (!gl || !Ra.on || drag || voltando || !ultimo || con()) return;
     var e = estado(), dp = e.p !== ultimo.p, dc = e.c !== ultimo.c, t = Date.now(), el = document.activeElement, dig = el && el.tagName === "INPUT" ? el : null; // digitar no mesmo campo conta como uma mudança só
     if (dp || dc) { if (dp || !dig || dig !== mudou.el || t - tUlt > 1500) { pilha.push(ultimo); if (pilha.length > 80) pilha.shift(); } tUlt = dp ? 0 : t; mudou.el = dig; frente = []; ultimo = e; botoesHist(); }
-    clearTimeout(mudou.t); mudou.t = setTimeout(function () { A.hn(); A.io(); draw(); if (tool === "granito" && !side.hidden && !pnLivre.contains(document.activeElement)) granito(); if (tool === "preco" && !side.hidden && !corpo.contains(document.activeElement)) { A.ne(); filtrar(); } }, 40);
+    clearTimeout(mudou.t); mudou.t = setTimeout(function () { A.hn(); A.io(); draw(); depoisPergunta(); if (tool === "granito" && !side.hidden && !pnLivre.contains(document.activeElement)) granito(); if (tool === "preco" && !side.hidden && !corpo.contains(document.activeElement)) { A.ne(); filtrar(); } }, 40);
   }
   function andar(de, para) {
     if (!de.length || drag) return; fechaCartao(); para.push(estado()); repor(de.pop()); ultimo = estado(); tUlt = 0; Ra.sel = null; if (MED) MED.refaz(); voltando = true; A.Ea(); voltando = false; botoesHist(); A.hn(); A.io(); draw();
@@ -700,7 +700,19 @@
   }
   function desfazer() { andar(pilha, frente); }
   function refazer() { andar(frente, pilha); }
-  function salvar() { A.Ea(); A.io(); draw(); }
+  function salvar() { A.Ea(); A.io(); draw(); depoisPergunta(); }
+  /* aéreo com fechamento até o teto, a menos de 10 cm da parede do lado: pergunta como fechar */
+  var adiado = {}, tPerg = 0;
+  function depoisPergunta() { clearTimeout(tPerg); tPerg = setTimeout(perguntaFech, 250); }
+  function escolheFech(q, v) { var h = A.He({ id: q.wid }); (h.fechL || (h.fechL = {}))[q.k] = v; }
+  function perguntaFech() {
+    if (!gl || !Ra.on || con() || drag || cdr || cartao || FOTO || $("pjDesk").hidden || !$("pjSheet").hidden || document.querySelector(".sg-t")) return;
+    var q = (A.Te().fechPerg || []).filter(function (o) { return !o.esc && !adiado[o.wid + o.k + o.d]; })[0]; if (!q) return; var nm = q.l === "aereo" ? "aéreo" : "armário alto";
+    cartao = A.f("div", "d3-col d3-pf"); cartao.setAttribute("role", "alertdialog"); cartao.setAttribute("aria-label", "Fechamento até o teto"); cartao.appendChild(A.f("b", "", "Fechamento até o teto"));
+    cartao.appendChild(A.f("p", "", "O " + nm + " da parede " + q.wid + " fica a " + String(q.d / 10).replace(".", ",") + " cm da parede do lado " + (q.lado === "e" ? "esquerdo" : "direito") + ". Como quer fechar?"));
+    var row = A.f("div", "row"); row.appendChild(A.ma("Fechar na lateral do módulo", "", function () { fechaCartao(); escolheFech(q, "lat"); salvar(); })); row.appendChild(A.ma("Ir até a parede", "primary", function () { fechaCartao(); escolheFech(q, "par"); salvar(); })); cartao.appendChild(row);
+    cartao.appendChild(A.ma("Decidir depois", "d3-pd", function () { adiado[q.wid + q.k + q.d] = 1; fechaCartao(); })); stage.appendChild(cartao);
+  }
   function cantoL(ini, l, alvo) {
     voltar(ini);
     var i = segs.map(function (s) { return s.w.id; }).indexOf(alvo.wid), s = segs[i], fech = A.Za().fechado;
@@ -898,7 +910,21 @@
     if (d.ref) { var o = A.He({ id: d.ref.wid }).comps, c = o.splice(d.ref.n, 1)[0], k = A.He(d.par.s.w); c.x = d.par.x; c.z = d.par.z; if (d.par.dw != null) c.p.dw = d.par.dw; (k.comps || (k.comps = [])).push(c); Ra.wid = d.par.s.w.id; salvar(); editarC({ wid: Ra.wid, n: k.comps.length - 1 }); conferir(col0); return; }
     porNaParede(d.id, d.par.s.w, d.par.x, d.par.z, d.par.dw); conferir(col0);
   }
-  function porNaParede(t, w0, x, z, dw) { var k = A.He(w0), c = { t: C.base(t).t, x: x, z: z, p: C.par(t) }; if (dw != null) c.p.dw = dw; (k.comps || (k.comps = [])).push(c); Ra.wid = w0.id; cam.wid = w0.id; salvar(); editarC({ wid: w0.id, n: k.comps.length - 1 }); }
+  function porTorre(id, w0, x) { // torre de geladeira: pergunta as medidas antes de colocar
+    var p = C.par(id), s = walls[w0.id], hs = A.Ur(A.Ue(w0), w0), meio = x + C.calc({ t: "tgel", p: p }, {}).tam[0] / 2; p.alt = Math.round(hs.aTop); if (hs.fech > 0) p.ft = Math.round(hs.H - hs.aTop); if (p.alt - p.livA < 250) p.livA = Math.max(1500, p.alt - 350);
+    A.ye("Torre de geladeira", function (b) {
+      b.appendChild(A.f("p", "rm-note", "Meça a geladeira e já some as folgas que você quer deixar.")); var g = A.f("div", "rm-grid2"), nota = A.f("div"); b.appendChild(g);
+      [["livL", "Largura livre (mm)"], ["livA", "Altura livre (mm)"]].forEach(function (q) { g.appendChild(A.Ia(q[1], String(p[q[0]]), function (y) { p[q[0]] = Math.round(w(y)); conta(); }, String(p[q[0]]))); });
+      function op(t, k, l) { b.appendChild(A.f("span", "rm-ang-t", t)); b.appendChild(A.ee(l.map(function (o) { return { k: o[0], n: o[1] }; }), String(p[k]), function (y) { p[k] = /^\d+$/.test(y) ? +y : y; conta(); })); }
+      op("Profundidade do armário de cima", "pa", [["pad", "Igual aos aéreos (" + Math.round(w(A.aa().aereoP) || 350) + " mm)"], ["tot", "Toda a profundidade"]]); op("Porta do armário de cima", "fr", [["basc", "Basculante"], ["p2", "2 portas"]]); op("Tamponamento embaixo do armário", "tb", [["1", "Sim"], ["0", "Não"]]); op("Tamponamento em cima do armário", "tc", [["1", "Sim"], ["0", "Não"]]);
+      b.appendChild(nota); function conta() { var R = C.calc({ t: "tgel", p: p }, {}); nota.textContent = ""; R.info.forEach(function (y) { nota.appendChild(A.f("p", "rm-note", y)); }); R.avisos.forEach(function (y) { nota.appendChild(A.f("p", "rm-note bad", y)); }); } conta();
+      var row = A.f("div", "row"); row.appendChild(A.ma("Colocar", "primary", function () {
+        var c = { t: "tgel", p: p }, tam = C.calc(c, {}).tam, col0 = colisoes(), q = encaixa(s, meio - tam[0] / 2, 0, tam, c); if (q.com || tam[0] > s.len) { A.Ga("Não cabe aqui: a torre precisa de " + Math.round(tam[0]) + " mm livres na parede."); return; }
+        var i = segs.indexOf(s), fc = A.Za().fechado; if (q.x < 3 && (i > 0 || fc)) p.fe = 0; if (q.x + tam[0] > s.len - 3 && (i < segs.length - 1 || fc)) p.fd = 0; A.ze(); porNaParede(id, w0, q.x, 0, null, p); conferir(col0);
+      })); b.appendChild(row);
+    });
+  }
+  function porNaParede(t, w0, x, z, dw, pp) { if (C.base(t).t === "tgel" && !pp) { porTorre(t, w0, x); return; } var k = A.He(w0), c = { t: C.base(t).t, x: x, z: z, p: pp || C.par(t) }; if (dw != null) c.p.dw = dw; (k.comps || (k.comps = [])).push(c); Ra.wid = w0.id; cam.wid = w0.id; salvar(); editarC({ wid: w0.id, n: k.comps.length - 1 }); }
   function porNoVao(id, e, i) { var c = acharC({ wid: e.wid, n: e.n }); if (!c) return; while (c.p.v.length <= i) c.p.v.push(C.vao()); c.p.v[i] = C.vao(C.base(id).l.v); Ra.wid = e.wid; cam.wid = e.wid; if (!DENTRO && c.p.porta !== "sem") verDentro(true); salvar(); editarC({ wid: e.wid, n: e.n }); }
   function porLed(id, e) { var c = acharC({ wid: e.wid, n: e.n }); if (!c || !e.r.led) return; var ja = (c.leds || []).map(function (l) { return l.p.onde; }), on = e.r.led.filter(function (o) { return ja.indexOf(o[0]) < 0; })[0]; if (!on) { A.Ga("Este móvel já tem LED em todos os lugares."); return; } (c.leds || (c.leds = [])).push({ t: "led", p: Object.assign(C.par(id || "l1"), { onde: on[0] }) }); Ra.wid = e.wid; cam.wid = e.wid; salvar(); editarC({ wid: e.wid, n: e.n, s: c.leds.length - 1 }); }
   function toqueC(id) { // toque simples: no móvel escolhido ou no melhor lugar livre da parede
@@ -1161,6 +1187,7 @@
         if (m.it.k === "basc") op("Basculantes", [1, 2], m.it.n, function (c) { mudar(function (q) { q.it.n = +c; }); });
         if (m.it.k === "vao") op("Vão para", [{ k: "fogão", n: "Fogão" }, { k: "lava-louças", n: "Lava-louças" }, { k: "geladeira", n: "Geladeira" }, { k: "máquina", n: "Máquina" }], m.it.label, function (c) { mudar(function (q) { q.it.label = c; }); });
       } else b.appendChild(A.f("p", "rm-note", "As medidas de cada lado e o tamanho das portas ficam em \"Mais ajustes desta parede\"."));
+      if (m) (T.fechPerg || []).filter(function (q) { return q.wid === wid && q.l === l && q.i === i; }).forEach(function (q) { op("Fechamento até o teto, do lado " + (q.lado === "e" ? "esquerdo" : "direito"), [{ k: "lat", n: "Na lateral do módulo" }, { k: "par", n: "Até a parede" }], q.esc || "par", function (y) { escolheFech(q, y); salvar(); editar(wid, l, i); }); });
       if (m && C && ctxDe(wid, l, m.i)) listaC(b, wid, l, m.i);
       var row = A.f("div", "row");
       if (m) row.appendChild(A.ma("Duplicar", "", function () {
@@ -1233,6 +1260,7 @@
     }
   }
   var SEMEL = false; // foto com os vãos de eletro vazios
+  Object.defineProperty(window, "__semEletro", { get: function () { return SEMEL; } });
   function eletros(cx) { // só nas imagens: geladeira, fogão e lava-louças com cara de eletro
     gl.disable(gl.BLEND); gl.depthMask(true); cx.forEach(function (c) {
       if (c.m.k !== "vao" || /emenda/.test(c.m.it.label)) return; var t = c.m.it.label, x0 = c.x0 + 12, x1 = c.x1 - 12, g = /gela|refri/.test(t), H = A.Ur(A.Ue(c.s.w), c.s.w), z1 = g ? 1800 : /fog/.test(t) ? H.bancada : H.top - 6, z0 = g ? 30 : 60, D = g ? 640 : 560;

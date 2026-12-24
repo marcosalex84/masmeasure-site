@@ -23,7 +23,7 @@ window.__caixa = (function () {
     cada("travessa", function (p, i, c, l, t) { cx(p, c0 + e, c0 + e + c, H - t, H, i ? F0 : D - l, i ? F0 + l : D); });
     cada("rodape", function (p, i, c, l, t) { var d = i ? 30 : D - 20 - t; cx(p, c0 + e, c0 + e + c, 0, l, d, d + t); });
     cada("fundo", function (p, i, c, l, t) { var x = c0 + (Wc - l) / 2, z = rod + (H - rod - c) / 2; cx(p, x, x + l, z, z + c, F0 - t, F0); });
-    cada("fechamento_teto", function (p, i, c, l, t) { cx(p, 0, c, H, H + l, D, D + t); });
+    cada("fechamento_teto", function (p, i, c, l, t) { var x = -(p.off || 0); cx(p, x, x + c, H, H + l, D, D + t); });
     /* vãos: por divisória de porta (vs), por divisória de basculante, ou um só */
     var dv = um("divisoria") || um("divis_fixa"), vs = o.vs ? o.vs.map(function (v) { return [v[0] + c0, v[1] + c0]; }) : null, nd = qt("divis_fixa");
     if (!vs && nd) { vs = []; var lv = (Wc - 2 * e - nd * e) / (nd + 1); for (var k = 0; k <= nd; k++) vs.push([c0 + e + k * (lv + e), c0 + e + k * (lv + e) + lv]); }
