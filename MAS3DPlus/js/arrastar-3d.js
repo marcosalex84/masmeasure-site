@@ -1353,7 +1353,7 @@
     vista: function (t, wid, fr) { if (wid) Ra.wid = wid; QF = fr || null; vista(t, true); QF = null; if (fr && t === "iso") cam.dist *= 1.22; mexeu = true; pintar(); },
     dentro: function () { verDentro(!DENTRO); return DENTRO; }, ehDentro: function () { return DENTRO; },
     agora: function (max) { // a vista que está na tela, limpa, para a foto realista
-      if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c || con()) return ""; var W = cv.clientWidth, H = cv.clientHeight, w = W, h = H, f0 = FOTO, s = Ra.sel, sc = selC, u = ""; if (w / h > 16 / 9) w = h * 16 / 9; if (w / h < 3 / 4) h = w * 4 / 3; var k = (max || 1600) / Math.max(w, h);
+      if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c || con()) return ""; var W = cv.clientWidth, H = cv.clientHeight, w = W, h = H, f0 = FOTO, s = Ra.sel, sc = selC, u = "", f = "4:3"; var q = [[16, 9], [3, 2], [4, 3], [5, 4], [1, 1], [4, 5], [3, 4]], b = 0; q.forEach(function (x) { var a = Math.min(W, H * x[0] / x[1]) * Math.min(H, W * x[1] / x[0]); if (a > b + 1) { b = a; w = Math.min(W, H * x[0] / x[1]); h = Math.min(H, W * x[1] / x[0]); f = x.join(":"); } }); this.formato = f; var k = (max || 1600) / Math.max(w, h);
       FOTO = true; Ra.sel = null; selC = null; try { draw(); u = this.tira({ x: (W - w) / 2, y: (H - h) / 2, w: w, h: h }, Math.round(w * k), Math.round(h * k)); } finally { FOTO = f0; Ra.sel = s; selC = sc; draw(); } return u;
     },
     tira: function (r, w, h) { // r: quadro na tela. Redesenha maior, para a foto sair nítida, e corta no quadro

@@ -19,7 +19,7 @@
     if (!window.__masProj.hasMods()) { aviso("Coloque os móveis para fazer a foto."); return; }
     try { u = D.agora(1600); } catch (e) {} if (!u || u.length < 3000) { aviso("Não consegui pegar a imagem neste aparelho."); return; }
     var quem = p, m = window.__orcFotos.marca(); andando = true; cartao("Fazendo a foto realista…", "Pode continuar projetando.", [], true);
-    N.fn("foto-real", { imagem: u.split(",")[1], tipo: String(p.amb || "cozinha") }).then(function (r) {
+    N.fn("foto-real", { imagem: u.split(",")[1], tipo: String(p.amb || "cozinha"), formato: D.formato || "4:3" }).then(function (r) {
       if (!r || !r.imagem) throw new Error("A foto não veio. Tente de novo."); ultima = { u: "data:" + (r.tipo || "image/jpeg") + ";base64," + r.imagem, antes: u, m: m, p: quem, usadas: r.usadas, teto: r.teto }; andando = false;
       cartao("A foto ficou pronta", "Confira com o projeto antes de usar.", [bt("Ver a foto", "fr-p", function () { fecha(); abre(ultima); }), bt("Depois", "", fecha)]);
     }).catch(function (e) { andando = false; cartao("A foto não saiu", e && e.message || "Tente de novo.", [bt("Tentar de novo", "fr-p", function () { fecha(); faz(); }), bt("Fechar", "", fecha)]); });
