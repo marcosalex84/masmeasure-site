@@ -11,13 +11,13 @@
   }
   function empresa() { var e = A.emp(), p = A.aa().precos || {}, c = window.__masConta || {}; return { nome: String(p.empresa || e.razao || c.nome || "").trim(), logo: e.logo || window.__masLogo || "" }; }
   function img(u, cb) { if (!u) { cb(null); return; } var i = new Image(); i.onload = function () { cb(i); }; i.onerror = function () { cb(null); }; i.src = u; }
-  function selo(u, cb) { // grava a logo e o aviso no canto de baixo
+  function selo(u, cb, ia) { // grava a logo e o aviso no canto de baixo
     var e = empresa(); img(u, function (im) {
       if (!im) { cb(u, 0, 0); return; } img(e.logo, function (lg) {
         var c = document.createElement("canvas"), g = c.getContext("2d"), W = c.width = im.naturalWidth, H = c.height = im.naturalHeight, t = Math.max(11, W * .0175), m = t * .8, L = [], x, y, bw = 0, lado, bh, mx = W * .56;
         g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.drawImage(im, 0, 0);
         function quebra(s, b) { var o = ""; g.font = (b ? "700 " : "500 ") + t + "px system-ui,Arial,sans-serif"; s.split(" ").forEach(function (q) { var n = o ? o + " " + q : q; if (o && g.measureText(n).width > mx) { L.push([o, b]); o = q; } else o = n; }); L.push([o, b]); }
-        quebra(e.nome ? "Imagem de propriedade de " + e.nome + "." : "Imagem protegida.", true); quebra("Proibido divulgar ou usar para orçamento em outra empresa sem autorização.", false);
+        quebra(e.nome ? "Imagem de propriedade de " + e.nome + "." : "Imagem protegida.", true); quebra("Proibido divulgar ou usar para orçamento em outra empresa sem autorização.", false); if (ia) quebra("Imagem ilustrativa. Vale o projeto.", true);
         L.forEach(function (l) { g.font = (l[1] ? "700 " : "500 ") + t + "px system-ui,Arial,sans-serif"; bw = Math.max(bw, g.measureText(l[0]).width); });
         lado = lg ? t * 4.2 : 0; bh = Math.max(lado, L.length * t * 1.32) + 2 * m * .8; bw += 2 * m + (lg ? lado + m : 0); x = 0; y = H - bh;
         g.fillStyle = "rgba(13,21,31,.8)"; g.fillRect(x, y, bw, bh); if (lg) { var ly = y + (bh - lado) / 2, k = Math.min(lado * .92 / lg.naturalWidth, lado * .92 / lg.naturalHeight), a = lg.naturalWidth * k, b = lg.naturalHeight * k; g.fillStyle = "#fff"; g.fillRect(x + m, ly, lado, lado); g.drawImage(lg, x + m + (lado - a) / 2, ly + (lado - b) / 2, a, b); }
@@ -27,12 +27,12 @@
     });
   }
   function prontas(b64, cb) { // a imagem da 1ª página e as fotos, já com o selo, para o PDF
-    api(); selo("data:image/jpeg;base64," + b64, function (u, w, h) { var L = sem ? [] : lista(), o = []; sem = false; (function vai(i) { if (i >= L.length) { cb(u.split(",")[1], w, h, o); return; } selo(L[i].u, function (q, a, b) { if (a) o.push([q.split(",")[1], a, b]); vai(i + 1); }); })(0); });
+    api(); selo("data:image/jpeg;base64," + b64, function (u, w, h) { var L = sem ? [] : lista(), o = []; sem = false; (function vai(i) { if (i >= L.length) { cb(u.split(",")[1], w, h, o); return; } selo(L[i].u, function (q, a, b) { if (a) o.push([q.split(",")[1], a, b]); vai(i + 1); }, L[i].ia); })(0); });
   }
   function mudou() { var m = marca(); return lista().some(function (q) { return q.m !== m; }); }
 
   /* ---------- pergunta antes do PDF e linha no orçamento ---------- */
-  function minis(L, tira) { var g = f("div", "fo-g"); L.forEach(function (q, i) { var d = f("div", "fo-s"), im = document.createElement("img"); im.alt = "Foto " + (i + 1); im.src = q.u; selo(q.u, function (u) { im.src = u; }); d.appendChild(im); if (tira) { var x = f("button", "", "✕"); x.type = "button"; x.setAttribute("aria-label", "Tirar a foto " + (i + 1)); x.addEventListener("click", function () { L.splice(i, 1); A.Ea(); tira(); }); d.appendChild(x); } g.appendChild(d); }); return g; }
+  function minis(L, tira) { var g = f("div", "fo-g"); L.forEach(function (q, i) { var d = f("div", "fo-s"), im = document.createElement("img"); im.alt = "Foto " + (i + 1); im.src = q.u; selo(q.u, function (u) { im.src = u; }, q.ia); d.appendChild(im); if (tira) { var x = f("button", "", "✕"); x.type = "button"; x.setAttribute("aria-label", "Tirar a foto " + (i + 1)); x.addEventListener("click", function () { L.splice(i, 1); A.Ea(); tira(); }); d.appendChild(x); } g.appendChild(d); }); return g; }
   function pergunta(gera) {
     api(); var L = lista(), n = L.length; if (n) A.er("Imagens do orçamento", (n > 1 ? "Estas " + n + " fotos vão" : "Esta foto vai") + " junto no PDF." + (mudou() ? " Atenção: o projeto mudou depois delas. Confira se precisa tirar de novo." : ""), minis(L), [["Gerar o PDF", "primary", gera], ["Mudar as fotos", "", function () { abre(gera); }], ["Gerar sem as fotos", "", function () { sem = true; gera(); }]]);
     else A.er("Imagens do orçamento", "Quer acrescentar mais imagens? Você gira o projeto, escolhe os ângulos e tira até " + MAX + " fotos. Elas entram juntas no PDF, com a sua logo.", null, [["Escolher as imagens", "primary", function () { abre(gera); }], ["Gerar só com a imagem principal", "", gera]]);
@@ -65,5 +65,5 @@
     function esc(x) { if (x.key === "Escape") { x.preventDefault(); x.stopPropagation(); fecha(false); } }
     modo = true; addEventListener("resize", mede); document.addEventListener("keydown", esc, true); D.liga(true); pinta(); requestAnimationFrame(function () { window.__desk3d.draw(); ver("iso", null, pri); });
   }
-  window.__orcFotos = { prontas: prontas, pergunta: pergunta, linha: linha, abre: abre, selo: selo };
+  window.__orcFotos = { marca: function () { api(); return marca(); }, MAX: MAX, W: FW, H: FH, prontas: prontas, pergunta: pergunta, linha: linha, abre: abre, selo: selo };
 })();

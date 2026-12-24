@@ -1352,6 +1352,10 @@
     liga: function (on, fr) { if (on) { fechaCartao(); if (MED && MED.on()) abrir(volta); if (tool === "girar" || tool === "mod") abrir("mods"); Ra.sel = null; selC = null; } FOTO = on; side.hidden = on || cel(); if (MAO) maoB.click(); marcar(); draw(); if (on) this.vista("iso", null, fr); },
     vista: function (t, wid, fr) { if (wid) Ra.wid = wid; QF = fr || null; vista(t, true); QF = null; if (fr && t === "iso") cam.dist *= 1.22; mexeu = true; pintar(); },
     dentro: function () { verDentro(!DENTRO); return DENTRO; }, ehDentro: function () { return DENTRO; },
+    agora: function (max) { // a vista que está na tela, limpa, para a foto realista
+      if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c || con()) return ""; var W = cv.clientWidth, H = cv.clientHeight, w = W, h = H, f0 = FOTO, s = Ra.sel, sc = selC, u = ""; if (w / h > 16 / 9) w = h * 16 / 9; if (w / h < 3 / 4) h = w * 4 / 3; var k = (max || 1600) / Math.max(w, h);
+      FOTO = true; Ra.sel = null; selC = null; try { draw(); u = this.tira({ x: (W - w) / 2, y: (H - h) / 2, w: w, h: h }, Math.round(w * k), Math.round(h * k)); } finally { FOTO = f0; Ra.sel = s; selC = sc; draw(); } return u;
+    },
     tira: function (r, w, h) { // r: quadro na tela. Redesenha maior, para a foto sair nítida, e corta no quadro
       if (anim) { cam.c = anim.c; cam.yaw = anim.yaw; cam.pitch = anim.pitch; cam.dist = anim.dist; anim = null; } var W = cv.clientWidth, H = cv.clientHeight, W0 = cv.width, H0 = cv.height, k = Math.min(w / r.w, 4096 / Math.max(W, H)), c = document.createElement("canvas"); c.width = w; c.height = h;
       try { cv.width = Math.round(W * k); cv.height = Math.round(H * k); pintar(); c.getContext("2d").drawImage(cv, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, w, h); } finally { cv.width = W0; cv.height = H0; draw(); } return c.toDataURL("image/jpeg", .82);
