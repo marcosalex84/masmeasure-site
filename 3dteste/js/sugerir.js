@@ -11,9 +11,9 @@
 
   /* ---------- as três ideias ---------- */
   var IDEIAS = {
-    eco: { n: "Econômica", d: "Menos módulos e mais portas do que gavetas.", maxB: 1000, maxA: 900, usa: 0, forma: { linha: -900, L: 500, par: 300, abre: 400, U: 1500 } },
-    com: { n: "Completa", d: "Aproveita as paredes, com gavetões e aéreos até o teto.", maxB: 800, maxA: 800, usa: .4, forma: { linha: 300, L: -300, par: 0, abre: 0, U: -200 } },
-    dif: { n: "Diferente", d: "Outra disposição, com nichos abertos e duas cores.", maxB: 900, maxA: 800, usa: .15, forma: { linha: 0, L: -100, par: -200, abre: -100, U: 100 } }
+    eco: { n: "Econômica", d: "Menos módulos e mais portas do que gavetas.", maxB: 1000, maxA: 1000, usa: 0, forma: { linha: -900, L: 500, par: 300, abre: 400, U: 1500 } },
+    com: { n: "Completa", d: "Aproveita as paredes, com gavetões e aéreos até o teto.", maxB: 900, maxA: 1000, usa: .4, forma: { linha: 300, L: -300, par: 0, abre: 0, U: -200 } },
+    dif: { n: "Diferente", d: "Outra disposição, com nichos abertos e duas cores.", maxB: 1000, maxA: 1000, usa: .15, forma: { linha: 0, L: -100, par: -200, abre: -100, U: 100 } }
   };
   var CORES = [
     { n: "Tudo branco", caixa: "branco", portas: "branco", portasA: "", tampo: "cinza" },
@@ -36,7 +36,7 @@
       var res = T.res[s.w.id], H = A.Ue(s.w), hs = A.Ur(H, s.w), q = { i: i, s: s, id: s.w.id, len: s.len, H: H, hs: hs, agua: [], jan: [], porta: [], evita: [] }; bancada = hs.bancada;
       (s.w.aberturas || []).forEach(function (a) { var x0 = w(a.esquerda), o = { a: x0, b: x0 + w(a.largura), p: w(a.peitoril), t: w(a.peitoril) + w(a.altura) }; (a.tipo === "porta" ? q.porta : q.jan).push(o); });
       (s.w.pontos || []).forEach(function (p) { var k = String(p.nome || "").toLowerCase(); if (/fria|quente|esgoto/.test(k)) q.agua.push(w(p.x)); else if (/interrup|quadro|registro/.test(k)) q.evita.push(w(p.x)); });
-      q.alto = res.alto.segs.map(function (g) { return [g.a, g.b]; }); q.aereo = res.aereo.segs.map(function (g) { return [g.a, g.b]; }); W.push(q);
+      q.alto = semGuar(q, res.alto.segs.map(function (g) { return [g.a, g.b]; }), true); q.aereo = res.aereo.segs.map(function (g) { return [g.a, g.b]; }); q.ini = i > 0 || !!room.fechado; q.fim = i < n - 1 || !!room.fechado; W.push(q);
     });
     W.forEach(function (q, i) { // canto reto com a próxima parede?
       var j = i < n - 1 ? i + 1 : room.fechado && n > 2 ? 0 : -1; q.prox = j >= 0 && Math.abs((w(W[j].s.w.interno) || 90) - 90) < 3 ? j : -1;
@@ -44,6 +44,9 @@
     var com = W.filter(function (q) { return q.agua.length; }); if (!com.length && r.agua) com = W.filter(function (q) { return q.id === r.agua; });
     var amb = { W: W, agua: com.map(function (q) { return q.i; }), bancada: bancada }; amb.Z = zonas(amb); W.forEach(function (q) { q.alto = semPorta(amb, q, q.alto, 650); }); return amb;
   }
+  var GUAR = 70, GJAN = 50; // guarnição: 7 cm livres de cada lado das portas do ambiente e 5 cm das janelas
+  function tira(L, a, b) { var n = []; L.forEach(function (g) { if (b <= g[0] || a >= g[1]) { n.push(g); return; } if (a - g[0] > 1) n.push([g[0], a]); if (g[1] - b > 1) n.push([b, g[1]]); }); return n; }
+  function semGuar(q, L, jan) { q.porta.forEach(function (o) { L = tira(L, o.a - GUAR, o.b + GUAR); }); if (jan) q.jan.forEach(function (o) { L = tira(L, o.a - GJAN, o.b + GJAN); }); return L; }
   function zonas(amb) { // área que cada porta do ambiente varre, mais 60 cm de passagem
     var Z = []; amb.W.forEach(function (q) { (q.s.w.aberturas || []).forEach(function (a) { if (a.tipo !== "porta") return; var x = w(a.esquerda), L = w(a.largura), dir = a.lado === "dir"; Z.push({ q: q, x: x, L: L, hx: dir ? x + L : x, giro: !a.vao && a.abre !== "fora" }); }); }); return Z;
   }
@@ -58,11 +61,11 @@
     var p = A.aa(); p.paredes = {}; var T; A.Te(); cantos.forEach(function (i) { A.He({ id: amb.W[i].id }).balcao = "canto L"; }); T = A.Te();
     if (cantos.some(function (i) { return !T.res[amb.W[i].id].balcao.canto; })) { p.paredes = {}; return null; }
     var out = amb.W.map(function (q) {
-      var L = T.res[q.id].balcao.segs.map(function (g) { return [g.a, g.b]; });
+      var L = semGuar(q, T.res[q.id].balcao.segs.map(function (g) { return [g.a, g.b]; }));
       q.jan.forEach(function (o) { if (o.p >= q.hs.bancada - 5) return; var n = []; L.forEach(function (g) { if (o.b <= g[0] || o.a >= g[1]) { n.push(g); return; } if (o.a - g[0] > 1) n.push([g[0], o.a]); if (g[1] - o.b > 1) n.push([o.b, g[1]]); }); L = n; });
       return semPorta(amb, q, L, 600);
     });
-    if (cantos.some(function (i) { var q = amb.W[i], o = amb.W[q.prox]; if (q.porta.some(function (j) { return j.b > q.len - 1080; }) || o.porta.some(function (j) { return j.a < 1080; }) || q.jan.some(function (j) { return j.p < q.hs.bancada - 5 && j.b > q.len - 1080; }) || o.jan.some(function (j) { return j.p < o.hs.bancada - 5 && j.a < 1080; })) return true; for (var x = 30; x < 1070; x += 40) if (barra(amb.Z, q, q.len - x, 600) || barra(amb.Z, o, x, 600)) return true; return false; })) { p.paredes = {}; return null; }
+    if (cantos.some(function (i) { var q = amb.W[i], o = amb.W[q.prox]; if (q.porta.some(function (j) { return j.b > q.len - 1150; }) || o.porta.some(function (j) { return j.a < 1150; }) || q.jan.some(function (j) { return j.p < q.hs.bancada - 5 && j.b > q.len - 1080; }) || o.jan.some(function (j) { return j.p < o.hs.bancada - 5 && j.a < 1080; })) return true; for (var x = 30; x < 1070; x += 40) if (barra(amb.Z, q, q.len - x, 600) || barra(amb.Z, o, x, 600)) return true; return false; })) { p.paredes = {}; return null; }
     var T2 = cantos.map(function (i) { return { i: i, occ: T.res[amb.W[i].id].balcao.canto }; }); p.paredes = {}; return { t: out, c: T2 };
   }
   function formas(amb) { // quais paredes usar juntas
@@ -72,7 +75,7 @@
       var tr = cantos.length ? trechos(amb, cantos) : reto; if (!tr) return; var L = [];
       us.forEach(function (i) {
         tr.t[i].forEach(function (g) {
-          var a = g[0], b = g[1], ca = cantos.some(function (c) { return W[c].prox === i; }) && a > 100 && a < 1500 && !W[i].porta.some(function (o) { return o.b <= a + 1 && o.b > a - 5; }), cb = cantos.indexOf(i) >= 0 && b < W[i].len - 100 && b > W[i].len - 1500 && !W[i].porta.some(function (o) { return Math.abs(o.a - b) < 5; });
+          var a = g[0], b = g[1], ca = cantos.some(function (c) { return W[c].prox === i; }) && a > 100 && a < 1500 && !W[i].porta.some(function (o) { return o.b <= a + 1 && o.b > a - 80; }), cb = cantos.indexOf(i) >= 0 && b < W[i].len - 100 && b > W[i].len - 1500 && !W[i].porta.some(function (o) { return Math.abs(o.a - b) < 80; });
           if (corta && corta.i === i) { if (corta.ini) a = Math.max(a, corta.d); else b = Math.min(b, W[i].len - corta.d); }
           if (b - a >= 300) L.push({ i: i, a: a, b: b, ca: ca, cb: cb });
         });
@@ -86,6 +89,7 @@
   }
 
   /* ---------- procura da disposição ---------- */
+  var PAIN = 18, ZG = 1950; // painel da geladeira e altura do armário em cima dela
   function pl(q, x, d) { var p = S.ponto(q.s, x, d, 0); return [p[0], p[1]]; }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   function livreNaFrente(amb, q, x, blocos) { // da frente do bloco até a parede ou o móvel do outro lado
@@ -105,9 +109,10 @@
       falta.forEach(function (t, n) {
         L.forEach(function (g, gi) {
           [0, 1].forEach(function (lado) {
-            if (lado ? g.cb : g.ca) return; if (g.b - g.a < t.w) return; var a = lado ? g.b - t.w : g.a, b = a + t.w, q = W[g.i]; if (!dentroDe(q.alto, a, b)) return;
+            if (lado ? g.cb : g.ca) return; var q = W[g.i], tw = t.w; if (t.k === "G" && ideia !== "eco") tw += PAIN + ((lado ? g.tb : g.ta) || (lado ? q.fim && g.b > q.len - 30 : q.ini && g.a < 30) ? 0 : PAIN);
+            if (g.b - g.a < tw) return; var a = lado ? g.b - tw : g.a, b = a + tw; if (!dentroDe(q.alto, a, b)) return;
             var N = L.slice(), h = Object.assign({}, g); if (lado) { h.b = a; h.tb = 1; } else { h.a = b; h.ta = 1; } N[gi] = h;
-            poeAltos(N, falta.filter(function (_, z) { return z !== n; }), postos.concat([{ k: t.k, i: g.i, a: a, b: b, ponta: a < 60 || b > q.len - 60, junto: lado ? g.tb : g.ta }]), fim);
+            poeAltos(N, falta.filter(function (_, z) { return z !== n; }), postos.concat([{ k: t.k, i: g.i, a: a, b: b, ponta: a < 60 || b > q.len - 60 || q.porta.some(function (o) { return Math.abs(o.b + GUAR - a) < 5 || Math.abs(o.a - GUAR - b) < 5; }), junto: lado ? g.tb : g.ta }]), fim);
           });
         });
       });
@@ -167,9 +172,12 @@
   }
 
   /* ---------- montar com os módulos do app ---------- */
-  function item(tok, l, a, larg, md) { var it = A.Pr(tok, l).items[0]; larg = Math.round(larg); it.w = larg; return { it: it, a: Math.round(a), w: larg, md: md }; }
+  function item(tok, l, a, larg, md) { var it = A.Pr(tok, l).items[0]; larg = Math.round(larg); it.w = larg; return { it: it, a: Math.round(a), w: larg, md: md, l: l }; }
   function partes(a, b, max, min) { var n = Math.max(1, Math.ceil((b - a) / max - .001)), W = b - a, o = [], x = a; if (W / n < min) n = Math.max(1, Math.floor(W / min)); for (var i = 0; i < n; i++) { var k = Math.round(a + W * (i + 1) / n); o.push([x, k]); x = k; } return o; }
   function portas(l) { return l < 550 ? "1 porta" : "2 portas"; }
+  function juntar(l) { // duas portas simples lado a lado viram um módulo de 2 portas, até 1 metro
+    l.sort(function (a, b) { return a.a - b.a; }); for (var i = 0; i < l.length - 1; i++) { var a = l[i], b = l[i + 1]; if (a.it.k === "portas" && b.it.k === "portas" && a.it.n === 1 && b.it.n === 1 && Math.abs(a.a + a.w - b.a) < 2 && a.w + b.w <= 1000 && a.w + b.w >= 550) { l.splice(i, 2, item("2 portas", a.l, a.a, a.w + b.w)); } } return l;
+  }
   function balcoes(c, ideia, r) {
     var I = IDEIAS[ideia], out = {}, gav = 0, nic = 0; function poe(i, m) { (out[i] = out[i] || []).push(m); }
     poe(c.pia.i, item("2 portas", "balcao", c.pia.a, c.pia.b - c.pia.a)); if (c.la) poe(c.la.i, item("vão lava-louças 600", "balcao", c.la.a, 600));
@@ -191,29 +199,35 @@
         if (ideia !== "eco" && lg >= 350 && lg <= 1000 && (perto || ideia === "com" && n % 2 === 1 || !gav)) { gav++; tok = gav % 2 ? "gaveteiro 3 gavetas" : "gaveteiro 2 gavetas"; if (ideia === "dif") tok = "gaveteiro 3 gavetas"; }
         poe(g.i, item(tok, "balcao", m[0], lg));
       });
-    }); return out;
+    }); Object.keys(out).forEach(function (i) { juntar(out[i]); }); return out;
   }
-  function solto(q, x, z, tok, tit, larg, alt, prof, np) { var k = A.He({ id: q.id }), p = Object.assign(window.__comps.par("mod"), { l: "balcao", tok: tok, tit: tit, larg: Math.round(larg), alt: Math.round(alt), prof: prof, alto: 1 }); if (np != null) p.np = String(np); (k.comps || (k.comps = [])).push({ t: "mod", x: Math.round(x), z: Math.round(z), p: p }); }
+  function comp(q, t, x, z, p) { var k = A.He({ id: q.id }); (k.comps || (k.comps = [])).push({ t: t, x: Math.round(x), z: Math.round(z), p: Object.assign(window.__comps.par(t), p) }); }
+  /* tudo que fica no alto é AÉREO: tampo e base inteiros e puxador embaixo. Nunca caixa de balcão */
+  function noAlto(q, x, z, tit, larg, alt, prof, np) { comp(q, "mod", x, z, { l: "aereo", tok: portas(larg), tit: tit, larg: Math.round(larg), alt: Math.round(alt), prof: prof, alto: 1, np: String(np) }); }
+  function painel(q, x, h, prof) { comp(q, "chapa", x, 0, { nome: "Painel da geladeira", comp: Math.round(h), larg: prof, esp: PAIN, cor: "frente", pos: "ECL", dw: 0 }); }
   function gravaTudo(amb, l, porP, cantos) { // duas voltas: o fim de uma parede muda o começo da outra
     for (var v = 0; v < 2; v++) Object.keys(porP).concat(cantos.map(String)).filter(function (x, i, t) { return t.indexOf(x) === i; }).sort().forEach(function (i) { var id = amb.W[i].id, T = A.Te(); S.gravar(id, l, porP[i] || [], cantos.indexOf(+i) >= 0 ? A.Pr("canto L", l).items[0] : null, T.res[id][l].segs); });
     var T = A.Te(); return Object.keys(porP).every(function (i) { var real = S.ler(T, amb.W[i].id, l).itens, q = porP[i].slice().sort(function (a, b) { return a.a - b.a; }); return real.length === q.length && real.every(function (m, n) { return Math.abs(m.a - q[n].a) < 7 && Math.abs(m.w - q[n].w) < 7; }); });
   }
   function montar(amb, c, ideia, r, cor) {
     limpar(); A.Te(); var p = A.aa(), W = amb.W, I = IDEIAS[ideia], base = balcoes(c, ideia, r), Hm = Math.min.apply(0, c.F.us.map(function (i) { return W[i].H; })), ok, T, P = w(p.aereoP) || 350;
-    pintar(p, cor); var z0 = W[0].hs.bancada + 650, alt = ideia === "com" ? lim(Hm - 20 - z0, 500, 1100) : lim(700, 300, Math.max(300, Hm - z0)); p.aereoA = Math.round(alt); var topo = z0 + p.aereoA;
+    pintar(p, cor); var z0 = W[0].hs.bancada + 650, fe = 60, alt = lim(ideia === "dif" ? 750 : 700, 300, Math.max(300, Hm - z0)); if (ideia === "com") { alt = Hm - fe - z0; if (alt > 1100) { fe = Math.min(200, Hm - z0 - 1100); alt = Hm - fe - z0; } if (alt > 1100) { alt = 1100; fe = 0; } else { p.fech = "sim"; p.fechA = Math.round(fe); } } else fe = 0; c.teto = fe > 0; p.aereoA = Math.round(alt); var topo = z0 + p.aereoA;
     p.altoA = Math.round(topo - w(p.rodape));
     c.F.cantos.forEach(function (i) { A.He({ id: W[i].id }).balcao = "canto L"; });
     p.cuba = W[c.pia.i].id; p.cubaX = Math.round(c.pia.cx); p.cubaL = r.lCuba; p.cubaP = 400; if (r.cuba === "2") p.cubaN = 2;
     if (r.coifa) { p.coifa = W[c.fo.i].id; p.coifaX = Math.round(c.fo.cx); p.coifaL = r.lCoifa; p.coifaH = 650; } else if (!r.piso) { p.cook = W[c.fo.i].id; p.cookX = Math.round(c.fo.cx); }
     // geladeira e torre
-    var altos = {}; c.altos.forEach(function (t) {
-      var q = W[t.i], lg = t.b - t.a, pf = 580;
-      if (t.k === "G") { (altos[t.i] = altos[t.i] || []).push(item("vão geladeira " + lg, "alto", t.a, lg)); if (ideia !== "eco" && topo - 1950 >= 300) solto(q, t.a, 1950, portas(lg), "Armário sobre a geladeira", lg, topo - 1950, pf, 0); return; }
-      var z = w(p.rodape), g1 = 560; (base[t.i] = base[t.i] || []).push(item("gaveteiro 2 gavetas", "balcao", t.a, lg, { h: g1, p: pf })); z += g1;
-      if (r.forno === "s") { solto(q, t.a, z, "nicho", "Torre: nicho do forno", lg, 640, pf, 0); z += 640; }
-      if (r.micro === "s") { solto(q, t.a, z, "nicho", "Torre: nicho do micro-ondas", lg, 430, pf, 0); z += 430; }
-      if (topo - z >= 250) solto(q, t.a, z, portas(lg), "Torre: armário de cima", lg, topo - z, pf);
+    var altos = {}, tampa = {}, PF = 580; c.altos.forEach(function (t) {
+      var q = W[t.i], lg = t.b - t.a, fx = tampa[t.i] = tampa[t.i] || []; function viz(x) { return c.altos.some(function (o) { return o !== t && o.i === t.i && (Math.abs(o.a - x) < 3 || Math.abs(o.b - x) < 3); }); }
+      if (t.k === "T") { comp(q, "torre", t.a, 0, { larg: Math.round(lg), alt: Math.round(topo), prof: PF, rod: w(p.rodape), gav: 2, hgav: 560, forno: r.forno === "s" ? 604 : 0, micro: r.micro === "s" ? 394 : 0 }); fx.push([t.a, t.b]); return; }
+      var x0 = t.a, x1 = t.b, sob = ideia !== "eco" && topo - ZG >= 300;
+      if (sob) { // painel até em cima em cada lado que não encosta em parede nem na torre
+        if (!viz(x0) && !(x0 < 30 && q.ini)) { painel(q, x0, topo, PF + 18); x0 += PAIN; } if (!viz(x1) && !(x1 > q.len - 30 && q.fim)) { painel(q, x1 - PAIN, topo, PF + 18); x1 -= PAIN; }
+        noAlto(q, x0, ZG, "Armário sobre a geladeira", x1 - x0, topo - ZG, PF, 0); fx.push([t.a, t.b]);
+      }
+      (altos[t.i] = altos[t.i] || []).push(item("vão geladeira " + Math.round(x1 - x0), "alto", x0, x1 - x0));
     });
+    if (fe) Object.keys(tampa).forEach(function (i) { var l = tampa[i].sort(function (a, b) { return a[0] - b[0]; }), o = []; l.forEach(function (g) { var u = o[o.length - 1]; if (u && g[0] - u[1] < 3) u[1] = g[1]; else o.push(g.slice()); }); o.forEach(function (g) { comp(W[i], "chapa", g[0], topo, { nome: "Fechamento até o teto", comp: Math.round(g[1] - g[0]), larg: Math.round(W[i].H - topo), esp: w(p.espFrente) || 18, cor: "frente", pos: "CLE", dw: PF }); }); });
     ok = gravaTudo(amb, "balcao", base, c.F.cantos); ok = gravaTudo(amb, "alto", altos, []) && ok;
     // aéreos: em cima dos balcões, sem tapar janela nem encostar na coifa
     var faixa = {}; Object.keys(base).forEach(function (i) { var l = base[i].filter(function (m) { return !(m.md && m.md.h); }); if (!l.length) return; faixa[i] = [Math.min.apply(0, l.map(function (m) { return m.a; })), Math.max.apply(0, l.map(function (m) { return m.a + m.w; }))]; });
@@ -225,7 +239,7 @@
     });
     T = A.Te(); var aer = {}, micro = r.micro === "s" && !c.altos.some(function (t) { return t.k === "T"; }), nic = 0, vaos = [];
     Object.keys(faixa).forEach(function (i) {
-      var q = W[i], alto = c.altos.filter(function (t) { return t.i === +i; }), L = T.res[q.id].aereo.segs.map(function (g) { return [Math.max(g.a, faixa[i][0]), Math.min(g.b, faixa[i][1])]; });
+      var q = W[i], alto = c.altos.filter(function (t) { return t.i === +i; }), L = semGuar(q, T.res[q.id].aereo.segs.map(function (g) { return [Math.max(g.a, faixa[i][0]), Math.min(g.b, faixa[i][1])]; }), true);
       alto.forEach(function (t) { var n = []; L.forEach(function (g) { if (t.b <= g[0] || t.a >= g[1]) { n.push(g); return; } if (t.a > g[0]) n.push([g[0], t.a]); if (t.b < g[1]) n.push([t.b, g[1]]); }); L = n; });
       L.forEach(function (g) { if (g[1] - g[0] >= 280) vaos.push({ i: +i, a: g[0], b: g[1], fo: c.fo.i === +i && Math.min(Math.abs(g[0] - c.fo.cx), Math.abs(g[1] - c.fo.cx)) < 600 }); });
     });
@@ -235,9 +249,9 @@
       var a = v.a, b = v.b, L = aer[v.i] = aer[v.i] || [], np = Math.max(1, Math.round(p.aereoA / 370) - 1);
       if (micro && b - a >= 600) { micro = false; var dir = c.altos.some(function (t) { return t.i === v.i && t.a >= b - 5; }), l = b - a < 880 ? b - a : 600; L.push(item("nicho", "aereo", dir ? b - l : a, l, { n: np })); if (dir) b -= l; else a += l; }
       if (ideia === "dif" && nic < 2 && b - a >= 280) { var k = b - a < 600 ? b - a : 300; if (k <= 600) { nic++; var fim = Math.abs(b - c.fo.cx) > Math.abs(a - c.fo.cx) && c.fo.i === v.i; L.push(item("nicho", "aereo", fim ? a : b - k, k, { n: np })); if (fim) a += k; else b -= k; } }
-      if (b - a < 1) return; partes(a, b, I.maxA, 280).forEach(function (m) { var lg = m[1] - m[0]; L.push(item(lg < 500 ? "1 porta" : "2 portas", "aereo", m[0], lg)); });
+      if (b - a < 1) return; (b - a > 1000 && b - a < 1200 ? [[a, a + Math.round((b - a) * .62)], [a + Math.round((b - a) * .62), b]] : partes(a, b, I.maxA, 280)).forEach(function (m) { var lg = m[1] - m[0]; L.push(item(lg < 500 ? "1 porta" : "2 portas", "aereo", m[0], lg)); });
     });
-    ok = gravaTudo(amb, "aereo", aer, cA) && ok; c.semMicro = micro; return ok;
+    Object.keys(aer).forEach(function (i) { juntar(aer[i]); }); ok = gravaTudo(amb, "aereo", aer, cA) && ok; c.semMicro = micro; return ok;
   }
   function pintar(p, cor) { p.caixa = cor.caixa; p.portas = cor.portas; if (cor.portasA) p.portasA = cor.portasA; else delete p.portasA; p.tampoCor = cor.tampo; }
   function peso(L) { return L.reduce(function (t, c) { return t + (c.passa ? 4000 : c.o.amb ? 3000 : c.pux ? 250 : c.ang != null ? c.ang >= 75 ? 200 : 700 : c.livre >= 350 ? 200 : 900); }, 0); }
@@ -270,9 +284,9 @@
   }
   var FORMA = { linha: "Tudo em uma parede", L: "Em L, com armário de canto", abre: "Em duas paredes", par: "Uma parede de frente para a outra", U: "Em U" };
   function fecha(id, m, cor) {
-    var c = m.c, W = m.amb.W, q = W[c.pia.i], t = [], av = [], T = A.Te(), n = 0, r = m.r; T.segs.forEach(function (s) { ["balcao", "aereo"].forEach(function (l) { n += T.res[s.w.id][l].mods.filter(function (x) { return x.k !== "vao" && x.k !== "cantoB"; }).length; }); });
+    var c = m.c, W = m.amb.W, q = W[c.pia.i], t = [], av = [], T = A.Te(), n = 0, r = m.r; T.segs.forEach(function (s) { ["balcao", "aereo"].forEach(function (l) { n += T.res[s.w.id][l].mods.filter(function (x) { return x.k !== "vao" && x.k !== "cantoB"; }).length; }); n += (A.He({ id: s.w.id }).comps || []).filter(function (x) { return x.t === "mod" || x.t === "torre"; }).length; });
     t.push(FORMA[c.F.tipo] + " (" + (c.F.us.length > 1 ? "paredes " : "parede ") + c.F.us.map(function (i) { return W[i].id; }).join(", ").replace(/, ([^,]*)$/, " e $1") + ")"); if (q.jan.some(function (j) { return c.pia.cx > j.a && c.pia.cx < j.b; })) t.push("Cuba embaixo da janela"); else if (q.agua.length) t.push("Cuba perto da água");
-    if (c.altos.some(function (x) { return x.k === "T"; })) t.push("Torre com " + [r.forno === "s" ? "forno" : "", r.micro === "s" ? "micro-ondas" : ""].filter(Boolean).join(" e ")); else if (r.sobForno) t.push("Forno embaixo do cooktop"); if (id === "com") t.push("Aéreos até o teto"); if (id === "dif") t.push("Nichos abertos"); t.push(n + " módulos");
+    if (c.altos.some(function (x) { return x.k === "T"; })) t.push("Torre com " + [r.forno === "s" ? "forno" : "", r.micro === "s" ? "micro-ondas" : ""].filter(Boolean).join(" e ")); else if (r.sobForno) t.push("Forno embaixo do cooktop"); if (id === "com" && c.teto) t.push("Aéreos até o teto, com fechamento"); if (id === "dif") t.push("Nichos abertos"); t.push(n + " módulos");
     if (m.igual) av.push("Não coube outra disposição: mudam os módulos e as cores."); if (r.semTorre && (r.forno === "s" && !r.sobForno || r.micro === "s" && c.semMicro)) av.push("Não coube lugar para " + [r.forno === "s" && !r.sobForno ? "o forno" : "", r.micro === "s" && c.semMicro ? "o micro-ondas" : ""].filter(Boolean).join(" e ") + "."); else if (c.semMicro) av.push("O micro-ondas fica na bancada."); if (r.semLava) av.push("Não coube a lava-louças."); if (r.cubaMenor) av.push("A cuba dupla não coube: ficou a simples.");
     if (m.amb.agua.length && m.amb.agua.indexOf(c.pia.i) < 0) av.push("A cuba ficou em outra parede: precisa puxar a água."); var ds = c.fo.i === c.pia.i ? Math.abs(c.fo.cx - c.pia.cx) - r.lCuba / 2 - r.lCoifa / 2 : 999; if (ds < 300) av.push("O fogão ficou perto da cuba (" + Math.max(0, Math.round(ds / 10)) + " cm).");
     if (c.passa < 1000) av.push("Passagem de " + Math.round(c.passa / 10) + " cm na frente dos móveis."); m.col.slice(0, 2).forEach(function (x) { av.push(S.titCol(x) + ": " + S.txtCol(x)); });

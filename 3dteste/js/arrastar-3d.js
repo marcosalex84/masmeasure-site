@@ -487,6 +487,7 @@
     (l === "alto" ? ["balcao", "aereo"] : ["alto"]).forEach(function (o) {
       T.res[wid][o].mods.forEach(function (m) { if (m.k !== "sobre" && !(m.k === "vao" && (!m.it || !m.it.label || l !== "balcao" && o !== "balcao"))) { var k = C && m.it ? C.marg(A.cpMod({ id: wid }, o, m.it.i)) : { e: 0, d: 0 }; out.push([m.a - k.e, m.b + k.d]); } });
     });
+    (A.He({ id: wid }).comps || []).forEach(function (c) { if (c.t === "torre") out.push([w(c.x), w(c.x) + w(c.p.larg)]); }); // a torre vai do chão até em cima
     return out;
   }
   function livres(sg, oc) {
@@ -576,7 +577,7 @@
       });
     });
       A.cpDe(T, s.w).forEach(function (e) { if (e.auto) return; // móveis soltos na parede (o sóculo dos balcões não conta)
-        if (!e.livre || !C.T[e.c.t].mov || e.c.t === "led") return; var p = e.c.p, t = e.r.tam, giro = e.c.t === "roup" && p.porta === "giro", gav = e.c.t === "gavet";
+        if (!e.livre || !C.T[e.c.t].mov || e.c.t === "led") return; var p = e.c.p, t = e.r.tam, giro = e.c.t === "roup" && p.porta === "giro", gav = e.c.t === "gavet" || e.c.t === "torre";
         out.push({ s: s, wid: s.w.id, l: "comp", i: "c" + e.n, k: e.r.rot ? "movel" : giro ? "portas" : gav ? "gavetas" : "movel", m: { a: e.x, b: e.x + t[0], it: { n: giro ? Math.max(1, +p.np) : 1 } }, x0: e.x, x1: e.x + t[0], da: e.r.dw || 0, solta: !!C.T[e.c.t].solta, chapa: e.c.t === "chapa", ang: !!e.r.rot, d: t[2] + (e.off || 0), fino: C.fino(e.c), z0: e.z, z1: e.z + t[1], zf: e.z + (giro ? C.v(p.rod, 0) : 0), pux: barra && (giro || gav) ? FOLGA : 0, nome: C.tit(e.c), key: s.w.id + "comp" + e.c.t + Math.round(e.x) + "+" + Math.round(t[0]) + "z" + Math.round(e.z) });
       });
     });

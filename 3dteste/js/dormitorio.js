@@ -193,6 +193,34 @@
     }
   };
 
+  /* ---------- torre de cozinha: um módulo só, laterais inteiras do chão até em cima ---------- */
+  T.torre = {
+    n: "Torre de forno", em: "parede", mov: true, chao: true, ic: '<path d="M6 3h12v18H6zM6 7h12M6 12h12M6 16h12"/>',
+    tit: function (p) { var a = []; if (v(p.forno, 0) > 0) a.push("forno"); if (v(p.micro, 0) > 0) a.push("micro-ondas"); return "Torre" + (a.length ? " de " + a.join(" e ") : ""); },
+    padrao: function () { return { larg: 640, alt: 2230, prof: 580, rod: 150, gav: 2, hgav: 560, forno: 604, micro: 394, np: "" }; },
+    campos: [["larg", "Largura (mm)", 10], ["alt", "Altura total (mm)", 10], ["prof", "Profundidade, sem a porta (mm)", 10], ["rod", "Altura do rodapé (mm)", 10], ["gav", "Gavetas embaixo", [["0", "Sem"], ["1", "1"], ["2", "2"], ["3", "3"]]], ["hgav", "Altura da parte das gavetas (mm)", 10, function (p) { return +p.gav > 0; }], ["forno", "Vão livre do forno (mm, 0 = sem)", 5], ["micro", "Vão livre do micro-ondas (mm, 0 = sem)", 5], ["np", "Prateleiras atrás da porta de cima", [["", "Automático"], ["0", "0"], ["1", "1"], ["2", "2"], ["3", "3"]]]],
+    calc: function (p) {
+      var R = C.novo(), k = cfg(), e = k.e, W = v(p.larg, 640), H = v(p.alt, 2230), P = v(p.prof, 580), rod = Math.max(0, v(p.rod, 150)), n = Math.max(0, +p.gav || 0), L = W - 2 * e, z = rod, i;
+      R.tam = [W, H, P + k.eF]; if (H - rod < 300 || L < 200) { R.avisos.push("As medidas ficam pequenas demais."); return R; }
+      function fixa(a, nm) { R.pc(nm, 1, L, P - k.rb, e, "caixa"); R.cx(e, W - e, a, a + e, k.rb, P, "caixa", nm); }
+      R.pc("lateral", 2, H, k.reb ? P : P - k.rb, e, "caixa"); [0, W - e].forEach(function (x) { R.cx(x, x + e, 0, H, k.reb ? 0 : k.rb, P, "caixa", "lateral"); }); chapa(R, H, P, "A lateral");
+      fixa(rod, "base"); fixa(H - e, "tampo_caixa"); fundo(R, W, H - rod, P, rod, k);
+      if (rod) { R.pc("rodape_frente", 1, L, rod - 3, k.eF, "frente", "LAM 1C", "frente"); R.cx(e, W - e, 3, rod, P - 50 - k.eF, P - 50, "frente", "rodape_frente"); R.pc("rodape", 1, L, rod, e, "caixa"); R.cx(e, W - e, 0, rod, 30, 30 + e, "caixa", "rodape"); }
+      if (n) {
+        var hg = v(p.hgav, 560), hf = Math.floor((hg - 2 * k.sb - k.fg * (n - 1)) / n); if (hf < 90) R.avisos.push("As gavetas ficam baixas demais: aumente a altura ou use menos gavetas."); else for (i = 0; i < n; i++) gaveta(R, { xa: e, xb: W - e, fx0: k.sb, fx1: W - k.sb, z0: rod + k.sb + i * (hf + k.fg), z1: rod + k.sb + i * (hf + k.fg) + hf, d: P, prof: P - k.rb, cor: "frente" }, k);
+        z = rod + hg - e; if (z + e < H - e) fixa(z, "prateleira_fixa");
+      }
+      [["forno", "forno"], ["micro", "micro-ondas"]].forEach(function (q) { var h = v(p[q[0]], 0); if (h <= 0) return; z += e + h; if (z + e > H - e) { if (z < H - e - 1 || z > H - e + 1) R.avisos.push("O vão do " + q[1] + " não cabe nessa altura."); z = H - e; return; } fixa(z, "prateleira_fixa"); R.info.push("Vão do " + q[1] + ": " + t1(L) + " × " + t1(h) + " mm livres"); });
+      var zd = n && !(v(p.forno, 0) > 0) && !(v(p.micro, 0) > 0) ? z + e - k.sb + k.fg : z + k.sb, hp = H - k.sb - zd; if (hp >= 150) { // portas de cima, com o puxador embaixo como nos aéreos
+        var np = W < 550 ? 1 : 2, la = Math.floor((W - 2 * k.sb - k.fg * (np - 1)) / np * 10) / 10, nd = hp <= 900 ? 2 : hp <= 1600 ? 3 : 4, hi = H - e - z - e, pr = p.np === "" || p.np == null ? Math.max(0, Math.round(hi / 380) - 1) : Math.max(0, +p.np), s = (hi - pr * e) / (pr + 1);
+        R.pc("portas", np, hp, la, k.eF, "frente", "LAM 2C 2L", "frente"); R.ferr.push(["Dobradiças reta", np * nd]);
+        for (i = 0; i < np; i++) { var x0 = k.sb + i * (la + k.fg), dir = np === 1 || i === 1; R.cx(x0, x0 + la, zd, zd + hp, P, P + k.eF, "frente", "portas"); puxa(R, k, dir ? x0 + 40 : x0 + la - 40, zd + Math.min(130, hp / 2), P + k.eF, true, hp * .6, dir ? x0 : x0 + la); }
+        if (pr) { R.pc("prateleira", pr, L, P - k.rb - 10, e, "caixa"); for (i = 1; i <= pr; i++) R.cx(e, W - e, z + e + i * s + (i - 1) * e, z + e + i * (s + e), k.rb, P - 10, "caixa", "prateleira"); }
+      }
+      if (R.ruim) R.avisos.push("As gavetas não cabem com essa medida."); return R;
+    }
+  };
+
   /* ---------- cabeceira e painel com rebaixo ou afastado para LED ---------- */
   T.pan = {
     n: "Cabeceira e painel com LED", em: "parede", mov: true, chao: function (p) { return sim(p.piso); }, teto: true, ic: '<path d="M4 6h16v12H4z"/><path d="M4 11h16M2 6v12M22 6v12"/>',
