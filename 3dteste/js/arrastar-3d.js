@@ -635,7 +635,7 @@
       }
       else if (c.k === "gavetas") puxa(c, c.s, c.x0, c.x1, c.d, Math.min(500, c.d - 50), c.zf, zt, c, true);
       else if (c.k === "basc") puxa(c, c.s, c.x0, c.x1, c.d, Math.min(500, Math.max(200, zt - c.zf)), c.zf, zt, c, false);
-      else if (c.k === "vao" && !/torre/.test(c.m.it.label)) puxa(c, c.s, c.x0, c.x1, c.d, /gela|refri/.test(c.m.it.label) ? 600 : 500, c.z0, c.z1, c, false);
+      else if (c.k === "vao" && !/torre|emenda/.test(c.m.it.label)) puxa(c, c.s, c.x0, c.x1, c.d, /gela|refri/.test(c.m.it.label) ? 600 : 500, c.z0, c.z1, c, false);
     });
     segs.forEach(function (s) { (s.w.aberturas || []).forEach(function (a) { // portas do ambiente
       if (a.tipo !== "porta" || a.vao) return; var x = w(a.esquerda), L = w(a.largura), H = w(a.altura) || 2100, o = { amb: true, wid: s.w.id, nome: "Porta do ambiente", key: "amb" + s.w.id + Math.round(x) }, n0 = out.length;
@@ -1235,7 +1235,7 @@
   var SEMEL = false; // foto com os vãos de eletro vazios
   function eletros(cx) { // só nas imagens: geladeira, fogão e lava-louças com cara de eletro
     gl.disable(gl.BLEND); gl.depthMask(true); cx.forEach(function (c) {
-      if (c.m.k !== "vao") return; var t = c.m.it.label, x0 = c.x0 + 12, x1 = c.x1 - 12, g = /gela|refri/.test(t), H = A.Ur(A.Ue(c.s.w), c.s.w), z1 = g ? 1800 : /fog/.test(t) ? H.bancada : H.top - 6, z0 = g ? 30 : 60, D = g ? 640 : 560;
+      if (c.m.k !== "vao" || /emenda/.test(c.m.it.label)) return; var t = c.m.it.label, x0 = c.x0 + 12, x1 = c.x1 - 12, g = /gela|refri/.test(t), H = A.Ur(A.Ue(c.s.w), c.s.w), z1 = g ? 1800 : /fog/.test(t) ? H.bancada : H.top - 6, z0 = g ? 30 : 60, D = g ? 640 : 560;
       function fr(a, b, z, y, k, cor) { solto(caixaTri(c.s, a, b, z, y, D, D + k), cor, 1); } solto(caixaTri(c.s, x0, x1, z0, z1, 10, D), [.66, .68, .7], 1);
       if (g) { fr(x0, x1, z0, 1180, 12, [.8, .82, .84]); fr(x0, x1, 1192, z1, 12, [.8, .82, .84]); fr(x0 + 25, x0 + 45, 700, 1120, 40, [.4, .42, .44]); fr(x0 + 25, x0 + 45, 1250, 1600, 40, [.4, .42, .44]); }
       else if (/fog/.test(t)) { fr(x0, x1, z0, z1 - 110, 14, [.8, .82, .84]); fr(x0 + 60, x1 - 60, z0 + 190, z1 - 260, 18, [.12, .13, .14]); fr(x0 + 40, x1 - 40, z1 - 175, z1 - 155, 45, [.4, .42, .44]); fr(x0, x1, z1 - 100, z1, 14, [.3, .32, .34]); solto(caixaTri(c.s, x0, x1, z1, z1 + 8, 20, D), [.12, .13, .14], 1); }
@@ -1306,7 +1306,7 @@
     }
     cx.forEach(function (c) {
       var v = [c.s.n[0], c.s.n[1]], m = ponto(c.s, (c.x0 + c.x1) / 2, c.d, 0); if ((b.e[0] - m[0]) * -v[0] + (b.e[1] - m[1]) * -v[1] <= 0) return;
-      var t = Math.round(c.m.k === "cantoA" && c.m.cL ? c.m.cL.TL : c.x1 - c.x0); if (c.m.k === "vao") t = c.m.it.label.replace(/^./, function (y) { return y.toUpperCase(); }) + " " + t;
+      var t = Math.round(c.m.k === "cantoA" && c.m.cL ? c.m.cL.TL : c.x1 - c.x0); if (c.m.k === "vao" && /emenda/.test(c.m.it.label)) { if (t < 100) return; t = "Canto"; } else if (c.m.k === "vao") t = c.m.it.label.replace(/^./, function (y) { return y.toUpperCase(); }) + " " + t;
       pil(String(t), projetar(ponto(c.s, (c.x0 + c.x1) / 2, c.d + 25, (c.z0 + c.z1) / 2), b), "rgba(15,23,32,.72)", 11);
     });
     if (con()) { CON.legendas(g, b, hid, pil); return; }

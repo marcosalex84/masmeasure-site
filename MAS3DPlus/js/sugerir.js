@@ -11,9 +11,9 @@
 
   /* ---------- as três ideias ---------- */
   var IDEIAS = {
-    eco: { n: "Econômica", d: "Menos módulos e mais portas do que gavetas.", maxB: 1000, maxA: 1000, usa: 0, forma: { linha: -900, L: 500, par: 300, abre: 400, U: 1500 } },
-    com: { n: "Completa", d: "Aproveita as paredes, com gavetões e aéreos até o teto.", maxB: 900, maxA: 1000, usa: .4, forma: { linha: 300, L: -300, par: 0, abre: 0, U: -200 } },
-    dif: { n: "Diferente", d: "Outra disposição, com nichos abertos e duas cores.", maxB: 1000, maxA: 1000, usa: .15, forma: { linha: 0, L: -100, par: -200, abre: -100, U: 100 } }
+    eco: { n: "Econômica", d: "Menos módulos e mais portas do que gavetas.", maxB: 1000, maxA: 1000, usa: 0, forma: { linha: -900, L: 500, reto: 350, par: 300, U: 1500 } },
+    com: { n: "Completa", d: "Aproveita as paredes, com gavetões e aéreos até o teto.", maxB: 900, maxA: 1000, usa: .4, forma: { linha: 300, L: -300, reto: -100, par: 0, U: -200 } },
+    dif: { n: "Diferente", d: "Outra disposição, com nichos abertos e duas cores.", maxB: 1000, maxA: 1000, usa: .15, forma: { linha: 0, L: -100, reto: -150, par: -200, U: 100 } }
   };
   var CORES = [
     { n: "Tudo branco", caixa: "branco", portas: "branco", portasA: "", tampo: "cinza" },
@@ -68,22 +68,25 @@
     if (cantos.some(function (i) { var q = amb.W[i], o = amb.W[q.prox]; if (q.porta.some(function (j) { return j.b > q.len - 1150; }) || o.porta.some(function (j) { return j.a < 1150; }) || q.jan.some(function (j) { return j.p < q.hs.bancada - 5 && j.b > q.len - 1080; }) || o.jan.some(function (j) { return j.p < o.hs.bancada - 5 && j.a < 1080; })) return true; for (var x = 30; x < 1070; x += 40) if (barra(amb.Z, q, q.len - x, 600) || barra(amb.Z, o, x, 600)) return true; return false; })) { p.paredes = {}; return null; }
     var T2 = cantos.map(function (i) { return { i: i, occ: T.res[amb.W[i].id].balcao.canto }; }); p.paredes = {}; return { t: out, c: T2 };
   }
+  function emenda() { return (w(A.aa().balcaoP) || 550) + (w(A.aa().espFrente) || 18) + 50; } // canto reto: fundo do outro balcão, a frente dele e uma régua de 5 cm para as portas abrirem
   function formas(amb) { // quais paredes usar juntas
-    var W = amb.W, F = [], n = W.length, P = w(A.aa().balcaoP) || 550, reto = trechos(amb, []); if (!reto) return F;
+    var W = amb.W, F = [], n = W.length, EM = emenda(), reto = trechos(amb, []); if (!reto) return F;
     function tem(i) { return reto.t[i].length > 0; }
-    function add(tipo, us, cantos, corta) {
+    function add(tipo, us, cantos, retos) { // retos: cantos sem módulo L, com os dois balcões emendados na quina
+      retos = retos || []; if (retos.some(function (i) { var a = reto.t[i], b = reto.t[W[i].prox]; return !a.length || !b.length || a[a.length - 1][1] < W[i].len - 30 || b[0][0] > 30; })) return;
       var tr = cantos.length ? trechos(amb, cantos) : reto; if (!tr) return; var L = [];
       us.forEach(function (i) {
         tr.t[i].forEach(function (g) {
           var a = g[0], b = g[1], ca = cantos.some(function (c) { return W[c].prox === i; }) && a > 100 && a < 1500 && !W[i].porta.some(function (o) { return o.b <= a + 1 && o.b > a - 80; }), cb = cantos.indexOf(i) >= 0 && b < W[i].len - 100 && b > W[i].len - 1500 && !W[i].porta.some(function (o) { return Math.abs(o.a - b) < 80; });
-          if (corta && corta.i === i) { if (corta.ini) a = Math.max(a, corta.d); else b = Math.min(b, W[i].len - corta.d); }
+          if (retos.indexOf(i) >= 0 && b > W[i].len - 31) { b = Math.floor(W[i].len - EM); cb = true; } if (a < 31 && retos.some(function (c) { return W[c].prox === i; })) { a = EM; ca = true; }
           if (b - a >= 300) L.push({ i: i, a: a, b: b, ca: ca, cb: cb });
         });
       });
-      if (us.every(function (i) { return L.some(function (g) { return g.i === i; }) || cantos.length; }) && L.length) F.push({ tipo: tipo, us: us, cantos: cantos, L: L });
+      if (retos.some(function (i) { return !L.some(function (g) { return g.i === i && g.cb; }) || !L.some(function (g) { return g.i === W[i].prox && g.ca; }); })) return;
+      if (us.every(function (i) { return L.some(function (g) { return g.i === i; }) || cantos.length; }) && L.length) F.push({ tipo: tipo, us: us, cantos: cantos, retos: retos, L: L });
     }
     for (var i = 0; i < n; i++) if (tem(i)) add("linha", [i], []);
-    for (i = 0; i < n; i++) { var j = W[i].prox; if (j < 0 || !tem(i) || !tem(j)) continue; add("L", [i, j], [i]); add("abre", [i, j], [], { i: j, ini: true, d: P + 670 }); add("abre", [i, j], [], { i: i, ini: false, d: P + 670 }); var k = W[j].prox; if (k >= 0 && k !== i && tem(k)) add("U", [i, j, k], [i, j]); }
+    for (i = 0; i < n; i++) { var j = W[i].prox; if (j < 0 || !tem(i) || !tem(j)) continue; add("L", [i, j], [i]); add("reto", [i, j], [], [i]); var k = W[j].prox; if (k >= 0 && k !== i && tem(k)) { add("U", [i, j, k], [i, j]); add("U", [i, j, k], [i], [j]); add("U", [i, j, k], [j], [i]); add("U", [i, j, k], [], [i, j]); } }
     for (i = 0; i < n; i++) for (j = i + 1; j < n; j++) if (tem(i) && tem(j) && W[i].s.n[0] * W[j].s.n[0] + W[i].s.n[1] * W[j].s.n[1] < -.9) add("par", [i, j], []);
     return F;
   }
@@ -118,7 +121,7 @@
       });
     }
     poeAltos(F.L, altos, [], function (L, pos) {
-      var s0 = I.forma[F.tipo] || 0;
+      var s0 = (I.forma[F.tipo] || 0) + (F.tipo === "U" ? 200 * F.retos.length : 0);
       pos.forEach(function (t) {
         var q = W[t.i]; if (!t.ponta && !t.junto) s0 += 250; if (t.junto) s0 -= 200;
         q.agua.forEach(function (x) { if (x > t.a && x < t.b) s0 += 700; }); q.evita.forEach(function (x) { if (x > t.a && x < t.b) s0 += 900; });
@@ -151,7 +154,8 @@
                 o.porta.forEach(function (z) { var e = z.a > fc ? z.a - fc - m : fc - m - z.b; if (e < 300) s += 700; });
                 if (fc - m < 200 || o.len - fc - m < 200) s += 700; if (h.ca && a - h.a < 200) s += 250; if (h.cb && h.b - b < 200) s += 250;
                 var Q = []; R.forEach(function (k, ki) { if (ki !== ri) { Q.push(k); return; } if (a - k.a > 1) Q.push({ i: k.i, a: k.a, b: a, ca: k.ca, ta: k.ta, pa: k.pa, fb: 1 }); if (k.b - b > 1) Q.push({ i: k.i, a: b, b: k.b, cb: k.cb, tb: k.tb, pb: k.pb, fa: 1 }); });
-                var util = 0; Q.forEach(function (k) { if (!(k.fa || k.fb || k.pa || k.pb || k.ta || k.tb || k.ca || k.cb) && k.b - k.a < 900) return; if (k.b - k.a >= 300) util += k.b - k.a; else s += 200 + (k.b - k.a) * 2; }); s -= Math.min(util, 4500) * I.usa; if (util < 300) s += 900; if (ideia === "eco" && util > 2200) s += (util - 2200) * .1;
+                var util = 0; Q.forEach(function (k) { if (!(k.fa || k.fb || k.pa || k.pb || k.ta || k.tb || k.ca || k.cb) && k.b - k.a < 900) return; if (k.b - k.a >= 300) util += k.b - k.a; else s += (k.ca || k.cb ? 4000 : 200) + (k.b - k.a) * 2; }); // junto do canto nunca sobra buraco
+                s -= Math.min(util, 4500) * I.usa; if (util < 300) s += 900; if (ideia === "eco" && util > 2200) s += (util - 2200) * .1;
                 out.push({ s: s, F: F, pia: { i: g.i, a: x0, b: x1, cx: cx }, la: la, fo: { i: h.i, a: a, b: b, cx: fc }, altos: pos, sobra: Q });
               });
             });
@@ -168,7 +172,7 @@
     return bons;
   }
   function chave(c) { // duas disposições são a mesma ideia quando a ordem das coisas é a mesma
-    var L = c.altos.map(function (t) { return [t.i, t.a, t.k]; }); L.push([c.pia.i, c.pia.a, "P"], [c.fo.i, c.fo.a, "F"]); L.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); return c.F.tipo + c.F.us.join("") + ":" + L.map(function (x) { return x[0] + x[2]; }).join("");
+    var L = c.altos.map(function (t) { return [t.i, t.a, t.k]; }); L.push([c.pia.i, c.pia.a, "P"], [c.fo.i, c.fo.a, "F"]); L.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }); return c.F.tipo + c.F.us.join("") + (c.F.tipo === "U" && c.F.retos.length ? "r" + c.F.retos.join("") : "") + ":" + L.map(function (x) { return x[0] + x[2]; }).join("");
   }
 
   /* ---------- montar com os módulos do app ---------- */
@@ -178,7 +182,7 @@
   function juntar(l) { // duas portas simples lado a lado viram um módulo de 2 portas, até 1 metro
     l.sort(function (a, b) { return a.a - b.a; }); for (var i = 0; i < l.length - 1; i++) { var a = l[i], b = l[i + 1]; if (a.it.k === "portas" && b.it.k === "portas" && a.it.n === 1 && b.it.n === 1 && Math.abs(a.a + a.w - b.a) < 2 && a.w + b.w <= 1000 && a.w + b.w >= 550) { l.splice(i, 2, item("2 portas", a.l, a.a, a.w + b.w)); } } return l;
   }
-  function balcoes(c, ideia, r) {
+  function balcoes(amb, c, ideia, r) {
     var I = IDEIAS[ideia], out = {}, gav = 0, nic = 0; function poe(i, m) { (out[i] = out[i] || []).push(m); }
     poe(c.pia.i, item("2 portas", "balcao", c.pia.a, c.pia.b - c.pia.a)); if (c.la) poe(c.la.i, item("vão lava-louças 600", "balcao", c.la.a, 600));
     var torre = c.altos.some(function (t) { return t.k === "T"; });
@@ -199,7 +203,8 @@
         if (ideia !== "eco" && lg >= 350 && lg <= 1000 && (perto || ideia === "com" && n % 2 === 1 || !gav)) { gav++; tok = gav % 2 ? "gaveteiro 3 gavetas" : "gaveteiro 2 gavetas"; if (ideia === "dif") tok = "gaveteiro 3 gavetas"; }
         poe(g.i, item(tok, "balcao", m[0], lg));
       });
-    }); Object.keys(out).forEach(function (i) { juntar(out[i]); }); return out;
+    }); Object.keys(out).forEach(function (i) { juntar(out[i]); });
+    c.F.retos.forEach(function (i) { var q = amb.W[i], E = emenda(); poe(i, item("vão emenda " + E, "balcao", q.len - E, E)); poe(q.prox, item("vão emenda 50", "balcao", E - 50, 50)); }); return out;
   }
   function comp(q, t, x, z, p) { var k = A.He({ id: q.id }); (k.comps || (k.comps = [])).push({ t: t, x: Math.round(x), z: Math.round(z), p: Object.assign(window.__comps.par(t), p) }); }
   /* tudo que fica no alto é AÉREO: tampo e base inteiros e puxador embaixo. Nunca caixa de balcão */
@@ -210,7 +215,7 @@
     var T = A.Te(); return Object.keys(porP).every(function (i) { var real = S.ler(T, amb.W[i].id, l).itens, q = porP[i].slice().sort(function (a, b) { return a.a - b.a; }); return real.length === q.length && real.every(function (m, n) { return Math.abs(m.a - q[n].a) < 7 && Math.abs(m.w - q[n].w) < 7; }); });
   }
   function montar(amb, c, ideia, r, cor) {
-    limpar(); A.Te(); var p = A.aa(), W = amb.W, I = IDEIAS[ideia], base = balcoes(c, ideia, r), Hm = Math.min.apply(0, c.F.us.map(function (i) { return W[i].H; })), ok, T, P = w(p.aereoP) || 350;
+    limpar(); A.Te(); var p = A.aa(), W = amb.W, I = IDEIAS[ideia], base = balcoes(amb, c, ideia, r), Hm = Math.min.apply(0, c.F.us.map(function (i) { return W[i].H; })), ok, T, P = w(p.aereoP) || 350;
     pintar(p, cor); var z0 = W[0].hs.bancada + 650, fe = 60, alt = lim(ideia === "dif" ? 750 : 700, 300, Math.max(300, Hm - z0)); if (ideia === "com") { alt = Hm - fe - z0; if (alt > 1100) { fe = Math.min(200, Hm - z0 - 1100); alt = Hm - fe - z0; } if (alt > 1100) { alt = 1100; fe = 0; } else { p.fech = "sim"; p.fechA = Math.round(fe); } } else fe = 0; c.teto = fe > 0; p.aereoA = Math.round(alt); var topo = z0 + p.aereoA;
     p.altoA = Math.round(topo - w(p.rodape));
     c.F.cantos.forEach(function (i) { A.He({ id: W[i].id }).balcao = "canto L"; });
@@ -228,13 +233,18 @@
       (altos[t.i] = altos[t.i] || []).push(item("vão geladeira " + Math.round(x1 - x0), "alto", x0, x1 - x0));
     });
     if (fe) Object.keys(tampa).forEach(function (i) { var l = tampa[i].sort(function (a, b) { return a[0] - b[0]; }), o = []; l.forEach(function (g) { var u = o[o.length - 1]; if (u && g[0] - u[1] < 3) u[1] = g[1]; else o.push(g.slice()); }); o.forEach(function (g) { comp(W[i], "chapa", g[0], topo, { nome: "Fechamento até o teto", comp: Math.round(g[1] - g[0]), larg: Math.round(W[i].H - topo), esp: w(p.espFrente) || 18, cor: "frente", pos: "CLE", dw: PF }); }); });
+    c.F.retos.forEach(function (i) { // réguas que fecham a quina, na frente dos dois balcões
+      var q = W[i], o = W[q.prox], E = emenda(), Pb = w(p.balcaoP) || 550, rod = w(p.rodape), hb = w(p.balcaoA) || 700, rc = w(p.recuo), lr = 68 + 2 * rc; [[q, q.len - E, 50], [o, E - 50, 50]].forEach(function (z) { comp(z[0], "chapa", z[1], rod, { nome: "Régua do canto", comp: hb, larg: z[2], esp: w(p.espFrente) || 18, cor: "frente", pos: "LCE", dw: Pb }); });
+      if (rod > 40) { var ru = function (i, x, fim) { return (base[i] || []).some(function (m) { return !/^vao$/.test(m.it.k) && Math.abs((fim ? m.a + m.w : m.a) - x) < 3; }) ? rc : 0; }, r1 = ru(i, q.len - E, 1), r2 = ru(q.prox, E, 0); [[q, q.len - E - r1, lr - rc + r1], [o, Pb - rc + 1, lr - 1 - rc + r2]].forEach(function (z) { comp(z[0], "chapa", z[1], 0, { nome: "Rodapé do canto", comp: z[2], larg: rod, esp: 18, cor: p.socCor === "caixa" ? "caixa" : "frente", pos: "CLE", dw: Pb - rc - 18 }); }); }
+    });
     ok = gravaTudo(amb, "balcao", base, c.F.cantos); ok = gravaTudo(amb, "alto", altos, []) && ok;
     // aéreos: em cima dos balcões, sem tapar janela nem encostar na coifa
     var faixa = {}; Object.keys(base).forEach(function (i) { var l = base[i].filter(function (m) { return !(m.md && m.md.h); }); if (!l.length) return; faixa[i] = [Math.min.apply(0, l.map(function (m) { return m.a; })), Math.max.apply(0, l.map(function (m) { return m.a + m.w; }))]; });
-    var cA = []; c.F.cantos.forEach(function (i) {
+    var cA = []; c.F.cantos.concat(c.F.retos).sort().forEach(function (i) {
       var j = W[i].prox, f = faixa[i] = faixa[i] || [W[i].len, W[i].len], g = faixa[j] = faixa[j] || [0, 0]; f[1] = W[i].len; g[0] = 0; if (f[0] === f[1]) f[0] = W[i].len - 1000; if (g[1] === 0) g[1] = 1000;
       T = A.Te(); var si = T.res[W[i].id].aereo.segs, sj = T.res[W[j].id].aereo.segs, u = si[si.length - 1], v = sj[0];
       if (u && v && u.b > W[i].len - 2 && u.b - Math.max(u.a, f[0]) >= 660 && v.a < 2 && Math.min(v.b, g[1]) >= 720) { A.He({ id: W[i].id }).aereo = "canto L"; if (A.Te().res[W[i].id].aereo.canto) { cA.push(i); return; } A.He({ id: W[i].id }).aereo = ""; }
+      if (!u || u.b < W[i].len - 2 || u.b - Math.max(u.a, f[0]) < 660) { f[1] = u && u.b > W[i].len - 2 ? Math.max(f[0], u.a) : f[1]; return; } // janela perto do canto na primeira parede: só a segunda chega na quina
       g[0] = P + 420; // sem canto L em cima: a segunda parede começa depois da porta da primeira
     });
     T = A.Te(); var aer = {}, micro = r.micro === "s" && !c.altos.some(function (t) { return t.k === "T"; }), nic = 0, vaos = [];
@@ -359,7 +369,7 @@
     }
     setTimeout(anda, 30);
   }
-  var FORMA = { linha: "Tudo em uma parede", L: "Em L, com armário de canto", abre: "Em duas paredes", par: "Uma parede de frente para a outra", U: "Em U" };
+  var FORMA = { linha: "Tudo em uma parede", L: "Em L, com armário de canto", reto: "Em L, com canto reto", par: "Uma parede de frente para a outra", U: "Em U" };
   function fecha(id, m, cor, E) {
     var c = m.c, W = m.amb.W, q = W[c.pia.i], t = [], av = [], T = A.Te(), n = 0, r = m.r; T.segs.forEach(function (s) { ["balcao", "aereo"].forEach(function (l) { n += T.res[s.w.id][l].mods.filter(function (x) { return x.k !== "vao" && x.k !== "cantoB"; }).length; }); n += (A.He({ id: s.w.id }).comps || []).filter(function (x) { return x.t === "mod" || x.t === "torre"; }).length; });
     t.push(FORMA[c.F.tipo] + " (" + (c.F.us.length > 1 ? "paredes " : "parede ") + c.F.us.map(function (i) { return W[i].id; }).join(", ").replace(/, ([^,]*)$/, " e $1") + ")"); if (q.jan.some(function (j) { return c.pia.cx > j.a && c.pia.cx < j.b; })) t.push("Cuba embaixo da janela"); else if (q.agua.length) t.push("Cuba perto da água");
