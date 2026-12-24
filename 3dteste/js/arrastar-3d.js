@@ -271,8 +271,8 @@
   }
   /* ---------- tamponamentos do projeto todo ---------- */
   var NLAY = [["balcao", "Balcões"], ["aereo", "Aéreos"], ["alto", "Armários altos"]];
-  function cfgTamp() { var t = Object.assign({ balcao: 1, aereo: 1, alto: 1, cor: "frente", esp: w(A.aa().espFrente) || 18, baixo: 0 }, A.aa().tamp || {}); return t; }
-  function tampas() { var T = A.Te(), o = []; segs.forEach(function (s) { A.cpDe(T, s.w).forEach(function (e) { if (e.c.t === "tamp") { e.s = s; o.push(e); } }); }); return o; }
+  function cfgTamp() { var t = Object.assign({ balcao: 1, aereo: 1, alto: 1, cor: "frente", esp: w(A.aa().espFrente) || 18, baixo: 0, cima: "0" }, A.aa().tamp || {}); return t; }
+  function tampas() { var T = A.Te(), o = []; segs.forEach(function (s) { A.cpDe(T, s.w).forEach(function (e) { if (e.c.t === "tamp" || e.auto && e.c.p.tampa) { e.s = s; o.push(e); } }); }); return o; }
   function torresF() { var o = []; segs.forEach(function (s) { (A.He(s.w).comps || []).forEach(function (c) { if (c.t === "torre") o.push(c); }); }); return o; }
   function mexeTamp(wid, l, fn) { // muda os tamponamentos de uma camada da parede; se não couber, deixa como estava
     var ini = foto(), r = aplicar(ini, l, wid, function (q) { q.itens.forEach(function (x, od) { var cp = JSON.parse(JSON.stringify(x.cp || [])), i = -1; cp.forEach(function (c, k) { if (c.t === "tamp") i = k; }); var t = fn(od, i >= 0 ? cp[i].p : null); if (i >= 0) cp.splice(i, 1); if (t && (t.esq || t.dir || t.cima || t.baixo)) cp.push({ t: "tamp", p: t }); x.cp = cp; }); return true; });
@@ -287,26 +287,31 @@
       var l = y[0]; if (!f[l]) return; var P = window.__pontas(A.Te(), l); segs.forEach(function (s) {
         var wid = s.w.id, q = {}; P.forEach(function (o) { if (o.wid !== wid) return; if (!o.ok) { canto++; return; } (q[o.i] || (q[o.i] = {}))[o.lado] = 1; });
         if (l === "aereo" && f.baixo) A.Te().res[wid].aereo.mods.forEach(function (m) { if (A.cpOk(m)) (q[m.it.i] || (q[m.it.i] = {})).baixo = 1; });
+        if (l !== "balcao" && +f.cima !== 0 && A.aa().fech !== "sim") A.Te().res[wid][l].mods.forEach(function (m) { if (A.cpOk(m)) { var y = q[m.it.i] || (q[m.it.i] = {}); y.cima = 1; y.ct = f.cima; } });
         var N = {}, q0 = q; q = {}; Object.keys(q0).forEach(function (i) { q[ordem(wid, l, +i)] = q0[i]; q0[i].i = +i; }); Object.keys(q).forEach(function (i) { var i0 = q[i].i; delete q[i].i; N[i] = Object.assign(novoTamp(f, wid, l, i0), q[i]); }); var lados = function (i) { return (q[i].esq || 0) + (q[i].dir || 0); }; if (!Object.keys(q).length) return;
         if (mexeTamp(wid, l, function (i) { return N[i] || null; })) { Object.keys(q).forEach(function (i) { n += lados(i); }); return; }
-        Object.keys(q).forEach(function (i) { ["esq", "dir", "baixo"].forEach(function (k) { if (!q[i][k]) return; var ok = mexeTamp(wid, l, function (j, at) { if (j !== +i) return at; var t = Object.assign({}, at || Object.assign({}, N[i], { esq: 0, dir: 0, baixo: 0 })); t[k] = 1; return t; }); if (k !== "baixo") { if (ok) n++; else falhou++; } }); }); // um lado de cada vez, para pôr os que cabem
+        Object.keys(q).forEach(function (i) { ["esq", "dir", "baixo", "cima"].forEach(function (k) { if (!q[i][k]) return; var ok = mexeTamp(wid, l, function (j, at) { if (j !== +i) return at; var t = Object.assign({}, at || Object.assign({}, N[i], { esq: 0, dir: 0, baixo: 0, cima: 0 })); t[k] = 1; return t; }); if (k === "esq" || k === "dir") { if (ok) n++; else falhou++; } }); }); // um lado de cada vez, para pôr os que cabem
       });
     });
     if (f.alto) torresF().forEach(function (c) { c.p.lcor = f.cor === "caixa" ? "" : f.cor; });
-    A.aa().tamp = f; salvar(); tamponar(); conferir(col0);
+    pergFundo(f); A.aa().tamp = f; salvar(); tamponar(); conferir(col0);
     A.Ga(n || falhou || canto ? n + (n === 1 ? " lado tamponado." : " lados tamponados.") + (falhou ? " Em " + falhou + " não cabe: não tem espaço ao lado do módulo." : "") + (canto ? " Canto L não recebe tamponamento." : "") : "Nenhum lado aparecendo para tamponar.");
   }
+  function pergFundo(f) { if (f.fq == null && (A.kr().fundo || "Rebaixado") === "Rebaixado") f.fq = 0; } // com tamponamento, o fundo pode ir por fora: pergunta uma vez
   function trocaTamp(k, v) { // cor e espessura valem também para os que já estão no projeto
-    var f = cfgTamp(), ruim = 0; f[k] = v; A.aa().tamp = f; if (k === "cor" || k === "esp") { segs.forEach(function (s) { NLAY.forEach(function (n) { if (tampas().some(function (e) { return e.wid === s.w.id && e.l === n[0]; }) && !mexeTamp(s.w.id, n[0], function (i, at) { if (!at) return null; at = Object.assign({}, at); at[k] = k === "esp" ? +v : v; return at; })) ruim++; }); }); if (k === "cor") torresF().forEach(function (c) { if (c.p.lcor) c.p.lcor = v === "caixa" ? "" : v; }); }
+    var f = cfgTamp(), ruim = 0; f[k] = v; A.aa().tamp = f; if ((k === "baixo" || k === "cima") && tampas().length) { segs.forEach(function (s) { ["aereo", "alto"].forEach(function (l) { if (k === "baixo" && l === "alto" || !f[l] || !A.Te().res[s.w.id][l].mods.length) return; mexeTamp(s.w.id, l, function (i, at) { var it = ler(A.Te(), s.w.id, l).itens[i]; if (!at && (!it || it.it.k === "vao")) return at; var t = Object.assign({}, at || novoTamp(f, s.w.id, l, it.i)); if (k === "baixo") t.baixo = +v; else { t.cima = +v !== 0 ? 1 : 0; if (t.cima) t.ct = v; } return t; }); }); }); }
+    if (k === "cor" || k === "esp") { segs.forEach(function (s) { NLAY.forEach(function (n) { if (tampas().some(function (e) { return e.wid === s.w.id && e.l === n[0]; }) && !mexeTamp(s.w.id, n[0], function (i, at) { if (!at) return null; at = Object.assign({}, at); at[k] = k === "esp" ? +v : v; return at; })) ruim++; }); }); if (k === "cor") torresF().forEach(function (c) { if (c.p.lcor) c.p.lcor = v === "caixa" ? "" : v; }); }
     salvar(); tamponar(); if (ruim) A.Ga("Não coube essa espessura em " + ruim + (ruim === 1 ? " parede." : " paredes."));
   }
   function tamponar() {
-    var b = pnLivre, f = cfgTamp(), n = 0, rol = b.scrollTop; b.textContent = ""; tampas().forEach(function (e) { n += (+e.c.p.esq ? 1 : 0) + (+e.c.p.dir ? 1 : 0); });
+    var b = pnLivre, f = cfgTamp(), n = 0, rol = b.scrollTop; b.textContent = ""; tampas().forEach(function (e) { if (e.c.t === "tamp") n += (+e.c.p.esq ? 1 : 0) + (+e.c.p.dir ? 1 : 0); });
     b.appendChild(A.f("p", "rm-note", "O programa coloca só nos lados que aparecem. Lado encostado em parede ou em outro móvel fica sem.")); b.appendChild(A.f("span", "rm-ang-t", "Onde")); var g = A.f("div", "row"); NLAY.forEach(function (y) { var x = A.ma(y[1], "ch-f", function () { trocaTamp(y[0], f[y[0]] ? 0 : 1); }); x.setAttribute("aria-pressed", !!f[y[0]]); g.appendChild(x); }); b.appendChild(g);
     var outra = /^mdf:/.test(f.cor); b.appendChild(A.f("span", "rm-ang-t", "Cor")); b.appendChild(A.ee([{ k: "frente", n: "Igual às portas" }, { k: "caixa", n: "Igual à caixa" }, { k: "o", n: "Outra cor" }], outra ? "o" : f.cor, function (k) { trocaTamp("cor", k === "o" ? "mdf:" + A.aa().portas : k); }));
     if (outra) b.appendChild(A.lo(f.cor.slice(4), function (v) { trocaTamp("cor", "mdf:" + v); }));
     b.appendChild(A.f("span", "rm-ang-t", "Espessura")); b.appendChild(A.ee(["15", "18", "25"].map(function (k) { return { k: k, n: k + " mm" }; }), String(f.esp), function (k) { trocaTamp("esp", k); }));
     b.appendChild(A.f("span", "rm-ang-t", "Tamponar embaixo dos aéreos")); b.appendChild(A.ee([{ k: "1", n: "Sim" }, { k: "0", n: "Não" }], f.baixo ? "1" : "0", function (k) { trocaTamp("baixo", +k); }));
+    b.appendChild(A.f("span", "rm-ang-t", "Tamponar em cima dos aéreos e armários altos")); if (A.aa().fech === "sim") b.appendChild(A.f("p", "rm-note", "Com o fechamento até o teto ligado, em cima já fica fechado.")); else b.appendChild(A.ee([{ k: "0", n: "Não" }, { k: "80", n: "Só 80 mm na frente" }, { k: "cheio", n: "Cheio" }], String(f.cima), function (k) { trocaTamp("cima", k); }));
+    b.appendChild(A.f("span", "rm-ang-t", "Fundo dos móveis")); b.appendChild(A.ee([{ k: "Rebaixado", n: "Com rebaixo" }, { k: "Sobreposto", n: "Por fora da caixa" }], A.kr().fundo || "Rebaixado", function (k) { A.kr().fundo = k; salvar(); tamponar(); }));
     var r = A.f("div", "row"); r.appendChild(A.ma(tampas().length ? "Colocar de novo" : "Colocar nos lados que aparecem", "primary", porTamp)); if (tampas().length) r.appendChild(A.ma("Tirar todos", "dk-del", function () { tirarTamp(); salvar(); tamponar(); })); b.appendChild(r);
     b.appendChild(A.f("p", "rm-note", (n ? n + (n === 1 ? " lado tamponado" : " lados tamponados") + ", em destaque no 3D. " : "") + "Para pôr ou tirar um só, toque no 3D perto do lado do módulo."));
     b.scrollTop = rol; pedir();
@@ -317,7 +322,7 @@
     if (ch) { var mc = caixas().filter(function (y) { return y.wid === ch[0].wid && y.l === ch[0].l && y.i === ch[0].i; })[0]; if (mc) q = { c: mc, h: [ch[1][0] < 0 ? mc.x0 : mc.x1] }; }
     if (!q) return; var c = q.c, f = cfgTamp(); if (c.i == null || c.i < 0 || !A.cpOk(c.m)) { A.Ga(c.m.k === "vao" ? "Aqui é um vão, não um módulo." : "Canto L não recebe tamponamento."); return; }
     var k = q.h[0] < (c.x0 + c.x1) / 2 ? "esq" : "dir", col0 = colisoes(), pos = false, od = ordem(c.wid, c.l, c.i), novo = novoTamp(f, c.wid, c.l, c.i), ok = mexeTamp(c.wid, c.l, function (i, at) { if (i !== od) return at; var t = Object.assign({}, at || novo); t[k] = +t[k] ? 0 : 1; pos = !!t[k]; return t; });
-    if (!ok) { draw(); A.Ga("Não cabe aqui: não tem espaço ao lado do módulo."); return; } salvar(); tamponar(); conferir(col0); A.Ga("Lado " + (k === "esq" ? "esquerdo" : "direito") + (pos ? " tamponado." : " sem tamponamento."));
+    if (!ok) { draw(); A.Ga("Não cabe aqui: não tem espaço ao lado do módulo."); return; } if (pos) { pergFundo(f); A.aa().tamp = f; } salvar(); tamponar(); conferir(col0); A.Ga("Lado " + (k === "esq" ? "esquerdo" : "direito") + (pos ? " tamponado." : " sem tamponamento."));
   }
   function conta(ev) { // no modo Cores: qual peça foi tocada
     var c = tocar(ev, true);
@@ -759,6 +764,10 @@
   function escolheFech(q, v) { var h = A.He({ id: q.wid }); (h.fechL || (h.fechL = {}))[q.k] = v; }
   function perguntaFech() {
     if (!gl || !Ra.on || con() || drag || cdr || cartao || FOTO || $("pjDesk").hidden || !$("pjSheet").hidden || document.querySelector(".sg-t")) return;
+    var tf = A.aa().tamp; if (tf && tf.fq === 0) {
+      cartao = A.f("div", "d3-col d3-pf"); cartao.setAttribute("role", "alertdialog"); cartao.setAttribute("aria-label", "Fundo dos móveis"); cartao.appendChild(A.f("b", "", "Quer manter os rebaixos dos fundos?")); cartao.appendChild(A.f("p", "", "Os tamponamentos vão esconder as laterais. Por isso o fundo pode ir por fora da caixa, sem rebaixo: ele fica do tamanho da caixa e a espessura dele sai da profundidade."));
+      var rf = A.f("div", "row"), resp = function (k) { fechaCartao(); tf.fq = 1; if (k) A.kr().fundo = k; salvar(); if (tool === "tamp" && !side.hidden) tamponar(); }; rf.appendChild(A.ma("Manter os rebaixos", "", function () { resp(""); })); rf.appendChild(A.ma("Passar para fora da caixa", "primary", function () { resp("Sobreposto"); })); cartao.appendChild(rf); stage.appendChild(cartao); return;
+    }
     var q = (A.Te().fechPerg || []).filter(function (o) { return !o.esc && !adiado[o.wid + o.k + o.d]; })[0]; if (!q) return; var nm = q.l === "aereo" ? "aéreo" : "armário alto";
     cartao = A.f("div", "d3-col d3-pf"); cartao.setAttribute("role", "alertdialog"); cartao.setAttribute("aria-label", "Fechamento até o teto"); cartao.appendChild(A.f("b", "", "Fechamento até o teto"));
     cartao.appendChild(A.f("p", "", "O " + nm + " da parede " + q.wid + " fica a " + String(q.d / 10).replace(".", ",") + " cm da parede do lado " + (q.lado === "e" ? "esquerdo" : "direito") + ". Como quer fechar?"));
@@ -1001,7 +1010,7 @@
       if (T.dentro && t !== "mao" && ctx.H - ctx.usado < 100) { A.Ga("Não sobra altura dentro deste módulo."); return; }
       if (t === "gavint" && ctx.usado) { A.Ga("Este módulo já tem gaveteiro interno. Toque nele para mudar."); return; }
       var p = C.par(id, ctx), pr0 = t === "gavint" && ja.some(function (c) { return c.t === "prat"; }); if (pr0) { p.alt = Math.round(ctx.H * .55); p.n = p.alt < 450 ? 2 : 3; }
-      var j = mudarCps(wid, l, i, function (cp) { if (pr0) cp.forEach(function (c) { if (c.t === "prat") { c.p.base = p.alt; c.p.alt = Math.round(ctx.H - p.alt); c.p.n = c.p.alt < 500 ? 1 : 2; } }); cp.push({ t: t, p: p }); n = cp.length - 1; }); if (j == null) return; i = j;
+      var j = mudarCps(wid, l, i, function (cp) { if (pr0) cp.forEach(function (c) { if (c.t === "prat") { c.p.base = p.alt; c.p.alt = Math.round(ctx.H - p.alt); c.p.n = c.p.alt < 500 ? 1 : 2; } }); cp.push({ t: t, p: p }); n = cp.length - 1; }); if (j == null) return; i = j; if (t === "tamp") { var ft = cfgTamp(); pergFundo(ft); A.aa().tamp = ft; depoisPergunta(); }
     }
     if (T.dentro && !DENTRO) verDentro(true);
     editarC({ wid: wid, l: l, i: i, n: n });

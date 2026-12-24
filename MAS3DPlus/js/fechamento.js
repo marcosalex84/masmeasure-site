@@ -54,6 +54,34 @@
     }); });
   };
 
+  /* tamponamento de baixo e de cima: uma peça só por todos os módulos encostados, entre as laterais. Passou de 2720, sai com emenda na divisa dos módulos */
+  window.__tampAuto = function (R, w0, out) {
+    var A = api(), LIM = 2720;
+    ["aereo", "alto"].forEach(function (l) {
+      var r = R.res[w0.id] && R.res[w0.id][l]; if (!r || !r.mods.length) return; var hs = r.hs, L = r.mods.filter(function (m) { return m.k !== "vao" && m.k !== "sobre" && m.k !== "espelho"; }).map(function (m) {
+        var t = m.it && A.cpOk(m) ? A.cpMod(w0, l, m.it.i).filter(function (c) { return c.t === "tamp"; })[0] : null, z = A.mZ(m, l, hs); return { m: m, a: m.a, b: m.b, z: z, D: A.mP(m, l), p: t && t.p, canto: /^canto/.test(m.k) };
+      }).sort(function (a, b) { return a.a - b.a; });
+      ["baixo", "cima"].forEach(function (k) {
+        if (k === "baixo" && l !== "aereo" || k === "cima" && hs.fech > 0) return; var g = [], u = null;
+        function igual(x, y) { return Math.abs(x.b - y.a) < 3 && Math.abs(x.D - y.D) < 1 && Math.abs(x.z[0] - y.z[0]) < 1 && Math.abs(x.z[1] - y.z[1]) < 1; }
+        L.forEach(function (q, i) { // o canto L acompanha o módulo do lado
+          var p = q.p; if (q.canto && !p) { var v2 = [L[i - 1], L[i + 1]].filter(function (o) { return o && o.p && +o.p[k] && (o.a < q.a ? igual(o, q) : igual(q, o)); })[0]; p = v2 && Object.assign({}, v2.p, { esq: 0, dir: 0 }); }
+          if (!p || !+p[k]) { u = null; return; }
+          if (u && igual(u.ult, q) && !+u.p.dir && !+p.esq && u.p.esp == p.esp && (u.p.cor || "frente") === (p.cor || "frente") && (k === "baixo" || (u.p.ct || "cheio") === (p.ct || "cheio"))) { u.b = q.b; u.cs.push(q.b); u.ult = q; u.p = Object.assign({}, p, { esq: u.p.esq, _d: +p.dir }); }
+          else { u = { a: q.a, b: q.b, cs: [q.b], ult: q, pri: q, p: Object.assign({}, p, { _d: +p.dir }) }; g.push(u); }
+        });
+        g.forEach(function (u, gi) {
+          var p = u.p, e = v(p.esp, 18), P = u.ult.D + v(p.avanco, 25), tira = k === "cima" && String(p.ct) === "80", prof = tira ? Math.min(80, P) : P, a = u.a, b = u.b, z = k === "baixo" ? u.pri.z[0] - e : u.pri.z[1], n = 0, tot, cs = u.cs.slice();
+          if (u.pri.m.k === "cantoB") a += v(p.avanco, 25); if (k === "cima" && z + e > hs.H + .5) return; // não sobra altura até o teto
+          cs[cs.length - 1] = b; var cortes = [a]; while (b - cortes[cortes.length - 1] > LIM) { var x0 = cortes[cortes.length - 1]; cortes.push(cs.filter(function (c) { return c > x0 + 200 && c - x0 <= LIM && b - c > 150; }).pop() || Math.min(x0 + LIM, b - 200)); } cortes.push(b); tot = cortes.length - 1;
+          for (var i = 0; i < tot; i++) {
+            var pe = i === 0 && !+p.esq && !u.pri.canto, pd = i === tot - 1 && !p._d && !u.ult.canto, c = { t: "chapa", x: cortes[i], z: z, p: Object.assign(T.chapa.padrao(), { nome: "Tamponamento " + (k === "baixo" ? "embaixo" : "em cima") + (tira ? " 80 mm" : "") + (tot > 1 ? " parte " + (i + 1) + " de " + tot : ""), comp: r1(cortes[i + 1] - cortes[i]), larg: r1(prof), esp: e, cor: p.cor && p.cor !== "frente" ? p.cor : l === "aereo" ? "aereo" : "frente", pos: "CEL", dw: r1(P - prof), fc1: 1, fc2: 0, fl1: pe ? 1 : 0, fl2: pd ? 1 : 0, auto: 1, tampa: 1 }) };
+            out.push({ c: c, wid: w0.id, livre: true, auto: true, n: "tp" + l + k + gi + "-" + i, x: c.x, z: z, ctx: {}, off: P - prof, r: C.calc(c, {}) });
+          }
+        });
+      });
+    });
+  };
   /* pontas de módulo que aparecem, para o tamponamento: nem parede, nem outro móvel do mesmo tamanho encostado */
   window.__pontas = function (R, l) {
     var A = api(), p = A.aa(), S = R.segs, n = S.length, fe = A.Za().fechado && n > 2, t = A.w(p.espFrente) || 18, out = [], PR = { balcao: A.w(p.balcaoP) || 550, aereo: A.w(p.aereoP) || 350, alto: A.w(p.altoP) || 600 }, viz = { balcao: ["balcao", "alto"], aereo: ["aereo", "alto"], alto: ["alto"] }[l];

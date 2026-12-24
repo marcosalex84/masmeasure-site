@@ -26,7 +26,7 @@
       ["tira", "Largura do engrosso (mm)", 10, eng], ["ef", "Engrosso na frente", "sim", eng], ["et", "Engrosso atrás", "sim", eng], ["ee", "Engrosso na esquerda", "sim", eng], ["ed", "Engrosso na direita", "sim", eng],
       ["cor", "Cor", [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]]], ["fita", "Fita nos lados", "fitas"], ["pos", "Posição", POS], ["dw", "Distância da parede (mm)", 50]],
     calc: function (p) {
-      var R = C.novo(), A = v(p.comp, 1000), B = v(p.larg, 400), e = v(p.esp, 18), n = nomeDe(p), c = p.cor === "caixa" || p.cor === "aereo" ? p.cor : "frente", dup = p.tipo === "dup", en = eng(p), E = dup || en ? 2 * e : e, pos = /^(CEL|LEC|CLE|LCE|ELC|ECL)$/.test(p.pos) ? p.pos : "CEL", L = lamOk(lam(p)), pp = c === "caixa" ? "caixa" : "frente";
+      var R = C.novo(), A = v(p.comp, 1000), B = v(p.larg, 400), e = v(p.esp, 18), n = nomeDe(p), c = p.cor === "caixa" || p.cor === "aereo" || /^mdf:/.test(p.cor) ? p.cor : "frente", dup = p.tipo === "dup", en = eng(p), E = dup || en ? 2 * e : e, pos = /^(CEL|LEC|CLE|LCE|ELC|ECL)$/.test(p.pos) ? p.pos : "CEL", L = lamOk(lam(p)), pp = c === "caixa" ? "caixa" : "frente";
       if (A < 20 || B < 20) { R.avisos.push("As medidas ficam pequenas demais."); A = Math.max(20, A); B = Math.max(20, B); }
       var t = { C: A, L: B, E: E }; R.tam = [t[pos[0]], t[pos[1]], t[pos[2]]];
       function cx(c0, c1, l0, l1, e0, e1, nm) { var q = { C: [c0, c1], L: [l0, l1], E: [e0, e1] }, a = q[pos[0]], b = q[pos[1]], d = q[pos[2]]; R.cx(a[0], a[1], b[0], b[1], d[0], d[1], c, nm); }

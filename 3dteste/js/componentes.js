@@ -33,17 +33,17 @@
   var TIPOS = {
     tamp: {
       n: "Tamponamento", em: "modulo", ic: '<path d="M5 5h3v15H5zM8 6h9v13H8z"/><path d="M17 5h3v15h-3z" stroke-dasharray="2 2"/>',
-      padrao: function (c) { return { esq: 1, dir: 1, cima: 0, baixo: 0, esp: espP("eF"), avanco: v(c.avanco, 25), chao: 1 }; },
-      campos: [["esq", "Lateral esquerda", "sim"], ["dir", "Lateral direita", "sim"], ["cima", "Em cima", "sim", function (p, c) { return c.l !== "balcao"; }], ["baixo", "Embaixo", "sim", function (p, c) { return c.l === "aereo"; }],
+      padrao: function (c) { return { esq: 1, dir: 1, cima: 0, baixo: 0, ct: "cheio", esp: espP("eF"), avanco: v(c.avanco, 25), chao: 1 }; },
+      campos: [["esq", "Lateral esquerda", "sim"], ["dir", "Lateral direita", "sim"], ["cima", "Em cima", "sim", function (p, c) { return c.l !== "balcao" && !c.fech; }], ["ct", "Em cima, como", [["80", "Só 80 mm na frente"], ["cheio", "Cheio"]], function (p, c) { return c.l !== "balcao" && !c.fech && +p.cima; }], ["baixo", "Embaixo", "sim", function (p, c) { return c.l === "aereo"; }],
         ["chao", "Vai até o piso", "sim", function (p, c) { return c.l === "balcao" && (p.esq || p.dir); }], ["esp", "Espessura", ESPS], ["avanco", "Avanço para cobrir a porta (mm)", 5]],
+      /* a lateral vai por fora de tudo e esconde a ponta das peças de baixo e de cima. Estas são contínuas por todos os módulos encostados e saem em __tampAuto (fechamento.js) */
       calc: function (p, c) {
-        var K = p.cor && p.cor !== "frente" ? p.cor : c.l === "aereo" ? "aereo" : "frente", R = novo(), e = v(p.esp, 18), P = c.D + v(p.avanco, 25), d = P, z0 = c.l === "balcao" && p.chao ? 0 : c.z0, h = c.z1 - z0;
-        if (p.esq) R.cx(-e, 0, z0, c.z1, 0, d, K, "tamponamento_lateral"); if (p.dir) R.cx(c.W, c.W + e, z0, c.z1, 0, d, K, "tamponamento_lateral");
-        R.pc("tamponamento_lateral", (p.esq ? 1 : 0) + (p.dir ? 1 : 0), h, P, e, K, "LAM 2C 2L", "frente");
-        var a = p.esq ? -e : 0, b = c.W + (p.dir ? e : 0);
-        if (c.l !== "balcao" && p.cima) { R.cx(a, b, c.z1, c.z1 + e, 0, d, K, "tamponamento_cima"); R.pc("tamponamento_cima", 1, b - a, P, e, K, "LAM 2C 2L", "frente"); }
-        if (c.l === "aereo" && p.baixo) { R.cx(a, b, c.z0 - e, c.z0, 0, d, K, "tamponamento_baixo"); R.pc("tamponamento_baixo", 1, b - a, P, e, K, "LAM 2C 2L", "frente"); }
-        if (!R.pecas.length) R.avisos.push("Escolha pelo menos um lado.");
+        var K = p.cor && p.cor !== "frente" ? p.cor : c.l === "aereo" ? "aereo" : "frente", R = novo(), e = v(p.esp, 18), P = c.D + v(p.avanco, 25), eb = c.l === "aereo" && +p.baixo ? e : 0, et = c.l !== "balcao" && !c.fech && +p.cima ? e : 0;
+        var z0 = c.l === "balcao" && p.chao ? 0 : c.z0 - eb, z1 = c.z1 + et, h = z1 - z0, n = (p.esq ? 1 : 0) + (p.dir ? 1 : 0), zs = h > 2720 ? [z0, z0 + 2720, z1] : [z0, z1];
+        for (var i = 1; i < zs.length; i++) { if (p.esq) R.cx(-e, 0, zs[i - 1], zs[i], 0, P, K, "tamponamento_lateral"); if (p.dir) R.cx(c.W, c.W + e, zs[i - 1], zs[i], 0, P, K, "tamponamento_lateral"); R.pc("tamponamento_lateral" + (zs.length > 2 ? "_emenda" : ""), n, zs[i] - zs[i - 1], P, e, K, "LAM 2C 2L", "frente"); }
+        if (n && zs.length > 2) R.info.push("Lateral de " + t1(h) + " mm: sai com emenda, a primeira parte com 2720 mm.");
+        if (eb || et) R.info.push("As peças de " + (eb && et ? "baixo e de cima" : eb ? "baixo" : "cima") + " passam por todos os módulos encostados e entram separadas na lista.");
+        if (!n && !eb && !et) R.avisos.push("Escolha pelo menos um lado.");
         return R;
       }
     },
