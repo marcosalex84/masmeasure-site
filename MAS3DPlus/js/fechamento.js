@@ -54,6 +54,26 @@
     }); });
   };
 
+  /* pontas de módulo que aparecem, para o tamponamento: nem parede, nem outro móvel do mesmo tamanho encostado */
+  window.__pontas = function (R, l) {
+    var A = api(), p = A.aa(), S = R.segs, n = S.length, fe = A.Za().fechado && n > 2, t = A.w(p.espFrente) || 18, out = [], PR = { balcao: A.w(p.balcaoP) || 550, aereo: A.w(p.aereoP) || 350, alto: A.w(p.altoP) || 600 }, viz = { balcao: ["balcao", "alto"], aereo: ["aereo", "alto"], alto: ["alto"] }[l];
+    function corpo(id, y) { return R.res[id][y].mods.filter(function (m) { return m.k !== "sobre" && m.k !== "espelho" && !(m.k === "vao" && !(m.it && m.it.label)); }); }
+    function comps(id) { return (A.He({ id: id }).comps || []).filter(function (c) { return T[c.t] && T[c.t].mov && c.t !== "led" && !C.fino(c); }).map(function (c) { var q = C.calc(c, {}); return { a: A.w(c.x), b: A.w(c.x) + q.tam[0], z0: A.w(c.z), z1: A.w(c.z) + q.tam[1], d0: q.dw || 0, d: (q.dw || 0) + q.tam[2] }; }); }
+    S.forEach(function (s, i) {
+      var id = s.w.id, res = R.res[id][l], cs = comps(id); corpo(id, l).forEach(function (m) {
+        if (m.k === "vao") return; var z = A.mZ(m, l, res.hs), D = A.mP(m, l);
+        [["esq", m.a, true], ["dir", m.b, false]].forEach(function (q) {
+          var x = q[1], esq = q[2]; if (esq && m.k === "cantoB" || !esq && m.k === "cantoA") return;
+          if (viz.some(function (y) { return corpo(id, y).some(function (o) { return o !== m && Math.abs((esq ? o.b : o.a) - x) < 4; }); })) return;
+          if (cs.some(function (c) { return (esq ? c.a < x - 5 && c.b > x - 4 : c.b > x + 5 && c.a < x + 4) && c.z0 <= z[0] + 60 && c.z1 >= z[1] - 60 && c.d0 < 5 && c.d >= D - 20; })) return;
+          var j = esq ? i > 0 ? i - 1 : fe ? n - 1 : -1 : i < n - 1 ? i + 1 : fe ? 0 : -1;
+          if (j >= 0) { var o = S[j], f = 0, dist = esq ? x : s.len - x; viz.forEach(function (y) { if (corpo(o.w.id, y).some(function (g) { return esq ? g.b > o.len - 4 : g.a < 4; })) f = Math.max(f, PR[y] + t); }); if (dist >= f - 4) dist -= f; if (dist < PERTO) return; }
+          out.push({ wid: id, l: l, i: m.it ? m.it.i : -1, lado: q[0], ok: !!(m.it && A.cpOk(m)) });
+        });
+      });
+    }); return out;
+  };
+
   /* ---------- torre de geladeira ----------
      Duas laterais inteiras, do chão até em cima (já são o tamponamento dos lados), vão livre para a geladeira e um aéreo em cima. */
   function sim(x) { return x === true || +x === 1; }
@@ -65,7 +85,7 @@
       ["alt", "Altura total (mm)", 10], ["prof", "Profundidade das laterais (mm)", 10], ["esp", "Espessura das laterais", ESP], ["ft", "Fechamento até o teto (mm, 0 = sem)", 10], ["fe", "Fechamento na lateral esquerda", "sim", function (p) { return v(p.ft, 0) > 0; }], ["fd", "Fechamento na lateral direita", "sim", function (p) { return v(p.ft, 0) > 0; }], ["gela", "Mostrar a geladeira", "sim"]],
     calc: function (p) {
       var R = C.novo(), k = window.__cfgMov ? window.__cfgMov() : { eF: 18, e: 18 }, eF = k.eF, L = v(p.livL, 800), V = v(p.livA, 1850), H = v(p.alt, 2330), P = v(p.prof, 600), e = v(p.esp, 18), W = L + 2 * e, te = v(p.te, 18), b = sim(p.tb) ? te : 0, c = sim(p.tc) ? te : 0, ft = Math.max(0, v(p.ft, 0)), A = api();
-      var pc = P - 20 - eF, z0 = V + b, h = H - c - z0; if (p.pa === "pad") pc = Math.min(pc, A ? A.w(A.aa().aereoP) || 350 : 350); var at = P - 20 - eF - pc; // a porta fica sempre 20 mm para dentro das laterais: se o armário é raso, a sobra fica atrás
+      var pc = P - 20, z0 = V + b, h = H - c - z0; if (p.pa === "pad") pc = Math.min(pc, A ? A.w(A.aa().aereoP) || 350 : 350); var at = P - 20 - pc; // a caixa fica sempre 20 mm recuada da frente das laterais, com a porta por cima: se o armário é raso, a sobra fica atrás
       R.tam = [W, H + ft, P]; if (L < 400 || V < 800 || P < 300) { R.avisos.push("As medidas do vão ficam pequenas demais."); return R; }
       R.pc("lateral_geladeira", 2, H, P, e, "frente", "LAM 2C 2L", "frente"); R.cx(0, e, 0, H, 0, P, "frente", "lateral_geladeira"); R.cx(W - e, W, 0, H, 0, P, "frente", "lateral_geladeira"); if (H > 2730) R.avisos.push("A lateral passa do comprimento da chapa (2750 mm).");
       R.info.push("Vão livre " + L + " × " + V + " mm · por fora " + W + " mm");
@@ -73,7 +93,7 @@
         var q = window.__modSolto && window.__modSolto({ l: "aereo", tok: p.fr === "basc" ? "basculante" : "2 portas", larg: L, alt: h, prof: pc });
         if (!q) R.avisos.push("O armário de cima não tem lista de peças com essa medida."); else {
           q.pecas.forEach(function (x) { R.pecas.push(x); }); q.ferr.forEach(function (x) { R.ferr.push(x); }); q.cx.concat(q.pux).forEach(function (x) { x = x.slice(); x[0] += e; x[1] += e; x[2] += z0; x[3] += z0; x[4] += at; x[5] += at; R.caixas.push(x); });
-          R.info.push("Armário de cima " + r1(h) + " mm de altura, porta recuada 20 mm das laterais" + (at > 1 ? " · " + r1(at) + " mm livres atrás: fixe nas laterais" : "")); if (p.fr === "basc" && L > 1200) R.avisos.push("Basculante muito larga: confira o pistão ou use 2 portas.");
+          R.info.push("Armário de cima " + r1(h) + " mm de altura, caixa recuada 20 mm da frente das laterais" + (at > 1 ? " · " + r1(at) + " mm livres atrás: fixe nas laterais" : "")); if (p.fr === "basc" && L > 1200) R.avisos.push("Basculante muito larga: confira o pistão ou use 2 portas.");
         }
         if (b) { R.pc("tamponamento_baixo", 1, L, pc + eF, te, "frente", "LAM 2C 2L", "frente"); R.cx(e, W - e, V, V + b, at, at + pc + eF, "frente", "tamponamento_baixo"); }
         if (c) { R.pc("tamponamento_cima", 1, L, pc + eF, te, "frente", "LAM 2C 2L", "frente"); R.cx(e, W - e, H - c, H, at, at + pc + eF, "frente", "tamponamento_cima"); }

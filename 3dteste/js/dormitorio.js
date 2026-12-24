@@ -203,7 +203,7 @@
       var R = C.novo(), k = cfg(), e = k.e, W = v(p.larg, 640), H = v(p.alt, 2230), P = v(p.prof, 580), rod = Math.max(0, v(p.rod, 150)), n = Math.max(0, +p.gav || 0), L = W - 2 * e, z = rod, i;
       R.tam = [W, H, P + k.eF]; if (H - rod < 300 || L < 200) { R.avisos.push("As medidas ficam pequenas demais."); return R; }
       function fixa(a, nm) { R.pc(nm, 1, L, P - k.rb, e, "caixa"); R.cx(e, W - e, a, a + e, k.rb, P, "caixa", nm); }
-      R.pc("lateral", 2, H, k.reb ? P : P - k.rb, e, "caixa"); [0, W - e].forEach(function (x) { R.cx(x, x + e, 0, H, k.reb ? 0 : k.rb, P, "caixa", "lateral"); }); chapa(R, H, P, "A lateral");
+      var LC = p.lcor || "caixa"; R.pc("lateral", 2, H, k.reb ? P : P - k.rb, e, LC, "LAM 1C", LC === "caixa" ? "caixa" : "frente"); [0, W - e].forEach(function (x) { R.cx(x, x + e, 0, H, k.reb ? 0 : k.rb, P, LC, "lateral"); }); chapa(R, H, P, "A lateral");
       fixa(rod, "base"); fixa(H - e, "tampo_caixa"); fundo(R, W, H - rod, P, rod, k);
       if (rod) { R.pc("rodape_frente", 1, L, rod - 3, k.eF, "frente", "LAM 1C", "frente"); R.cx(e, W - e, 3, rod, P - 50 - k.eF, P - 50, "frente", "rodape_frente"); R.pc("rodape", 1, L, rod, e, "caixa"); R.cx(e, W - e, 0, rod, 30, 30 + e, "caixa", "rodape"); }
       if (n) {

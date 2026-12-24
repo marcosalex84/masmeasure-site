@@ -37,12 +37,12 @@
       campos: [["esq", "Lateral esquerda", "sim"], ["dir", "Lateral direita", "sim"], ["cima", "Em cima", "sim", function (p, c) { return c.l !== "balcao"; }], ["baixo", "Embaixo", "sim", function (p, c) { return c.l === "aereo"; }],
         ["chao", "Vai até o piso", "sim", function (p, c) { return c.l === "balcao" && (p.esq || p.dir); }], ["esp", "Espessura", ESPS], ["avanco", "Avanço para cobrir a porta (mm)", 5]],
       calc: function (p, c) {
-        var R = novo(), e = v(p.esp, 18), P = c.D + v(p.avanco, 25), d = P, z0 = c.l === "balcao" && p.chao ? 0 : c.z0, h = c.z1 - z0;
-        if (p.esq) R.cx(-e, 0, z0, c.z1, 0, d, "frente", "tamponamento_lateral"); if (p.dir) R.cx(c.W, c.W + e, z0, c.z1, 0, d, "frente", "tamponamento_lateral");
-        R.pc("tamponamento_lateral", (p.esq ? 1 : 0) + (p.dir ? 1 : 0), h, P, e, "frente", "LAM 2C 2L");
+        var K = p.cor && p.cor !== "frente" ? p.cor : c.l === "aereo" ? "aereo" : "frente", R = novo(), e = v(p.esp, 18), P = c.D + v(p.avanco, 25), d = P, z0 = c.l === "balcao" && p.chao ? 0 : c.z0, h = c.z1 - z0;
+        if (p.esq) R.cx(-e, 0, z0, c.z1, 0, d, K, "tamponamento_lateral"); if (p.dir) R.cx(c.W, c.W + e, z0, c.z1, 0, d, K, "tamponamento_lateral");
+        R.pc("tamponamento_lateral", (p.esq ? 1 : 0) + (p.dir ? 1 : 0), h, P, e, K, "LAM 2C 2L", "frente");
         var a = p.esq ? -e : 0, b = c.W + (p.dir ? e : 0);
-        if (c.l !== "balcao" && p.cima) { R.cx(a, b, c.z1, c.z1 + e, 0, d, "frente", "tamponamento_cima"); R.pc("tamponamento_cima", 1, b - a, P, e, "frente", "LAM 2C 2L"); }
-        if (c.l === "aereo" && p.baixo) { R.cx(a, b, c.z0 - e, c.z0, 0, d, "frente", "tamponamento_baixo"); R.pc("tamponamento_baixo", 1, b - a, P, e, "frente", "LAM 2C 2L"); }
+        if (c.l !== "balcao" && p.cima) { R.cx(a, b, c.z1, c.z1 + e, 0, d, K, "tamponamento_cima"); R.pc("tamponamento_cima", 1, b - a, P, e, K, "LAM 2C 2L", "frente"); }
+        if (c.l === "aereo" && p.baixo) { R.cx(a, b, c.z0 - e, c.z0, 0, d, K, "tamponamento_baixo"); R.pc("tamponamento_baixo", 1, b - a, P, e, K, "LAM 2C 2L", "frente"); }
         if (!R.pecas.length) R.avisos.push("Escolha pelo menos um lado.");
         return R;
       }
