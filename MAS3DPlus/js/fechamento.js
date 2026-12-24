@@ -65,18 +65,18 @@
       ["alt", "Altura total (mm)", 10], ["prof", "Profundidade das laterais (mm)", 10], ["esp", "Espessura das laterais", ESP], ["ft", "Fechamento até o teto (mm, 0 = sem)", 10], ["fe", "Fechamento na lateral esquerda", "sim", function (p) { return v(p.ft, 0) > 0; }], ["fd", "Fechamento na lateral direita", "sim", function (p) { return v(p.ft, 0) > 0; }], ["gela", "Mostrar a geladeira", "sim"]],
     calc: function (p) {
       var R = C.novo(), k = window.__cfgMov ? window.__cfgMov() : { eF: 18, e: 18 }, eF = k.eF, L = v(p.livL, 800), V = v(p.livA, 1850), H = v(p.alt, 2330), P = v(p.prof, 600), e = v(p.esp, 18), W = L + 2 * e, te = v(p.te, 18), b = sim(p.tb) ? te : 0, c = sim(p.tc) ? te : 0, ft = Math.max(0, v(p.ft, 0)), A = api();
-      var pc = P - 20 - eF, z0 = V + b, h = H - c - z0; if (p.pa === "pad") pc = Math.min(pc, A ? A.w(A.aa().aereoP) || 350 : 350);
+      var pc = P - 20 - eF, z0 = V + b, h = H - c - z0; if (p.pa === "pad") pc = Math.min(pc, A ? A.w(A.aa().aereoP) || 350 : 350); var at = P - 20 - eF - pc; // a porta fica sempre 20 mm para dentro das laterais: se o armário é raso, a sobra fica atrás
       R.tam = [W, H + ft, P]; if (L < 400 || V < 800 || P < 300) { R.avisos.push("As medidas do vão ficam pequenas demais."); return R; }
       R.pc("lateral_geladeira", 2, H, P, e, "frente", "LAM 2C 2L", "frente"); R.cx(0, e, 0, H, 0, P, "frente", "lateral_geladeira"); R.cx(W - e, W, 0, H, 0, P, "frente", "lateral_geladeira"); if (H > 2730) R.avisos.push("A lateral passa do comprimento da chapa (2750 mm).");
       R.info.push("Vão livre " + L + " × " + V + " mm · por fora " + W + " mm");
       if (h < 150) R.avisos.push("Não sobra altura para o armário de cima: diminua a altura livre ou aumente a altura total."); else {
         var q = window.__modSolto && window.__modSolto({ l: "aereo", tok: p.fr === "basc" ? "basculante" : "2 portas", larg: L, alt: h, prof: pc });
         if (!q) R.avisos.push("O armário de cima não tem lista de peças com essa medida."); else {
-          q.pecas.forEach(function (x) { R.pecas.push(x); }); q.ferr.forEach(function (x) { R.ferr.push(x); }); q.cx.concat(q.pux).forEach(function (x) { x = x.slice(); x[0] += e; x[1] += e; x[2] += z0; x[3] += z0; R.caixas.push(x); });
-          R.info.push("Armário de cima " + r1(h) + " mm de altura, porta recuada " + r1(P - pc - eF) + " mm das laterais"); if (p.fr === "basc" && L > 1200) R.avisos.push("Basculante muito larga: confira o pistão ou use 2 portas.");
+          q.pecas.forEach(function (x) { R.pecas.push(x); }); q.ferr.forEach(function (x) { R.ferr.push(x); }); q.cx.concat(q.pux).forEach(function (x) { x = x.slice(); x[0] += e; x[1] += e; x[2] += z0; x[3] += z0; x[4] += at; x[5] += at; R.caixas.push(x); });
+          R.info.push("Armário de cima " + r1(h) + " mm de altura, porta recuada 20 mm das laterais" + (at > 1 ? " · " + r1(at) + " mm livres atrás: fixe nas laterais" : "")); if (p.fr === "basc" && L > 1200) R.avisos.push("Basculante muito larga: confira o pistão ou use 2 portas.");
         }
-        if (b) { R.pc("tamponamento_baixo", 1, L, pc + eF, te, "frente", "LAM 2C 2L", "frente"); R.cx(e, W - e, V, V + b, 0, pc + eF, "frente", "tamponamento_baixo"); }
-        if (c) { R.pc("tamponamento_cima", 1, L, pc + eF, te, "frente", "LAM 2C 2L", "frente"); R.cx(e, W - e, H - c, H, 0, pc + eF, "frente", "tamponamento_cima"); }
+        if (b) { R.pc("tamponamento_baixo", 1, L, pc + eF, te, "frente", "LAM 2C 2L", "frente"); R.cx(e, W - e, V, V + b, at, at + pc + eF, "frente", "tamponamento_baixo"); }
+        if (c) { R.pc("tamponamento_cima", 1, L, pc + eF, te, "frente", "LAM 2C 2L", "frente"); R.cx(e, W - e, H - c, H, at, at + pc + eF, "frente", "tamponamento_cima"); }
       }
       if (ft) { R.pc("fechamento_teto", 1, W, ft, eF, "frente", "LAM 1C", "frente"); R.cx(0, W, H, H + ft, P - eF, P, "frente", "fechamento_teto"); var nl = (sim(p.fe) ? 1 : 0) + (sim(p.fd) ? 1 : 0); if (nl) R.pc("fechamento_teto_lateral", nl, P - eF, ft, eF, "frente", "LAM 1C", "frente"); if (sim(p.fe)) R.cx(0, eF, H, H + ft, 0, P - eF, "frente", "fechamento_teto_lateral"); if (sim(p.fd)) R.cx(W - eF, W, H, H + ft, 0, P - eF, "frente", "fechamento_teto_lateral"); }
       if (sim(p.gela) && !window.__semEletro) gela(R, e + 15, W - e - 15, V - 30, Math.max(400, P - 40)); return R;
