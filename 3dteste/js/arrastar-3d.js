@@ -1228,6 +1228,7 @@
     cam.yaw = Math.atan2(v[1], v[0]) + (l.length > 1 ? 0 : .42); cam.pitch = .4; cam.c = [c[0], c[1], A.Ue(l[0].w) * .42];
     for (d = 2200; d < 16000; d += 150) { cam.dist = d; var b = base(); if (P.every(function (p) { var q = projetar(p, b); return q && Math.abs(q[0] - W / 2) < lw && Math.abs(q[1] - H / 2) < lh; })) break; }
   }
+  var SEMEL = false; // foto com os vãos de eletro vazios
   function eletros(cx) { // só nas imagens: geladeira, fogão e lava-louças com cara de eletro
     gl.disable(gl.BLEND); gl.depthMask(true); cx.forEach(function (c) {
       if (c.m.k !== "vao") return; var t = c.m.it.label, x0 = c.x0 + 12, x1 = c.x1 - 12, g = /gela|refri/.test(t), H = A.Ur(A.Ue(c.s.w), c.s.w), z1 = g ? 1800 : /fog/.test(t) ? H.bancada : H.top - 6, z0 = g ? 30 : 60, D = g ? 640 : 560;
@@ -1278,7 +1279,7 @@
     gl.disable(gl.POLYGON_OFFSET_FILL);
     pintaAcao(); if (con()) { CON.pintar(b, hid); gl.depthMask(true); legendas(b, [], hid); return; }
     var cx = caixas(), verde = [.05, .55, .56], verm = [.78, .16, .2];
-    if (NACAPA || FOTO) eletros(cx);
+    if ((NACAPA || FOTO) && !SEMEL) eletros(cx);
     cx.forEach(function (c) { // vão de eletro: volume claro; módulo escolhido ou na mão: destaque
       if (DENTRO && !cdr && !drag && selC) return; var on = drag ? prev && prev.ok && prev.m && prev.wid === c.wid && drag.l === c.l && prev.m.i === c.i : Ra.sel && Ra.sel.layer === c.l && Ra.sel.i === c.i && (Ra.sel.wid || Ra.wid) === c.wid;
       if (c.m.k === "vao" && !NACAPA && !FOTO) solto(caixaTri(c.s, c.x0 + 8, c.x1 - 8, c.z0, c.l === "balcao" ? Math.min(c.z1, A.Ur(A.Ue(c.s.w), c.s.w).top - 4) : c.z1, 0, c.d), [.35, .42, .48], .16);
@@ -1352,9 +1353,9 @@
     liga: function (on, fr) { if (on) { fechaCartao(); if (MED && MED.on()) abrir(volta); if (tool === "girar" || tool === "mod") abrir("mods"); Ra.sel = null; selC = null; } FOTO = on; side.hidden = on || cel(); if (MAO) maoB.click(); marcar(); draw(); if (on) this.vista("iso", null, fr); },
     vista: function (t, wid, fr) { if (wid) Ra.wid = wid; QF = fr || null; vista(t, true); QF = null; if (fr && t === "iso") cam.dist *= 1.22; mexeu = true; pintar(); },
     dentro: function () { verDentro(!DENTRO); return DENTRO; }, ehDentro: function () { return DENTRO; },
-    agora: function (max) { // a vista que está na tela, limpa, para a foto realista
+    agora: function (max, vazio) { // a vista que está na tela, limpa, para a foto realista
       if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c || con()) return ""; var W = cv.clientWidth, H = cv.clientHeight, w = W, h = H, f0 = FOTO, s = Ra.sel, sc = selC, u = "", f = "4:3"; var q = [[16, 9], [3, 2], [4, 3], [5, 4], [1, 1], [4, 5], [3, 4]], b = 0; q.forEach(function (x) { var a = Math.min(W, H * x[0] / x[1]) * Math.min(H, W * x[1] / x[0]); if (a > b + 1) { b = a; w = Math.min(W, H * x[0] / x[1]); h = Math.min(H, W * x[1] / x[0]); f = x.join(":"); } }); this.formato = f; var k = (max || 1600) / Math.max(w, h);
-      FOTO = true; Ra.sel = null; selC = null; try { draw(); u = this.tira({ x: (W - w) / 2, y: (H - h) / 2, w: w, h: h }, Math.round(w * k), Math.round(h * k)); } finally { FOTO = f0; Ra.sel = s; selC = sc; draw(); } return u;
+      FOTO = true; SEMEL = !!vazio; Ra.sel = null; selC = null; try { draw(); u = this.tira({ x: (W - w) / 2, y: (H - h) / 2, w: w, h: h }, Math.round(w * k), Math.round(h * k)); } finally { FOTO = f0; SEMEL = false; Ra.sel = s; selC = sc; draw(); } return u;
     },
     tira: function (r, w, h) { // r: quadro na tela. Redesenha maior, para a foto sair nítida, e corta no quadro
       if (anim) { cam.c = anim.c; cam.yaw = anim.yaw; cam.pitch = anim.pitch; cam.dist = anim.dist; anim = null; } var W = cv.clientWidth, H = cv.clientHeight, W0 = cv.width, H0 = cv.height, k = Math.min(w / r.w, 4096 / Math.max(W, H)), c = document.createElement("canvas"); c.width = w; c.height = h;
