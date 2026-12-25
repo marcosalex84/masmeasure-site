@@ -51,6 +51,22 @@
     }
   };
 
+  /* espelho, prateleira ou tampo de vidro: peça comprada do vidraceiro. Não entra na lista de MDF; sai em "Vidros e espelhos" (portas-vidro.js) */
+  function ehEsp(p) { return /^esp/.test(p.vt); }
+  T.vidro = {
+    n: "Vidro ou espelho", em: "parede", mov: true, solta: true, semLetra: true, chao: false, ic: '<path d="M5 3h14v18H5z"/><path d="M9 12l5-5M9 16l7-7"/>',
+    tit: function (p) { return String(p.nome || "").trim() || (ehEsp(p) ? "Espelho" : "Vidro"); }, sub: function (p) { return window.__vidro.nomeP(p); },
+    padrao: function () { return { nome: "", vt: "espelho", comp: 1200, larg: 800, esp: "4", borda: "lap", temp: 0, pos: "CLE", ang: 0, dw: 0 }; },
+    campos: [["nome", "Nome", "texto"], ["vt", "Tipo", function () { return window.__vidro.T.map(function (q) { return [q[0], q[1]]; }); }], ["comp", "Comprimento (mm)", 50], ["larg", "Largura (mm)", 10], ["esp", "Espessura (mm)", [["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"], ["8", "8"], ["10", "10"]]],
+      ["borda", "Acabamento da borda", [["lap", "Lapidada"], ["bis", "Bisotada"], ["bru", "Sem acabamento"]]], ["temp", "Vidro temperado", "sim", function (p) { return !ehEsp(p); }], ["pos", "Posição", POS], ["dw", "Distância da parede (mm)", 50]],
+    calc: function (p) {
+      var R = C.novo(), A = Math.max(20, v(p.comp, 1200)), B = Math.max(20, v(p.larg, 800)), E = v(p.esp, 4), pos = /^(CEL|LEC|CLE|LCE|ELC|ECL)$/.test(p.pos) ? p.pos : "CLE", t = { C: A, L: B, E: E }; R.tam = [t[pos[0]], t[pos[1]], t[pos[2]]];
+      R.cx(0, R.tam[0], 0, R.tam[1], 0, R.tam[2], "vid:" + (p.vt || "espelho"), "vidro_solto"); R.vp = { v: { t: p.vt || "espelho" }, p: p, nm: T.vidro.tit(p), A: A, B: B, pos: pos }; R.notas = [window.__vidro.nomeP(p)];
+      R.ferr.push([window.__vidro.nomeP(p) + " (m²)", A * B / 1e6]); R.info.push(t1(A) + " × " + t1(B) + " mm · " + String(Math.round(A * B / 1e4) / 100).replace(".", ",") + " m²"); return R;
+    }
+  };
+  C.placa = function (t) { return t === "chapa" || t === "vidro"; }; // giram também em pé e tombadas
+
   /* sóculo: estrutura e rodapé do bloco SOCULO do SketchUp do Marcos. Duas peças compridas, travessas entre elas e a frente de acabamento por fora.
      Medida pedida = tudo montado, com o acabamento. Embaixo dos balcões ele é criado sozinho (socs, em projetar.js). */
   function esps() { var k = window.__cfgMov ? window.__cfgMov() : { e: 18, eF: 18 }; return [k.e, k.eF]; }
@@ -99,7 +115,7 @@
   };
   /* gira 90 graus em volta de um eixo: "piso" (em pé, visto de cima), "frente" (visto de frente) ou "tomba" (para a frente) */
   C.gira = function (c, eixo, s) {
-    var p = c.p; if (c.t !== "chapa") { if (eixo !== "piso") return false; p.ang = ((v(p.ang, 0) + (s || 90)) % 360 + 360) % 360; return true; }
+    var p = c.p; if (!C.placa(c.t)) { if (eixo !== "piso") return false; p.ang = ((v(p.ang, 0) + (s || 90)) % 360 + 360) % 360; return true; }
     if (eixo === "piso" && v(p.ang, 0) % 180) { p.ang = 0; return true; }
     var q = String(p.pos || "CEL"); p.pos = eixo === "piso" ? q[2] + q[1] + q[0] : eixo === "frente" ? q[1] + q[0] + q[2] : q[0] + q[2] + q[1]; return true;
   };
@@ -108,8 +124,9 @@
   C.espTxt = espTxt;
 
   /* ---------- biblioteca ---------- */
-  Object.assign(C.LIB, { ch1: { t: "chapa", n: "Chapa", p: {}, z: 700 }, ch2: { t: "chapa", n: "Chapa engrossada", p: { tipo: "eng" }, z: 700 }, ch3: { t: "chapa", n: "Chapa duplada", p: { tipo: "dup" }, z: 700 }, soc: { t: "soc", n: "Sóculo", p: {} } });
+  Object.assign(C.LIB, { ch1: { t: "chapa", n: "Chapa", p: {}, z: 700 }, ch2: { t: "chapa", n: "Chapa engrossada", p: { tipo: "eng" }, z: 700 }, ch3: { t: "chapa", n: "Chapa duplada", p: { tipo: "dup" }, z: 700 }, soc: { t: "soc", n: "Sóculo", p: {} }, vd1: { t: "vidro", n: "Espelho", p: {}, z: 1000 }, vd2: { t: "vidro", n: "Prateleira de vidro", p: { nome: "Prateleira de vidro", vt: "incolor", comp: 600, larg: 120, esp: "8", pos: "CEL" }, z: 1300 }, vd3: { t: "vidro", n: "Tampo de vidro", p: { nome: "Tampo de vidro", vt: "incolor", comp: 1000, larg: 500, esp: "8", temp: 1, pos: "CEL" }, z: 750 } });
   C.G.forEach(function (g) {
+    if (g[0] === "comp") g[2].unshift(["vidros", "Vidros e espelhos", ["vd1", "vd2", "vd3"], "Peça avulsa. Depois de colocar, toque nela para mudar a medida."]);
     if (g[0] === "comp") g[2].unshift(["chapas", "Chapas", ["ch1", "ch2", "ch3", "soc"], "Vira tampo, lateral, prateleira ou rodapé. Dê o nome, a medida e gire como precisar."]);
     g[2].forEach(function (s) { if (Array.isArray(s[2])) s[2] = s[2].filter(function (x) { return x !== "engr" && x !== "m1" && x !== "m2"; }); if (s[0] === "mesas") s[1] = "Nichos e estantes"; });
   });

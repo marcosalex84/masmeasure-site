@@ -39,9 +39,24 @@ window.__vidro = (function () {
     }); return L;
   }
 
+  /* peças avulsas: espelho de parede, prateleira e tampo de vidro */
+  var BD = { lap: "borda lapidada", bis: "borda bisotada", bru: "borda sem acabamento" };
+  function nomeP(p) { return acha(T, p.vt || "espelho")[1] + " " + String(p.esp || 4) + " mm" + (!/^esp/.test(p.vt || "esp") && +p.temp ? " temperado" : "") + ", " + ({ bis: "bisotado", bru: "sem lapidar" }[p.borda] || "lapidado"); }
+  function pecas(K) {
+    var L = []; K.mods.forEach(function (M) {
+      if (!M.vp) return; var q = M.vp, dt = /^E/.test(q.pos) || q.pos[2] === "E", a = r1(q.A), b = r1(q.B), g = q.pos === "LCE" || q.pos === "ECL" || q.pos === "LEC", W = g ? b : a, H = g ? a : b; // como ela fica no lugar: largura x altura (deitada: comprimento x profundidade)
+      var o = { pc: true, W: W, H: H, v: q.v, p: q.p, nm: q.nm, pe: dt, h: [], pt: [], q: 1, onde: [], pars: [M.wall] }, s = JSON.stringify([W, H, dt, q.nm, nomeP(q.p)]), j = L.filter(function (y) { return y.s === s; })[0];
+      if (j) { j.q++; if (j.pars.indexOf(M.wall) < 0) j.pars.push(M.wall); } else { o.s = s; L.push(o); }
+    }); return L;
+  }
+  function todas(K) { return portas(K).concat(pecas(K)); }
+  function conta(K) { var a = 0, b = 0; K.mods.forEach(function (q) { (q.vidros || []).forEach(function (z) { a += z.qtd; }); if (q.vp) b++; }); return { t: a + b, d: a, p: b, txt: [a ? a + (a === 1 ? " porta" : " portas") + (b ? "" : " com medida e furos das dobradiças") : "", b ? b + (b === 1 ? " peça avulsa" : " peças avulsas") : ""].filter(Boolean).join(" e ") }; }
+  function material(o) { return o.pc ? nomeP(o.p) : nome(o.v); }
+  function rot(o, i) { return (o.pc ? o.nm : "Porta") + " " + i; }
+
   /* ---------- desenho das costas da porta ---------- */
   function desenha(o, i) {
-    var c = document.createElement("canvas"), g, CW = 1240, CH = 860; c.width = CW; c.height = CH; g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, CW, CH); var X0 = 170, Y0 = 125, k = Math.min(470 / o.W, 640 / o.H), w = o.W * k, h = o.H * k, x = X0 + (470 - w) / 2, y = Y0 + (640 - h) / 2, co = cores(o.v), fl = Math.max(4, PERFIL * k), dir = o.esq; // de costas inverte: dobradiça da esquerda aparece na direita
+    var c = document.createElement("canvas"), g, CW = 1240, CH = 860; c.width = CW; c.height = CH; g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, CW, CH); var X0 = 170, Y0 = 125, k = Math.min(470 / o.W, 640 / o.H), w = o.W * k, h = o.H * k, x = X0 + (470 - w) / 2, y = Y0 + (640 - h) / 2, co = cores(o.v), fl = o.pc ? 0 : Math.max(4, PERFIL * k), dir = o.esq; // de costas inverte: dobradiça da esquerda aparece na direita
     function tx(t, a, b, n, al, bo, cor) { g.fillStyle = cor || "#15202b"; g.font = (bo ? "700 " : "500 ") + n + "px Arial, Helvetica, sans-serif"; g.textAlign = al || "left"; g.textBaseline = "middle"; g.fillText(t, a, b); }
     function li(a, b, d, e, cor, lw, da) { g.strokeStyle = cor || "#15202b"; g.lineWidth = lw || 1.5; g.setLineDash(da || []); g.beginPath(); g.moveTo(a, b); g.lineTo(d, e); g.stroke(); g.setLineDash([]); }
     function cota(a, b, d, e, t) { li(a, b, d, e); [[a, b], [d, e]].forEach(function (p) { li(p[0] - 5, p[1] + 5, p[0] + 5, p[1] - 5, null, 2); }); if (b === e) tx(t, (a + d) / 2, b - 16, 24, "center", true); else { g.save(); g.translate(a - 16, (b + e) / 2); g.rotate(-Math.PI / 2); tx(t, 0, 0, 24, "center", true); g.restore(); } }
@@ -54,6 +69,10 @@ window.__vidro = (function () {
       g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = z.bate ? "#d02835" : "#c2410c"; g.stroke(); li(cx - 4, cy, cx + 4, cy, "#c2410c", 1.5); li(cx, cy - 4, cx, cy + 4, "#c2410c", 1.5);
       if (o.basc) { li(cx, cy + rr, cx, y + h + 22, "#c2410c", 1, [4, 4]); tx(t1(o.W - z.z), cx, y + h + 38, 22, "center", true, "#c2410c"); } else { var q = dir ? x + w + 14 : x - 14; li(dir ? cx + rr : cx - rr, cy, q + (dir ? 10 : -10), cy, "#c2410c", 1.5); tx(t1(z.z), q + (dir ? 16 : -16), cy, 24, dir ? "left" : "right", true, "#c2410c"); }
     });
+    if (o.pc) {
+      tx(i + ". " + o.nm + " · " + o.q + (o.q === 1 ? " unidade" : " unidades"), 40, 36, 30, "left", true); tx(o.pe ? "Vista de frente" : "Vista de cima", X0 + 235, CH - 26, 22, "center", false, "#51606e"); var yb = 100;
+      [["Medida (" + (o.pe ? "largura × altura" : "comprimento × profundidade") + ")", t1(o.W) + " × " + t1(o.H) + " mm"], ["Material", acha(T, o.v.t)[1]], ["Espessura", String(o.p.esp || 4) + " mm" + (!/^esp/.test(o.v.t) && +o.p.temp ? ", temperado" : "")], ["Acabamento", (BD[o.p.borda] || BD.lap).replace(/^b/, "B")], ["Lugar", "Parede " + o.pars.join(", ")]].forEach(function (q) { tx(q[0], 760, yb, 20, "left", false, "#51606e"); yb += 30; tx(q[1], 760, yb, 27, "left", true); yb += 46; }); return c;
+    }
     tx("Porta " + i + " · " + o.q + (o.q === 1 ? " unidade" : " unidades"), 40, 36, 30, "left", true); tx("Vista de costas" + (o.corr ? ", porta de correr" : o.basc ? ", dobradiças em cima" : ", dobradiças à " + (dir ? "direita" : "esquerda")), X0 + 235, CH - 26, 22, "center", false, "#51606e");
     var a = 760, b = 100; function l(t, v, cor) { tx(t, a, b, 20, "left", false, "#51606e"); b += 30; tx(v, a, b, 27, "left", true, cor); b += 46; }
     l("Módulo", o.onde.filter(Boolean).join(", ") + " · parede " + o.par); l("Medida da porta (largura × altura)", t1(o.W) + " × " + t1(o.H) + " mm"); l("Vidro", acha(T, o.v.t)[1]); l("Perfil", acha(P, o.v.pf)[1]);
@@ -70,14 +89,15 @@ window.__vidro = (function () {
     obj(function () { w("<</Type/Pages/Count " + tot + "/Kids[" + pgs.map(function (p) { return p + " 0 R"; }).join(" ") + "]>>"); }); var cat = obj(function () { w("<</Type/Catalog/Pages " + pai + " 0 R>>"); }), xr = pos; w("xref\n0 " + (n + 1) + "\n0000000000 65535 f \n"); for (i = 1; i <= n; i++) w(("0000000000" + off[i]).slice(-10) + " 00000 n \n"); w("trailer<</Size " + (n + 1) + "/Root " + cat + " 0 R>>\nstartxref\n" + xr + "\n%%EOF");
     var out = new Uint8Array(pos), z = 0; P0.forEach(function (p) { out.set(p, z); z += p.length; }); return out;
   }
-  function arquivo() { return (window.__lcc ? window.__lcc.arquivo().replace(/^LCC- /, "").replace(/\.xlsx$/, "") : "projeto").replace(/^/, "Portas de vidro- ") + ".pdf"; }
+  function arquivo() { var so = true; try { so = !conta(window.__deskApi.Ke(null, true)).p; } catch (e) {} return (window.__lcc ? window.__lcc.arquivo().replace(/^LCC- /, "").replace(/\.xlsx$/, "") : "projeto").replace(/^/, so ? "Portas de vidro- " : "Vidros e espelhos- ") + ".pdf"; }
   /* mensagem para o vidraceiro: a lista em texto, com a mesma numeração do PDF */
-  function projeto() { return arquivo().replace(/^Portas de vidro- /, "").replace(/\.pdf$/, ""); }
+  function projeto() { return arquivo().replace(/^(Portas de vidro|Vidros e espelhos)- /, "").replace(/\.pdf$/, ""); }
   function texto(L, pedido) {
     var m2 = L.reduce(function (t, o) { return t + o.q * o.W * o.H / 1e6; }, 0), n = L.reduce(function (t, o) { return t + o.q; }, 0);
-    return (pedido ? "Olá! Quero fazer o pedido destas portas com perfil de alumínio:" : "Olá! Pode me passar o preço e o prazo destas portas com perfil de alumínio?") + "\n\nReferência: " + projeto() + "\n\n" + L.map(function (o, i) {
+    var pt = L.some(function (o) { return !o.pc; }), pc = L.some(function (o) { return o.pc; }), q0 = pc ? "destas peças" : "destas portas com perfil de alumínio"; return (pedido ? "Olá! Quero fazer o pedido " + q0 + ":" : "Olá! Pode me passar o preço e o prazo " + q0 + "?") + "\n\nReferência: " + projeto() + "\n\n" + L.map(function (o, i) {
+      if (o.pc) return "*" + (i + 1) + ". " + o.nm + "* - " + o.q + " un - " + t1(o.W) + " x " + t1(o.H) + " mm (" + (o.pe ? "larg. x alt." : "comp. x prof.") + ")\n" + nomeP(o.p);
       return "*Porta " + (i + 1) + "* - " + o.q + " un - " + t1(o.W) + " x " + t1(o.H) + " mm (larg. x alt.)\n" + acha(T, o.v.t)[1] + ", perfil " + acha(P, o.v.pf)[1].toLowerCase() + "\n" + (o.corr ? "De correr, sem furo de dobradiça" : o.basc ? "Basculante, dobradiças em cima: " + o.h.length + " furos de 35 mm" : "Dobradiças à " + (o.esq ? "direita" : "esquerda") + " olhando de costas: " + o.h.length + " furos de 35 mm, centro a " + o.h.map(function (z) { return t1(z.z); }).join(", ") + " mm de baixo para cima");
-    }).join("\n\n") + "\n\nTotal: " + n + (n === 1 ? " porta" : " portas") + ", " + String(Math.round(m2 * 100) / 100).replace(".", ",") + " m²\nFuro a 5 mm da borda da porta. Os desenhos estão no PDF.";
+    }).join("\n\n") + "\n\nTotal: " + n + (pc ? n === 1 ? " peça" : " peças" : n === 1 ? " porta" : " portas") + ", " + String(Math.round(m2 * 100) / 100).replace(".", ",") + " m²" + (pt ? "\nFuro a 5 mm da borda da porta." : "") + "\nOs desenhos estão no PDF.";
   }
   function whats(L, cs) {
     var A = window.__deskApi, ruim = L.some(function (o) { return o.h.some(function (z) { return z.bate; }); });
@@ -86,20 +106,20 @@ window.__vidro = (function () {
       if (arq && navigator.canShare && navigator.canShare({ files: [arq] }) && matchMedia("(pointer:coarse)").matches) { A.st(t, "Mensagem copiada. Se o WhatsApp mandar só o PDF, cole a mensagem."); navigator.share({ files: [arq], text: t }).catch(function (e) { if (e && e.name !== "AbortError") abre(); }); return; } abre();
       function abre() { window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); A.baixaP(arquivo(), bl, "PDF baixado: anexe na conversa do WhatsApp."); }
     }
-    A.er("O que você quer mandar?", (ruim ? "Atenção: tem dobradiça batendo em prateleira, confira antes. " : "") + "Vai a lista das portas em texto e o PDF com os desenhos. Você escolhe o contato no WhatsApp.", null, [["Pedir orçamento", "primary", function () { manda(false); }], ["Fazer o pedido", "", function () { manda(true); }], ["Cancelar", "", function () {}]]);
+    A.er("O que você quer mandar?", (ruim ? "Atenção: tem dobradiça batendo em prateleira, confira antes. " : "") + "Vai a lista em texto e o PDF com os desenhos. Você escolhe o contato no WhatsApp.", null, [["Pedir orçamento", "primary", function () { manda(false); }], ["Fazer o pedido", "", function () { manda(true); }], ["Cancelar", "", function () {}]]);
   }
   function precos(b, L) { // o vidraceiro passa o total; o programa guarda por m²
-    var A = window.__deskApi, M = {}, ord = []; L.forEach(function (o) { var n = nome(o.v) + " (m²)"; if (!M[n]) { M[n] = 0; ord.push(n); } M[n] += o.q * o.W * o.H / 1e6; });
+    var A = window.__deskApi, M = {}, ord = []; L.forEach(function (o) { var n = material(o) + " (m²)"; if (!M[n]) { M[n] = 0; ord.push(n); } M[n] += o.q * o.W * o.H / 1e6; });
     b.appendChild(A.f("span", "rm-ang-t", "Preço do vidraceiro")); b.appendChild(A.f("p", "rm-note", "Quando ele responder, coloque o valor total de cada tipo. Entra no orçamento do cliente com a sua margem.")); var g = A.f("div"); g.id = "vdPreco";
     ord.forEach(function (n) { var m = M[n], v = A.precoDe(n), at = v == null || v === "" ? "" : String(Math.round(A.w(v) * m * 100) / 100).replace(".", ","), c = A.Ia(n.replace(" (m²)", "").replace(/^Porta de /, "").replace("alumínio natural", "natural") + " · " + String(Math.round(m * 100) / 100).replace(".", ",") + " m²", at, function (x) { var y = A.w(String(x).replace(/\.(?=\d{3}(\D|$))/g, "")); A.poePreco(n, y > 0 ? Math.round(y / m * 100) / 100 : ""); nt(); }, "R$ total"), i = c.querySelector("input"), s = A.f("small", "rm-note"); function nt() { var z = A.precoDe(n); s.textContent = z ? "R$ " + String(z).replace(".", ",") + " por m². Vale para os próximos projetos." : "Sem preço: fica fora da soma."; } if (i) i.inputMode = "decimal"; nt(); var d = A.f("div"); d.style.marginBottom = "14px"; d.appendChild(c); d.appendChild(s); g.appendChild(d); }); b.appendChild(g);
   }
   function tela(b, K) {
-    var A = window.__deskApi, L = portas(K); if (!L.length) { b.appendChild(A.f("p", "rm-note", "Nenhuma porta de vidro. Toque em um módulo ou roupeiro no 3D e escolha Vidro ou Espelho.")); return; }
+    var A = window.__deskApi, L = todas(K); if (!L.length) { b.appendChild(A.f("p", "rm-note", "Nenhum vidro ou espelho. Peça avulsa: Biblioteca > Complementos > Vidros e espelhos. Porta: toque no módulo e escolha Vidro ou Espelho.")); return; }
     var cs = L.map(function (o, i) { return desenha(o, i + 1); }), r = A.f("div", "rm-add"); r.appendChild(A.ma("Encaminhar por WhatsApp", "primary", function () { whats(L, cs); })); r.appendChild(A.ma("Baixar em PDF", "", function () { A.baixaP(arquivo(), new Blob([pdf(cs)], { type: "application/pdf" }), "Salvo: " + arquivo()); })); b.appendChild(r);
-    b.appendChild(A.f("p", "rm-note", "Desenho das costas da porta, em mm. Furo de 35 a 5 mm da borda. O centro fica a pelo menos 70 mm da prateleira. Estas portas não entram na lista de corte."));
+    b.appendChild(A.f("p", "rm-note", L.some(function (o) { return !o.pc; }) ? "Portas: desenho das costas, em mm. Furo de 35 a 5 mm da borda. O centro fica a pelo menos 70 mm da prateleira. Vidro e espelho não entram na lista de corte." : "Medidas em mm. Vidro e espelho não entram na lista de corte."));
     if (L.some(function (o) { return o.h.some(function (z) { return z.bate; }); })) b.appendChild(A.f("p", "rm-note bad", "Tem dobradiça sem lugar livre: mude a quantidade de prateleiras do módulo."));
     precos(b, L);
-    cs.forEach(function (c, i) { c.style.cssText = "width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;flex:none"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Porta " + (i + 1) + ", " + t1(L[i].W) + " por " + t1(L[i].H) + ", furos a " + L[i].h.map(function (z) { return t1(z.z); }).join(", ")); b.appendChild(c); });
+    cs.forEach(function (c, i) { c.style.cssText = "width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;flex:none"; c.setAttribute("role", "img"); c.setAttribute("aria-label", rot(L[i], i + 1) + ", " + t1(L[i].W) + " por " + t1(L[i].H) + (L[i].h.length ? ", furos a " + L[i].h.map(function (z) { return t1(z.z); }).join(", ") : "")); b.appendChild(c); });
   }
-  return { T: T, P: P, nome: nome, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, texto: texto, tem: function () { try { return window.__deskApi.Ke(null, true).mods.some(function (q) { return q.vidros && q.vidros.length; }); } catch (e) { return false; } }, zip: function (K) { var L = portas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
+  return { T: T, P: P, nome: nome, nomeP: nomeP, pecas: pecas, conta: conta, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, texto: texto, tem: function () { try { return conta(window.__deskApi.Ke(null, true)).t > 0; } catch (e) { return false; } }, zip: function (K) { var L = todas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
 })();
