@@ -1,4 +1,4 @@
-/* MASPlus - chapas soltas (simples, engrossada, duplada), giro das peças e módulo solto da parede (ilha).
+/* MASMeasure - chapas soltas (simples, engrossada, duplada), giro das peças e módulo solto da parede (ilha).
    Chapa: medidas de corte = comprimento x largura. Girar muda só a posição (p.pos e p.ang), nunca a peça da lista. */
 (function () {
   "use strict";

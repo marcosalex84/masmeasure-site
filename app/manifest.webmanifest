@@ -1,1 +1,1 @@
-{"name":"MASPlus","short_name":"MASPlus","start_url":"/MASPlus/","scope":"/","display":"standalone","background_color":"#101a27","theme_color":"#101a27","icons":[{"src":"icone-192.png","sizes":"192x192","type":"image/png"},{"src":"icone-512.png","sizes":"512x512","type":"image/png"}]}
+{"name":"MASMeasure","short_name":"MASMeasure","start_url":"/MASMeasure/","scope":"/","display":"standalone","background_color":"#101a27","theme_color":"#101a27","icons":[{"src":"icone-192.png","sizes":"192x192","type":"image/png"},{"src":"icone-512.png","sizes":"512x512","type":"image/png"}]}

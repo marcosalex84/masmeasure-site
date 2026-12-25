@@ -1,4 +1,4 @@
-/* MASPlus - Sugerir para dormitório e closet. Usa os móveis que já existem (roupeiro, criado, cabeceira, painel, mesa, cômoda e a cama de referência).
+/* MASMeasure - Sugerir para dormitório e closet. Usa os móveis que já existem (roupeiro, criado, cabeceira, painel, mesa, cômoda e a cama de referência).
    Regras: 600 mm para passar em volta da cama, 700 mm na frente do roupeiro de correr e 900 mm no de abrir. X traz as contas de ambiente de sugerir.js. Medidas em mm. */
 window.__sugQuarto = function (X) {
   "use strict";

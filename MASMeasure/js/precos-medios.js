@@ -1,4 +1,4 @@
-/* MASPlus - preços médios de mercado, usados quando a pessoa ainda não cadastrou o preço dela.
+/* MASMeasure - preços médios de mercado, usados quando a pessoa ainda não cadastrou o preço dela.
    Pesquisa em lojas brasileiras na internet, dezembro de 2026. Chapa inteira de 2,75 x 1,83 m, em R$/m².
    Só materiais: mão de obra, corte e instalação saem da margem. Para atualizar, basta mudar os números aqui. */
 (function () {

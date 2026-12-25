@@ -1,4 +1,4 @@
-/* MASPlus - fotos do orçamento: a pessoa gira o projeto, enquadra e tira até 4 fotos, todas do mesmo tamanho, que entram juntas numa página do PDF.
+/* MASMeasure - fotos do orçamento: a pessoa gira o projeto, enquadra e tira até 4 fotos, todas do mesmo tamanho, que entram juntas numa página do PDF.
    Toda imagem do orçamento sai com a logo e o aviso de propriedade gravados nela. */
 (function () {
   "use strict";

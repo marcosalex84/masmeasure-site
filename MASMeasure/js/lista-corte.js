@@ -1,4 +1,4 @@
-/* MASPlus - lista de corte (LCC) no formato do sistema de otimização:
+/* MASMeasure - lista de corte (LCC) no formato do sistema de otimização:
    quantidade, comprimento, largura, nome, fita comp. 1, comp. 2, larg. 1, larg. 2, material. Sem título, sem linha vazia, sem formatação.
    Dá para ver, editar, copiar tudo e baixar em Excel. O que é salvo aqui vale para o projeto todo (plano de corte, etiquetas, montagem, 3D e preço). */
 (function () {

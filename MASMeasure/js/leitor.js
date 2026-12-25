@@ -1,4 +1,4 @@
-/* MASPlus - leitor de PDF dentro do programa (usa pdf.js, em lib/). Mostra o PDF inteiro ou a montagem de um módulo por vez. */
+/* MASMeasure - leitor de PDF dentro do programa (usa pdf.js, em lib/). Mostra o PDF inteiro ou a montagem de um módulo por vez. */
 (function () {
   "use strict";
   var pronto = null, st = null;

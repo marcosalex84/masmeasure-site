@@ -1,4 +1,4 @@
-/* MASPlus - projetar arrastando dentro do ambiente 3D.
+/* MASMeasure - projetar arrastando dentro do ambiente 3D.
    Usa o mesmo projeto, o mesmo cálculo e o mesmo desenho do app (window.__deskApi, exportado por projetar.js).
    O móvel fica guardado como sempre (texto por parede); o espaço vazio entre módulos vira um "vão" com medida. */
 (function () {

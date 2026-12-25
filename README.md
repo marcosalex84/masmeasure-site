@@ -1,4 +1,4 @@
-# MASPlus
+# MASMeasure
 
-Site e programa MASPlus (antes MAS - Measure e MAS 3D), em masmeasure.com.br. A raiz mostra o aviso de manutenção; o programa fica em /MASPlus.
-Os endereços antigos (/app, /3d, /3dteste e /MAS3DPlus) só levam ao /MASPlus.
+Site e programa MASMeasure (junta o antigo MAS - Measure e o MAS 3D), em masmeasure.com.br. A raiz mostra o aviso de manutenção; o programa fica em /MASMeasure.
+Os endereços antigos (/app, /3d, /3dteste, /MAS3DPlus e /MASPlus) só levam ao /MASMeasure.

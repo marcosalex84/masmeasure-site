@@ -1,4 +1,4 @@
-/* MASPlus - móveis de dormitório, perfis de LED, puxadores e a organização da biblioteca.
+/* MASMeasure - móveis de dormitório, perfis de LED, puxadores e a organização da biblioteca.
    Mesma regra do componentes.js: cada tipo devolve peças (corte e preço), caixas (desenho) e ferragens. Medidas em mm.
    mov: móvel completo (ganha letra, etiqueta e montagem). chao: fica apoiado no piso. ref: só referência, não vai para a produção.
    Regras do Marcos: no correr, a caixa avança e a divisória e as prateleiras ficam 80 mm recuadas; fundo rebaixado como no balcão.

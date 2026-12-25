@@ -1,4 +1,4 @@
-/* MASPlus - lista de ferragens: ver, alterar, copiar, baixar e mandar por WhatsApp.
+/* MASMeasure - lista de ferragens: ver, alterar, copiar, baixar e mandar por WhatsApp.
    O programa calcula; o que a pessoa muda fica no projeto como diferença (ferAj: {nome: {d: a mais ou a menos, x: tirada, n: outro nome}}) e o que ela acrescenta fica em ferEx [{n, q}].
    Assim, se o projeto mudar depois, a conta se refaz e a diferença continua valendo. Entra no preço por __ferr.ajusta, chamado em Ke (projetar.js). */
 window.__ferr = (function () {

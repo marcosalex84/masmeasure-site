@@ -1,4 +1,4 @@
-/* MASPlus - portas de vidro e de espelho com perfil de alumínio.
+/* MASMeasure - portas de vidro e de espelho com perfil de alumínio.
    O módulo guarda md.vd = {t: tipo, pf: perfil}. As portas saem da lista de MDF e aparecem em "Ver portas de vidro", desenhadas de costas, com os furos das dobradiças.
    Furo de 35 mm a 5 mm da borda da porta. O centro fica a 70 mm ou mais de qualquer prateleira, base ou travessa: se bater, a dobradiça anda, primeiro para cima. */
 window.__vidro = (function () {

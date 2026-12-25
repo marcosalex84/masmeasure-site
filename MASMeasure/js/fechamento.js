@@ -1,4 +1,4 @@
-/* MASPlus - pontas do fechamento até o teto (aéreos e armários altos) e torre de geladeira.
+/* MASMeasure - pontas do fechamento até o teto (aéreos e armários altos) e torre de geladeira.
    Ponta solta: o fechamento volta pela lateral até a parede de trás. Encostada: não precisa.
    A menos de 10 cm da parede do lado: o usuário escolhe se volta pela lateral ou se a frente segue até a parede (paredes[id].fechL). */
 (function () {

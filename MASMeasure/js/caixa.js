@@ -1,4 +1,4 @@
-/* MASPlus - montador dos módulos de cozinha (balcão, aéreo e armário alto).
+/* MASMeasure - montador dos módulos de cozinha (balcão, aéreo e armário alto).
    Recebe as peças da LISTA DE CORTE e devolve onde cada uma fica no móvel. O 3D e a explosão da montagem usam este mesmo resultado:
    se uma peça muda na lista, muda no desenho. Nada aqui inventa medida.
    Caixa devolvida: [x0, x1, z0, z1, d0, d1, cor, nome, peça]. x: da esquerda; z: de baixo do módulo; d: da parede para a frente. A porta fica para fora da profundidade pedida. */

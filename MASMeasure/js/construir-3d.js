@@ -1,4 +1,4 @@
-/* MASPlus - Construir ambiente dentro do 3D: puxar paredes com o dedo, tocar e mudar a medida,
+/* MASMeasure - Construir ambiente dentro do 3D: puxar paredes com o dedo, tocar e mudar a medida,
    arrastar porta, janela e pontos para a parede. Grava no mesmo ambiente do app (paredes, aberturas, pontos, estr).
    Recebe o "motor" da tela 3D (E), montado em arrastar-3d.js. */
 window.__construir3d = function (E) {

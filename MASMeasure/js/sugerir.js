@@ -1,4 +1,4 @@
-/* MASPlus - Sugerir: monta 3 cozinhas diferentes para o ambiente, por regras de projeto.
+/* MASMeasure - Sugerir: monta 3 cozinhas diferentes para o ambiente, por regras de projeto.
    1) lê o ambiente (paredes, portas, janelas, água); 2) experimenta muitas disposições e dá nota para cada uma;
    3) monta as melhores com os módulos normais do app, confere as colisões e mostra com imagem e preço.
    Nada aqui cria peça nova: o resultado é um projeto comum, todo editável. Medidas em mm. */

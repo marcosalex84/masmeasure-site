@@ -1,4 +1,4 @@
-/* MASPlus - componentes paramétricos. A lógica vem dos componentes dinâmicos do SketchUp do Marcos:
+/* MASMeasure - componentes paramétricos. A lógica vem dos componentes dinâmicos do SketchUp do Marcos:
    uma medida mestre, descontos de espessura e folga, e cópias calculadas pela quantidade.
    Cada componente devolve as peças (para corte e preço) e as caixas (para o desenho). Medidas em mm.
    Coordenadas: x ao longo da parede, d da parede para dentro do ambiente, z do piso para cima.

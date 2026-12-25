@@ -1,4 +1,4 @@
-/* MASPlus - tutorial da primeira vez. Cada janela explica os próprios botões, em balões curtos, uma vez só por conta neste aparelho.
+/* MASMeasure - tutorial da primeira vez. Cada janela explica os próprios botões, em balões curtos, uma vez só por conta neste aparelho.
    Para uma janela nova: acrescente uma linha em T. Passo cujo botão não está na tela é pulado sozinho. */
 (function () {
   "use strict";

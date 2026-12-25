@@ -1,4 +1,4 @@
-/* MASPlus - foto realista: manda a vista que está na tela para a função "foto-real" do servidor, que fala com a IA e devolve a foto.
+/* MASMeasure - foto realista: manda a vista que está na tela para a função "foto-real" do servidor, que fala com a IA e devolve a foto.
    A chave da IA fica só no servidor. Enquanto a foto é feita, a pessoa continua projetando. */
 (function () {
   "use strict";

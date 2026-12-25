@@ -1,4 +1,4 @@
-/* MASPlus - ferramentas de medir dentro do ambiente: trena, linha guia (verde, paralela a uma linha do projeto) e entre módulos.
+/* MASMeasure - ferramentas de medir dentro do ambiente: trena, linha guia (verde, paralela a uma linha do projeto) e entre módulos.
    As linhas guia ficam salvas no projeto (proj.guias) e os módulos encostam nelas. Trena e "entre módulos" são só para olhar. */
 window.__medir = function (E) {
   "use strict";
