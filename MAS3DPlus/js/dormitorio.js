@@ -336,7 +336,7 @@
   };
   C.G = [["mod", "Modulados", [["balcao"], ["aereo"], ["alto"]]],
     ["dorm", "Dormitório", [["roupeiros", "Roupeiros", ["r2", "r3", "ra", "rg2", "rg4", "rc", "rs"]], ["interior", "Interior", ["i1", "i2", "i3", "i4", "i5", "i6", "i7"], "Solte em cima do vão do roupeiro."], ["criados", "Criados e cômodas", ["c2", "c1", "cp", "k4", "k8"]], ["cabeceiras", "Cabeceiras e cama", ["h1", "h2", "h3", "h4", "cm"]], ["mesas", "Mesas e nichos", ["m1", "m2", "n1", "n2"]]]],
-    ["comp", "Complementos", [["paineis", "Painéis", ["p1", "p2", "p3", "rip", "engr"]], ["leds", "LED", ["l1", "l2", "l3", "l4"], "Solte em cima do móvel: o perfil entra nele. Cada barra tem até 3 m."], ["comp", "Componentes", ["tamp", "gavint", "prat", "mao"], "Solte em cima de um módulo."]]]];
+    ["comp", "Complementos", [["paineis", "Painéis", ["p1", "p2", "p3", "rip", "engr"]], ["leds", "LED", ["l1", "l2", "l3", "l4"], "Solte em cima do móvel: o perfil entra nele. Cada barra tem até 3 m."], ["comp", "Componentes", ["tamp", "fpar", "gavint", "prat", "mao"], "Solte em cima de um módulo."]]]];
   C.base = function (id) { var l = L[id]; return l ? { t: l.t, l: l } : { t: id, l: { p: {}, n: T[id] && T[id].n } }; };
   C.par = function (id, ctx) { var b = C.base(id); return Object.assign(T[b.t].padrao(ctx || {}), JSON.parse(JSON.stringify(b.l.p || {}))); };
   C.vao = function (o) { return vaoPad(o); };

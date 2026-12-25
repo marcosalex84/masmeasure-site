@@ -54,12 +54,70 @@
     }); });
   };
 
+  /* ---------- fechamento na parede ----------
+     O móvel nunca encosta 100% na parede. A tira faz parte do conjunto: a caixa fica do tamanho dela e o móvel ocupa caixa + tira; pedra e rodapé vão até a parede.
+     15, 18 ou 25: uma tira de 80. 30 ou 36: duas de 80, laminadas só depois de duplar. Outra largura: uma peça de frente, recuada, atrás da linha das portas. */
+  function tiraP(R, L, h, D, av, K, aereo) { // devolve [d0, d1, nome]
+    var e = window.__cfgMov ? window.__cfgMov().eF : 18, n = h > 2720 ? [2720, h - 2720] : [h], em = n.length > 1 ? "_emenda" : "", simples = [15, 18, 25].indexOf(L) >= 0, dup = L === 30 || L === 36;
+    if (simples) n.forEach(function (y) { R.pc("fechamento_parede" + em, 1, y, 80, L, K, "LAM 1C", "frente"); });
+    else if (dup) { n.forEach(function (y) { R.pc("fechamento_parede" + em, 2, y, 80, L / 2, K, "NÃO LAMINAR", "frente"); }); R.ferr.push(["M. fita " + (window.__corNome ? window.__corNome(K) : K) + L + "mm — fita " + (window.__fitaEsp ? window.__fitaEsp("frente") : 1) + "mm", Math.round(h / 10) / 100]); R.notas = (R.notas || []).concat("duplar as duas tiras e laminar com fita de " + L + " mm"); }
+    else n.forEach(function (y) { R.pc("fechamento_parede_recuado" + em, 1, y, L, e, K, aereo ? "LAM 1L" : "NÃO LAMINAR", "frente"); });
+    return simples || dup ? [D + av - 80, D + av, "fechamento_parede" + em, dup ? L / 2 : 0] : [D - e, D, "fechamento_parede_recuado" + em, 0];
+  }
+  function desP(R, x0, L, z0, z1, q, K) { if (q[3]) { R.cx(x0, x0 + q[3], z0, z1, q[0], q[1], K, q[2]); R.cx(x0 + q[3], x0 + L, z0, z1, q[0], q[1], K, q[2]); } else R.cx(x0, x0 + L, z0, z1, q[0], q[1], K, q[2]); }
+  function comoP(L) { return [15, 18, 25].indexOf(L) >= 0 ? "uma tira de " + L + " × 80" : L === 30 || L === 36 ? "duas tiras de " + L / 2 + " × 80, para duplar" : "peça de frente com " + L + " mm, recuada"; }
+  window.__comoP = comoP;
+  T.fpar = {
+    n: "Fechamento na parede", em: "modulo", ic: '<path d="M3 3v18M6 5h3v15H6zM10 6h10v13H10z"/>',
+    padrao: function (c) { return { le: 0, ld: 0, cor: "frente" }; },
+    campos: [["le", "Do lado esquerdo (mm, 0 = sem)", 1], ["ld", "Do lado direito (mm, 0 = sem)", 1], ["cor", "Cor", [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]]]],
+    calc: function (p, c) {
+      var R = C.novo(), K = p.cor === "caixa" ? "caixa" : c.l === "aereo" ? "aereo" : "frente", z0 = c.l === "alto" && c.z0 <= 250 ? 0 : c.z0, h = r1(c.z1 - z0), le = Math.max(0, v(p.le, 0)), ld = Math.max(0, v(p.ld, 0)), av = v(c.avanco, 25);
+      if (le) desP(R, -(c.tle || 0) - le, le, z0, c.z1, tiraP(R, le, h, c.D, av, K, c.l === "aereo"), K); if (ld) desP(R, c.W + (c.tld || 0), ld, z0, c.z1, tiraP(R, ld, h, c.D, av, K, c.l === "aereo"), K);
+      if (le) R.info.push("Esquerda: " + comoP(le) + "."); if (ld) R.info.push("Direita: " + comoP(ld) + ".");
+      if (le || ld) R.info.push("Caixa de " + r1(c.W) + " mm. Com o fechamento, ocupa " + r1(c.W + le + ld + (c.tle || 0) + (c.tld || 0)) + " mm."); else R.avisos.push("Digite a largura de pelo menos um lado."); return R;
+    }
+  };
+  /* torres, roupeiros e outros móveis soltos: o fechamento entra no próprio móvel (p.fle e p.fld) */
+  var SOLTO = { torre: 1, tgel: 1, roup: 1 }, calcF = C.calc;
+  C.temFpar = function (t) { return !!SOLTO[t]; };
+  C.calc = function (c, ctx) {
+    var R = calcF(c, ctx), le = SOLTO[c.t] ? Math.max(0, v(c.p.fle, 0)) : 0, ld = SOLTO[c.t] ? Math.max(0, v(c.p.fld, 0)) : 0; if (!le && !ld || !R.tam || R.rot) return R;
+    var W = R.tam[0], H = R.tam[1], P = R.tam[2]; R.caixas.forEach(function (b) { b[0] += le; b[1] += le; }); (R.vaos || []).forEach(function (q) { q[0] += le; q[1] += le; }); R.tam = [W + le + ld, H, P]; R.larg0 = W;
+    if (le) desP(R, 0, le, 0, H, tiraP(R, le, H, P, 0, "frente", false), "frente"); if (ld) desP(R, le + W, ld, 0, H, tiraP(R, ld, H, P, 0, "frente", false), "frente"); R.info.push("Com o fechamento na parede, ocupa " + r1(W + le + ld) + " mm."); return R;
+  };
+  /* quem encosta numa parede do lado e ainda não tem fechamento ali. Canto já ocupado pelo móvel da outra parede não conta */
+  window.__encostos = function (R, todos) {
+    var A = api(), p = A.aa(), S = R.segs, n = S.length, fe = A.Za().fechado && n > 2, out = [], PR = { balcao: A.w(p.balcaoP) || 550, aereo: A.w(p.aereoP) || 350, alto: A.w(p.altoP) || 600 }, VZ = { balcao: ["balcao", "alto"], aereo: ["aereo", "alto"], alto: ["alto", "balcao", "aereo"] };
+    function mods(id, y) { return R.res[id][y].mods.filter(function (m) { return m.k !== "sobre" && m.k !== "espelho" && !(m.k === "vao" && !(m.it && m.it.label)); }); }
+    function solt(id) { return (A.He({ id: id }).comps || []).map(function (c, i) { return { c: c, i: i }; }).filter(function (q) { return SOLTO[q.c.t] && !v(q.c.p.ang, 0) && !(v(q.c.p.dw, 0) > 0); }).map(function (q) { var t = C.calc(q.c, {}).tam; return { c: q.c, i: q.i, a: A.w(q.c.x), b: A.w(q.c.x) + t[0], d: t[2] }; }); }
+    function ver(s, i, esq, a, b, l, D, faz) {
+      var j = esq ? i > 0 ? i - 1 : fe ? n - 1 : -1 : i < n - 1 ? i + 1 : fe ? 0 : -1; if (j < 0) return; var o = S[j], dist = esq ? a : s.len - b; if (dist > PERTO || dist < -2) return;
+      var z = D + 60; if (VZ[l].some(function (y) { return mods(o.w.id, y).some(function (g) { return esq ? g.b > o.len - z : g.a < z; }); }) || solt(o.w.id).some(function (g) { return esq ? g.b > o.len - z : g.a < z; })) return; faz(Math.max(0, Math.round(dist)));
+    }
+    S.forEach(function (s, i) {
+      var id = s.w.id; ["balcao", "aereo", "alto"].forEach(function (l) { mods(id, l).forEach(function (m) {
+        if (m.k === "vao" || !m.it || !A.cpOk(m)) return; var cp = A.cpMod(s.w, l, m.it.i), g = C.marg(cp), f = cp.filter(function (c) { return c.t === "fpar"; })[0], nao = A.He(s.w).semF || {};
+        ["e", "d"].forEach(function (k) { if (f && v(f.p["l" + k], 0) > 0 || !todos && nao[l + k]) return; ver(s, i, k === "e", m.a - g.e, m.b + g.d, l, PR[l], function (d) { out.push({ wid: id, l: l, i: m.it.i, lado: k, d: d }); }); });
+      }); });
+      solt(id).forEach(function (q) { var nao = A.He(s.w).semF || {}; ["e", "d"].forEach(function (k) { if (v(q.c.p["fl" + k], 0) > 0 || !todos && nao["comp" + k]) return; ver(s, i, k === "e", q.a, q.b, "alto", q.d, function (d) { out.push({ wid: id, l: "comp", i: q.i, lado: k, d: d }); }); }); });
+    }); return out;
+  };
+  /* espelho lateral: onde a pedra termina numa parede do lado, sem a pedra da outra parede continuar no canto */
+  window.__espLat = function (R, s) {
+    var A = api(), S = R.segs, i = S.indexOf(s), n = S.length, out = []; if (i < 0 || !R.res[s.w.id]) return out; var fe = A.Za().fechado && n > 2, D = (A.w(A.aa().balcaoP) || 550) + 20;
+    A.pedraTr(R.res[s.w.id].balcao).forEach(function (r) { [["e", r.a < 3 && !r.cont], ["d", r.b > s.len - 3]].forEach(function (q) {
+      if (!q[1]) return; var esq = q[0] === "e", j = esq ? i > 0 ? i - 1 : fe ? n - 1 : -1 : i < n - 1 ? i + 1 : fe ? 0 : -1; if (j < 0) return; var o = S[j];
+      if (A.pedraTr(R.res[o.w.id].balcao).some(function (z) { return esq ? z.b > o.len - D - 60 : z.a < D + 60; })) return; out.push({ x0: esq ? 0 : s.len - 20, x1: esq ? 20 : s.len, d: D });
+    }); }); return out;
+  };
+
   /* tamponamento de baixo e de cima: uma peça só por todos os módulos encostados, entre as laterais. Passou de 2720, sai com emenda na divisa dos módulos */
   window.__tampAuto = function (R, w0, out) {
     var A = api(), LIM = 2720;
     ["aereo", "alto"].forEach(function (l) {
       var r = R.res[w0.id] && R.res[w0.id][l]; if (!r || !r.mods.length) return; var hs = r.hs, L = r.mods.filter(function (m) { return m.k !== "vao" && m.k !== "sobre" && m.k !== "espelho"; }).map(function (m) {
-        var t = m.it && A.cpOk(m) ? A.cpMod(w0, l, m.it.i).filter(function (c) { return c.t === "tamp"; })[0] : null, z = A.mZ(m, l, hs); return { m: m, a: m.a, b: m.b, z: z, D: A.mP(m, l), p: t && t.p, canto: /^canto/.test(m.k) };
+        var t = m.it && A.cpOk(m) ? A.cpMod(w0, l, m.it.i).filter(function (c) { return c.t === "tamp"; })[0] : null, z = A.mZ(m, l, hs); var fp = m.it && A.cpOk(m) ? A.cpMod(w0, l, m.it.i).filter(function (c) { return c.t === "fpar"; })[0] : null; return { m: m, fe: fp ? Math.max(0, v(fp.p.le, 0)) : 0, fd: fp ? Math.max(0, v(fp.p.ld, 0)) : 0, a: m.a, b: m.b, z: z, D: A.mP(m, l), p: t && t.p, canto: /^canto/.test(m.k) };
       }).sort(function (a, b) { return a.a - b.a; });
       ["baixo", "cima"].forEach(function (k) {
         if (k === "baixo" && l !== "aereo" || k === "cima" && hs.fech > 0) return; var g = [], u = null;
@@ -71,11 +129,11 @@
           else { u = { a: q.a, b: q.b, cs: [q.b], ult: q, pri: q, p: Object.assign({}, p, { _d: +p.dir }) }; g.push(u); }
         });
         g.forEach(function (u, gi) {
-          var p = u.p, e = v(p.esp, 18), P = u.ult.D + v(p.avanco, 25), tira = k === "cima" && String(p.ct) === "80", prof = tira ? Math.min(80, P) : P, a = u.a, b = u.b, z = k === "baixo" ? u.pri.z[0] - e : u.pri.z[1], n = 0, tot, cs = u.cs.slice();
+          var p = u.p, e = v(p.esp, 18), P = u.ult.D + v(p.avanco, 25), tira = k === "cima" && String(p.ct) === "80", prof = tira ? Math.min(80, P) : P, a = u.a - (+p.esq ? 0 : u.pri.fe), b = u.b + (p._d ? 0 : u.ult.fd), z = k === "baixo" ? u.pri.z[0] - e : u.pri.z[1], n = 0, tot, cs = u.cs.slice();
           if (u.pri.m.k === "cantoB") a += v(p.avanco, 25); if (k === "cima" && z + e > hs.H + .5) return; // não sobra altura até o teto
           cs[cs.length - 1] = b; var cortes = [a]; while (b - cortes[cortes.length - 1] > LIM) { var x0 = cortes[cortes.length - 1]; cortes.push(cs.filter(function (c) { return c > x0 + 200 && c - x0 <= LIM && b - c > 150; }).pop() || Math.min(x0 + LIM, b - 200)); } cortes.push(b); tot = cortes.length - 1;
           for (var i = 0; i < tot; i++) {
-            var pe = i === 0 && !+p.esq && !u.pri.canto, pd = i === tot - 1 && !p._d && !u.ult.canto, c = { t: "chapa", x: cortes[i], z: z, p: Object.assign(T.chapa.padrao(), { nome: "Tamponamento " + (k === "baixo" ? "embaixo" : "em cima") + (tira ? " 80 mm" : "") + (tot > 1 ? " parte " + (i + 1) + " de " + tot : ""), comp: r1(cortes[i + 1] - cortes[i]), larg: r1(prof), esp: e, cor: p.cor && p.cor !== "frente" ? p.cor : l === "aereo" ? "aereo" : "frente", pos: "CEL", dw: r1(P - prof), fc1: 1, fc2: 0, fl1: pe ? 1 : 0, fl2: pd ? 1 : 0, auto: 1, tampa: 1 }) };
+            var pe = i === 0 && !+p.esq && !u.pri.canto && !u.pri.fe, pd = i === tot - 1 && !p._d && !u.ult.canto && !u.ult.fd, c = { t: "chapa", x: cortes[i], z: z, p: Object.assign(T.chapa.padrao(), { nome: "Tamponamento " + (k === "baixo" ? "embaixo" : "em cima") + (tira ? " 80 mm" : "") + (tot > 1 ? " parte " + (i + 1) + " de " + tot : ""), comp: r1(cortes[i + 1] - cortes[i]), larg: r1(prof), esp: e, cor: p.cor && p.cor !== "frente" ? p.cor : l === "aereo" ? "aereo" : "frente", pos: "CEL", dw: r1(P - prof), fc1: 1, fc2: 0, fl1: pe ? 1 : 0, fl2: pd ? 1 : 0, auto: 1, tampa: 1 }) };
             out.push({ c: c, wid: w0.id, livre: true, auto: true, n: "tp" + l + k + gi + "-" + i, x: c.x, z: z, ctx: {}, off: P - prof, r: C.calc(c, {}) });
           }
         });
@@ -136,6 +194,7 @@
     if (b - a >= 830) { x(a, m - 2, 700, h, D, d, "inox"); x(m + 2, b, 700, h, D, d, "inox"); x(a, b, 40, 694, D, d, "inox"); x(m - 45, m - 25, 850, h - 200, d + 25, d + 40, "inoxE"); x(m + 25, m + 45, 850, h - 200, d + 25, d + 40, "inoxE"); x(a + 90, b - 90, 620, 640, d + 25, d + 40, "inoxE"); [[m - 45, m - 25], [m + 25, m + 45]].forEach(function (q) { [860, h - 230].forEach(function (z) { x(q[0], q[1], z, z + 20, d, d + 25, "inoxE"); }); }); [a + 100, b - 120].forEach(function (y) { x(y, y + 20, 620, 640, d, d + 25, "inoxE"); }); }
     else { var c = h - Math.min(620, h * .33); x(a, b, 40, c - 4, D, d, "inox"); x(a, b, c, h, D, d, "inox"); [[c - 560, c - 60], [c + 60, Math.min(h - 80, c + 400)]].forEach(function (q) { x(a + 40, a + 60, q[0], q[1], d + 25, d + 40, "inoxE"); [q[0] + 10, q[1] - 30].forEach(function (z) { x(a + 40, a + 60, z, z + 20, d, d + 25, "inoxE"); }); }); }
   }
+  Object.keys(SOLTO).forEach(function (t) { T[t].campos.push(["fle", "Fechamento na parede, esquerda (mm, 0 = sem)", 1], ["fld", "Fechamento na parede, direita (mm, 0 = sem)", 1]); });
   C.LIB.tg = { t: "tgel", n: "Torre de geladeira", p: {} };
   C.G.forEach(function (g) { if (g[0] === "mod") g[2].push(["torres", "Torres", ["tg"], "Vão da geladeira com duas laterais inteiras e um armário em cima."]); });
 })();

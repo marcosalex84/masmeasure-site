@@ -148,6 +148,6 @@
   window.__comps = {
     T: TIPOS, v: v,
     porVao: porVao, calc: function (c, ctx) { return TIPOS[c.t].calc(c.p, ctx || {}); },
-    marg: function (l) { var e = 0, d = 0; (l || []).forEach(function (c) { if (c.t === "tamp") { if (c.p.esq) e += v(c.p.esp, 18); if (c.p.dir) d += v(c.p.esp, 18); } }); return { e: e, d: d }; }
+    marg: function (l) { var e = 0, d = 0; (l || []).forEach(function (c) { if (c.t === "tamp") { if (c.p.esq) e += v(c.p.esp, 18); if (c.p.dir) d += v(c.p.esp, 18); } else if (c.t === "fpar") { e += Math.max(0, v(c.p.le, 0)); d += Math.max(0, v(c.p.ld, 0)); } }); return { e: e, d: d }; }
   };
 })();
