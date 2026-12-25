@@ -71,12 +71,35 @@ window.__vidro = (function () {
     var out = new Uint8Array(pos), z = 0; P0.forEach(function (p) { out.set(p, z); z += p.length; }); return out;
   }
   function arquivo() { return (window.__lcc ? window.__lcc.arquivo().replace(/^LCC- /, "").replace(/\.xlsx$/, "") : "projeto").replace(/^/, "Portas de vidro- ") + ".pdf"; }
+  /* mensagem para o vidraceiro: a lista em texto, com a mesma numeração do PDF */
+  function projeto() { return arquivo().replace(/^Portas de vidro- /, "").replace(/\.pdf$/, ""); }
+  function texto(L, pedido) {
+    var m2 = L.reduce(function (t, o) { return t + o.q * o.W * o.H / 1e6; }, 0), n = L.reduce(function (t, o) { return t + o.q; }, 0);
+    return (pedido ? "Olá! Quero fazer o pedido destas portas com perfil de alumínio:" : "Olá! Pode me passar o preço e o prazo destas portas com perfil de alumínio?") + "\n\nReferência: " + projeto() + "\n\n" + L.map(function (o, i) {
+      return "*Porta " + (i + 1) + "* - " + o.q + " un - " + t1(o.W) + " x " + t1(o.H) + " mm (larg. x alt.)\n" + acha(T, o.v.t)[1] + ", perfil " + acha(P, o.v.pf)[1].toLowerCase() + "\n" + (o.corr ? "De correr, sem furo de dobradiça" : o.basc ? "Basculante, dobradiças em cima: " + o.h.length + " furos de 35 mm" : "Dobradiças à " + (o.esq ? "direita" : "esquerda") + " olhando de costas: " + o.h.length + " furos de 35 mm, centro a " + o.h.map(function (z) { return t1(z.z); }).join(", ") + " mm de baixo para cima");
+    }).join("\n\n") + "\n\nTotal: " + n + (n === 1 ? " porta" : " portas") + ", " + String(Math.round(m2 * 100) / 100).replace(".", ",") + " m²\nFuro a 5 mm da borda da porta. Os desenhos estão no PDF.";
+  }
+  function whats(L, cs) {
+    var A = window.__deskApi, ruim = L.some(function (o) { return o.h.some(function (z) { return z.bate; }); });
+    function manda(pedido) {
+      var t = texto(L, pedido), bl = new Blob([pdf(cs)], { type: "application/pdf" }), arq = null; try { arq = new File([bl], arquivo(), { type: "application/pdf" }); } catch (e) {}
+      if (arq && navigator.canShare && navigator.canShare({ files: [arq] }) && matchMedia("(pointer:coarse)").matches) { A.st(t, "Mensagem copiada. Se o WhatsApp mandar só o PDF, cole a mensagem."); navigator.share({ files: [arq], text: t }).catch(function (e) { if (e && e.name !== "AbortError") abre(); }); return; } abre();
+      function abre() { window.open("https://wa.me/?text=" + encodeURIComponent(t), "_blank", "noopener"); A.baixaP(arquivo(), bl, "PDF baixado: anexe na conversa do WhatsApp."); }
+    }
+    A.er("O que você quer mandar?", (ruim ? "Atenção: tem dobradiça batendo em prateleira, confira antes. " : "") + "Vai a lista das portas em texto e o PDF com os desenhos. Você escolhe o contato no WhatsApp.", null, [["Pedir orçamento", "primary", function () { manda(false); }], ["Fazer o pedido", "", function () { manda(true); }], ["Cancelar", "", function () {}]]);
+  }
+  function precos(b, L) { // o vidraceiro passa o total; o programa guarda por m²
+    var A = window.__deskApi, M = {}, ord = []; L.forEach(function (o) { var n = nome(o.v) + " (m²)"; if (!M[n]) { M[n] = 0; ord.push(n); } M[n] += o.q * o.W * o.H / 1e6; });
+    b.appendChild(A.f("span", "rm-ang-t", "Preço do vidraceiro")); b.appendChild(A.f("p", "rm-note", "Quando ele responder, coloque o valor total de cada tipo. Entra no orçamento do cliente com a sua margem.")); var g = A.f("div"); g.id = "vdPreco";
+    ord.forEach(function (n) { var m = M[n], v = A.precoDe(n), at = v == null || v === "" ? "" : String(Math.round(A.w(v) * m * 100) / 100).replace(".", ","), c = A.Ia(n.replace(" (m²)", "").replace(/^Porta de /, "").replace("alumínio natural", "natural") + " · " + String(Math.round(m * 100) / 100).replace(".", ",") + " m²", at, function (x) { var y = A.w(String(x).replace(/\.(?=\d{3}(\D|$))/g, "")); A.poePreco(n, y > 0 ? Math.round(y / m * 100) / 100 : ""); nt(); }, "R$ total"), i = c.querySelector("input"), s = A.f("small", "rm-note"); function nt() { var z = A.precoDe(n); s.textContent = z ? "R$ " + String(z).replace(".", ",") + " por m². Vale para os próximos projetos." : "Sem preço: fica fora da soma."; } if (i) i.inputMode = "decimal"; nt(); var d = A.f("div"); d.style.marginBottom = "14px"; d.appendChild(c); d.appendChild(s); g.appendChild(d); }); b.appendChild(g);
+  }
   function tela(b, K) {
     var A = window.__deskApi, L = portas(K); if (!L.length) { b.appendChild(A.f("p", "rm-note", "Nenhuma porta de vidro. Toque em um módulo ou roupeiro no 3D e escolha Vidro ou Espelho.")); return; }
-    var cs = L.map(function (o, i) { return desenha(o, i + 1); }), r = A.f("div", "rm-add"); r.appendChild(A.ma("Baixar em PDF", "primary", function () { A.baixaP(arquivo(), new Blob([pdf(cs)], { type: "application/pdf" }), "Salvo: " + arquivo()); })); b.appendChild(r);
+    var cs = L.map(function (o, i) { return desenha(o, i + 1); }), r = A.f("div", "rm-add"); r.appendChild(A.ma("Encaminhar por WhatsApp", "primary", function () { whats(L, cs); })); r.appendChild(A.ma("Baixar em PDF", "", function () { A.baixaP(arquivo(), new Blob([pdf(cs)], { type: "application/pdf" }), "Salvo: " + arquivo()); })); b.appendChild(r);
     b.appendChild(A.f("p", "rm-note", "Desenho das costas da porta, em mm. Furo de 35 a 5 mm da borda. O centro fica a pelo menos 70 mm da prateleira. Estas portas não entram na lista de corte."));
     if (L.some(function (o) { return o.h.some(function (z) { return z.bate; }); })) b.appendChild(A.f("p", "rm-note bad", "Tem dobradiça sem lugar livre: mude a quantidade de prateleiras do módulo."));
+    precos(b, L);
     cs.forEach(function (c, i) { c.style.cssText = "width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;flex:none"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Porta " + (i + 1) + ", " + t1(L[i].W) + " por " + t1(L[i].H) + ", furos a " + L[i].h.map(function (z) { return t1(z.z); }).join(", ")); b.appendChild(c); });
   }
-  return { T: T, P: P, nome: nome, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, zip: function (K) { var L = portas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
+  return { T: T, P: P, nome: nome, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, texto: texto, tem: function () { try { return window.__deskApi.Ke(null, true).mods.some(function (q) { return q.vidros && q.vidros.length; }); } catch (e) { return false; } }, zip: function (K) { var L = portas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
 })();
