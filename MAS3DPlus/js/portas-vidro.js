@@ -14,6 +14,8 @@ window.__vidro = (function () {
     { k: "crist", n: "Cristaleira", s: "25 × 20 mm", tx: "perfil de cristaleira, 25 mm na frente x 20 mm de espessura", fr: 25, tr: 25, furo: 0, ct: "25 × 20 mm", vd: [18.75, 2.35, 0, 4.0], al: "M25.8 1.5L25.8 0L0 0L0 21.5L25.5 21.5L25.5 7L18 7L18 1.5ZM16.5 1.5L16.5 8.5L24 8.5L24 20L1.5 20L1.5 16.5L3.8 16.5L3.8 15L1.5 15L1.5 1.5Z" }
   ];
   function md(v) { return MD.filter(function (x) { return x.k === (v && v.m); })[0] || MD[0]; }
+  /* puxador na porta de alumínio: sempre no meio do perfil. Na cristaleira, ponto (a não ser que a pessoa escolha o do projeto); concha não cabe em perfil, vira ponto */
+  function pux(v, k) { var m = md(v); k = k || "barra"; if (k !== "toque" && k !== "slim" && (k === "concha" || m.k === "crist" && !(v && v.hx))) k = "ponto"; return { k: k === "ponto" && m.tr < 30 ? "pontop" : k, m: m.tr / 2, nome: k === "ponto" ? "Puxador ponto" : "" }; }
   /* imagens feitas para o programa, todas no mesmo ângulo, cor e escala: img/perfil-*.webp */
   function fig(m) { return '<img src="img/perfil-' + m.k + '.webp?v=3" alt="" width="480" height="420" loading="lazy" draggable="false">'; }
   /* cartões com o desenho de cada modelo. corr: porta de correr */
@@ -162,5 +164,5 @@ window.__vidro = (function () {
     precos(b, L);
     cs.forEach(function (c, i) { c.style.cssText = "width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;flex:none"; c.setAttribute("role", "img"); c.setAttribute("aria-label", rot(L[i], i + 1) + ", " + t1(L[i].W) + " por " + t1(L[i].H) + (L[i].h.length ? ", furos a " + L[i].h.map(function (z) { return t1(z.z); }).join(", ") : "")); b.appendChild(c); });
   }
-  return { linP: linP, linV: linV, linE: linE, T: T, P: P, MD: MD, md: md, fig: fig, escolhe: escolhe, nome: nome, nomeP: nomeP, pecas: pecas, conta: conta, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, texto: texto, tem: function () { try { return conta(window.__deskApi.Ke(null, true)).t > 0; } catch (e) { return false; } }, zip: function (K) { var L = todas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
+  return { pux: pux, linP: linP, linV: linV, linE: linE, T: T, P: P, MD: MD, md: md, fig: fig, escolhe: escolhe, nome: nome, nomeP: nomeP, pecas: pecas, conta: conta, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, texto: texto, tem: function () { try { return conta(window.__deskApi.Ke(null, true)).t > 0; } catch (e) { return false; } }, zip: function (K) { var L = todas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
 })();

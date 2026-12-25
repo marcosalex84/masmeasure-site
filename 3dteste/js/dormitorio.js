@@ -28,7 +28,7 @@
   function pux(m, x, z, d, vert, lim, borda) {
     var o = [], L, h; function b(a0, a1, b0, b1, d0, d1) { o.push(vert ? [x + b0, x + b1, z + a0, z + a1, d + d0, d + d1] : [x + a0, x + a1, z + b0, z + b1, d + d0, d + d1]); }
     if (m === "toque" || m === "cava") return o;
-    if (m === "ponto") { o.push([x - 6, x + 6, z - 6, z + 6, d, d + 14], [x - 14, x + 14, z - 14, z + 14, d + 14, d + 24]); return o; }
+    if (m === "ponto" || m === "pontop") { h = m === "ponto" ? 14 : 10; o.push([x - 6, x + 6, z - 6, z + 6, d, d + 14], [x - h, x + h, z - h, z + h, d + 14, d + 24]); return o; } // pontop: 20 mm, para perfil estreito
     if (m === "concha") { o.push([x - 48, x + 48, z + 14, z + 18, d, d + 24], [x - 48, x + 48, z - 14, z + 14, d + 20, d + 24], [x - 48, x - 44, z - 14, z + 14, d, d + 20], [x + 44, x + 48, z - 14, z + 14, d, d + 20]); return o; }
     if (m === "slim") { L = Math.min(140, lim || 140) / 2; h = borda == null ? 0 : borda - (vert ? x : z); b(-L, L, Math.min(h, h - 2), Math.max(h, h + 2), -18, 20); b(-L, L, h - 8, h + 8, 18, 20); return o; }
     L = Math.min(m === "longa" ? 480 : 160, lim || 160) / 2; b(-L, L, -5, 5, 18, 28); b(-L + 8, -L + 18, -5, 5, 0, 18); b(L - 18, L - 8, -5, 5, 0, 18); return o;
@@ -100,7 +100,7 @@
     var nt = tiras(k), f1 = b + k.eF - k.cr, f0 = f1 - TIRA, t0 = b - pg, t1f = t0 + TIRA; if (!al && !ar) return; if (t1f > f0) R.avisos.push("Os dois calços da gaveta se encostam: a corrediça é curta para o recuo de " + t1(k.cr) + " mm.");
     R.pc("calco_gav_int", ((al ? 1 : 0) + (ar ? 1 : 0)) * 2 * nt, h, TIRA, k.e, "caixa", "LAM 1C"); [[al, xa], [ar, xb - ar]].forEach(function (q) { if (q[0]) for (var i = 0; i < nt; i++) { R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, f0, f1, "caixa", "calco_gav_int"); R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, t0, t1f, "caixa", "calco_gav_int"); } });
   }
-  function puxa(R, k, x, z, d, vert, lim, borda, nm) { pux(k.pux === "cava" ? "barra" : k.pux, x, z, d, vert, lim, borda).forEach(function (b) { R.cx(b[0], b[1], b[2], b[3], b[4], b[5], "pux", nm || "puxador"); }); if (k.pux === "toque") R.ferr.push(["Fecho-toque", 1]); else if (k.pux !== "cava") R.ferr.push(["Puxador", 1]); }
+  function puxa(R, k, x, z, d, vert, lim, borda, nm, fe) { pux(k.pux === "cava" ? "barra" : k.pux, x, z, d, vert, lim, borda).forEach(function (b) { R.cx(b[0], b[1], b[2], b[3], b[4], b[5], "pux", nm || "puxador"); }); if (k.pux === "toque") R.ferr.push(["Fecho-toque", 1]); else if (k.pux !== "cava") R.ferr.push([fe || "Puxador", 1]); }
   function chapa(R, a, b, oq) { if (Math.min(a, b) > 1810 || Math.max(a, b) > 2730) R.avisos.push(oq + " passa de uma chapa (2750 × 1830)."); }
   var ESP = [["15", "15"], ["18", "18"], ["25", "25"]], CORES = [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]];
 
@@ -162,7 +162,7 @@
       if (giro) {
         var ha = H - rod - 2 * k.sb, nr = 0, nd = ha <= 900 ? 2 : ha <= 1600 ? 3 : ha <= 2000 ? 4 : 5; if (la > 600) R.avisos.push("Porta de " + t1(la) + " mm de largura fica pesada: use mais portas."); chapa(R, ha, la, "A porta");
         R.info.push("Porta de " + t1(ha) + " × " + t1(la) + " mm · " + nd + " dobradiças cada"); R.info.push("Recobre " + t1(e - k.sb) + " mm da lateral" + (nv > 1 ? " e " + t1((e - k.fg) / 2) + " mm da divisória" : "")); if (vd) R.ferr = R.ferr.concat(window.__vidro.linP(vd, ha, la, np)); else R.pc("portas", np, ha, la, k.eF, "frente", "LAM 2C 2L", "frente"); if (+p.esp && !vd) R.ferr = R.ferr.concat(window.__vidro.linE(ha, la, +p.esp === 9 ? np : 1));
-        for (i = 0; i < np; i++) { var xp = fo + i * (la + k.fg), dir = abre(i); if (dir ? i === 0 : i === np - 1) nr++; if (vd) vidro(xp, xp + la, rod + k.sb, rod + k.sb + ha, P, dir, false); else R.cx(xp, xp + la, rod + k.sb, rod + k.sb + ha, P, P + k.eF, "frente", "portas"); if (!vd && (+p.esp === 9 || +p.esp === 1 && i === 0)) R.cx(xp + 4, xp + la - 4, rod + 8, rod + ha, P + k.eF, P + k.eF + 3, "espelho", "porta_espelho"); puxa(R, k, dir ? xp + la - 35 : xp + 35, 1050, P + k.eF, true, 900, dir ? xp + la : xp, "porta_puxador"); }
+        for (i = 0; i < np; i++) { var xp = fo + i * (la + k.fg), dir = abre(i); if (dir ? i === 0 : i === np - 1) nr++; if (vd) vidro(xp, xp + la, rod + k.sb, rod + k.sb + ha, P, dir, false); else R.cx(xp, xp + la, rod + k.sb, rod + k.sb + ha, P, P + k.eF, "frente", "portas"); if (!vd && (+p.esp === 9 || +p.esp === 1 && i === 0)) R.cx(xp + 4, xp + la - 4, rod + 8, rod + ha, P + k.eF, P + k.eF + 3, "espelho", "porta_espelho"); var pv = vd ? window.__vidro.pux(vd, k.pux) : null, mg = pv ? pv.m : 35; puxa(R, pv ? Object.assign({}, k, { pux: pv.k }) : k, dir ? xp + la - mg : xp + mg, 1050, P + k.eF, true, 900, dir ? xp + la : xp, "porta_puxador", pv && pv.nome); }
         if (vd && vd.m === "crist") R.ferr.push(["Dobradiças especiais alumínio 25 × 20", np * nd]); else R.ferr.push(["Dobradiças reta", nr * nd], ["Dobradiças curva", (np - nr) * nd]); R.ferr = R.ferr.filter(function (q) { return q[1] > 0; });
       }
       R.info.push((nv > 1 ? nv + " vãos: " : "Vão de ") + vs.map(function (q) { return t1(q[1] - q[0]); }).join(" + ") + " mm por dentro"); R.vaos = xs; if (R.ruim) R.avisos.push("As gavetas não cabem com essa medida: aumente a altura delas ou a largura do vão.");
