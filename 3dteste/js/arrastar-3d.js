@@ -315,7 +315,7 @@
 
   /* ---------- tamponamentos do projeto todo ---------- */
   var NLAY = [["balcao", "Balcões"], ["aereo", "Aéreos"], ["alto", "Armários altos"]];
-  function cfgTamp() { var t = Object.assign({ balcao: 1, aereo: 1, alto: 1, cor: "frente", esp: w(A.aa().espFrente) || 18, baixo: 0, cima: "0" }, A.aa().tamp || {}); return t; }
+  function cfgTamp() { var t = Object.assign({ balcao: 1, aereo: 1, alto: 1, cor: "frente", esp: w(A.aa().espFrente) || 18, baixo: 0, cima: "0", piso: 0 }, A.aa().tamp || {}); return t; }
   function tampas() { var T = A.Te(), o = []; segs.forEach(function (s) { A.cpDe(T, s.w).forEach(function (e) { if (e.c.t === "tamp" || e.auto && e.c.p.tampa) { e.s = s; o.push(e); } }); }); return o; }
   function torresF() { var o = []; segs.forEach(function (s) { (A.He(s.w).comps || []).forEach(function (c) { if (c.t === "torre") o.push(c); }); }); return o; }
   function mexeTamp(wid, l, fn) { // muda os tamponamentos de uma camada da parede; se não couber, deixa como estava
@@ -323,7 +323,7 @@
     if (!r.ok) voltar(ini); return r.ok;
   }
   function ordem(wid, l, i) { var o = -1; ler(A.Te(), wid, l).itens.forEach(function (x, k) { if (x.i === i) o = k; }); return o; } // o número do módulo muda quando entra um vão; a ordem não
-  function novoTamp(f, wid, l, i) { return Object.assign(C.par("tamp", ctxDe(wid, l, i) || {}), { esq: 0, dir: 0, cima: 0, baixo: 0, esp: +f.esp, cor: f.cor }); }
+  function novoTamp(f, wid, l, i) { return Object.assign(C.par("tamp", ctxDe(wid, l, i) || {}), { esq: 0, dir: 0, cima: 0, baixo: 0, esp: +f.esp, cor: f.cor, piso: +f.piso || 0 }); }
   function tirarTamp() { segs.forEach(function (s) { NLAY.forEach(function (n) { if (A.Te().res[s.w.id][n[0]].mods.length) mexeTamp(s.w.id, n[0], function () { return null; }); }); }); torresF().forEach(function (c) { delete c.p.lcor; }); }
   function porTamp() {
     var f = cfgTamp(), col0 = colisoes(), falhou = 0, canto = 0, n = 0; tirarTamp();
@@ -344,7 +344,7 @@
   function pergFundo(f) { if (f.fq == null && (A.kr().fundo || "Rebaixado") === "Rebaixado") f.fq = 0; } // com tamponamento, o fundo pode ir por fora: pergunta uma vez
   function trocaTamp(k, v) { // cor e espessura valem também para os que já estão no projeto
     var f = cfgTamp(), ruim = 0; f[k] = v; A.aa().tamp = f; if ((k === "baixo" || k === "cima") && tampas().length) { segs.forEach(function (s) { ["aereo", "alto"].forEach(function (l) { if (k === "baixo" && l === "alto" || !f[l] || !A.Te().res[s.w.id][l].mods.length) return; mexeTamp(s.w.id, l, function (i, at) { var it = ler(A.Te(), s.w.id, l).itens[i]; if (!at && (!it || it.it.k === "vao")) return at; var t = Object.assign({}, at || novoTamp(f, s.w.id, l, it.i)); if (k === "baixo") t.baixo = +v; else { t.cima = +v !== 0 ? 1 : 0; if (t.cima) t.ct = v; } return t; }); }); }); }
-    if (k === "cor" || k === "esp") { segs.forEach(function (s) { NLAY.forEach(function (n) { if (tampas().some(function (e) { return e.wid === s.w.id && e.l === n[0]; }) && !mexeTamp(s.w.id, n[0], function (i, at) { if (!at) return null; at = Object.assign({}, at); at[k] = k === "esp" ? +v : v; return at; })) ruim++; }); }); if (k === "cor") torresF().forEach(function (c) { if (c.p.lcor) c.p.lcor = v === "caixa" ? "" : v; }); }
+    if (k === "cor" || k === "esp" || k === "piso") { segs.forEach(function (s) { NLAY.forEach(function (n) { if (tampas().some(function (e) { return e.wid === s.w.id && e.l === n[0]; }) && !mexeTamp(s.w.id, n[0], function (i, at) { if (!at) return null; at = Object.assign({}, at); at[k] = k === "esp" || k === "piso" ? +v : v; return at; })) ruim++; }); }); if (k === "cor") torresF().forEach(function (c) { if (c.p.lcor) c.p.lcor = v === "caixa" ? "" : v; }); }
     salvar(); tamponar(); if (ruim) A.Ga("Não coube essa espessura em " + ruim + (ruim === 1 ? " parede." : " paredes."));
   }
   function tamponar() {
@@ -353,6 +353,7 @@
     var outra = /^mdf:/.test(f.cor); b.appendChild(A.f("span", "rm-ang-t", "Cor")); b.appendChild(A.ee([{ k: "frente", n: "Igual às portas" }, { k: "caixa", n: "Igual à caixa" }, { k: "o", n: "Outra cor" }], outra ? "o" : f.cor, function (k) { trocaTamp("cor", k === "o" ? "mdf:" + A.aa().portas : k); }));
     if (outra) b.appendChild(A.lo(f.cor.slice(4), function (v) { trocaTamp("cor", "mdf:" + v); }));
     b.appendChild(A.f("span", "rm-ang-t", "Espessura")); b.appendChild(A.ee(["15", "18", "25"].map(function (k) { return { k: k, n: k + " mm" }; }), String(f.esp), function (k) { trocaTamp("esp", k); }));
+    b.appendChild(A.f("span", "rm-ang-t", "Lateral dos balcões")); b.appendChild(A.ee([{ k: "0", n: "Até embaixo da caixa" }, { k: "1", n: "Até o chão" }], +f.piso ? "1" : "0", function (k) { trocaTamp("piso", +k); }));
     b.appendChild(A.f("span", "rm-ang-t", "Tamponar embaixo dos aéreos")); b.appendChild(A.ee([{ k: "1", n: "Sim" }, { k: "0", n: "Não" }], f.baixo ? "1" : "0", function (k) { trocaTamp("baixo", +k); }));
     b.appendChild(A.f("span", "rm-ang-t", "Tamponar em cima dos aéreos e armários altos")); if (A.aa().fech === "sim") b.appendChild(A.f("p", "rm-note", "Com o fechamento até o teto ligado, em cima já fica fechado.")); else b.appendChild(A.ee([{ k: "0", n: "Não" }, { k: "80", n: "Só 80 mm na frente" }, { k: "cheio", n: "Cheio" }], String(f.cima), function (k) { trocaTamp("cima", k); }));
     b.appendChild(A.f("span", "rm-ang-t", "Fundo dos móveis")); b.appendChild(A.ee([{ k: "Rebaixado", n: "Com rebaixo" }, { k: "Sobreposto", n: "Por fora da caixa" }], A.kr().fundo || "Rebaixado", function (k) { A.kr().fundo = k; salvar(); tamponar(); }));
