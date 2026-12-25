@@ -175,7 +175,7 @@
   /* ---------- criado-mudo e cômoda ---------- */
   T.gavet = {
     n: "Criado-mudo e cômoda", em: "parede", mov: true, chao: function (p) { return p.apoio !== "susp"; }, ic: '<path d="M4 6h16v12H4zM4 12h16"/><path d="M10 9h4M10 15h4M6 18v2M18 18v2"/>',
-    tit: function (p) { return (v(p.larg, 0) <= 700 ? "Criado-mudo" : "Cômoda") + " " + p.n * p.col + " gaveta" + (p.n * p.col > 1 ? "s" : ""); },
+    tit: function (p) { return p.tit || (v(p.larg, 0) <= 700 ? "Criado-mudo" : "Cômoda") + " " + p.n * p.col + " gaveta" + (p.n * p.col > 1 ? "s" : ""); },
     padrao: function () { return { larg: 500, alt: 500, prof: 400, n: 2, col: 1, nicho: 0, apoio: "rodape", rod: 60, tampo: 18 }; },
     campos: [["larg", "Largura (mm)", 50], ["alt", "Altura total (mm)", 10], ["prof", "Profundidade da caixa (mm)", 10], ["n", "Gavetas na altura", [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"]]], ["col", "Colunas de gavetas", [["1", "1"], ["2", "2"], ["3", "3"]]], ["nicho", "Nicho aberto em cima (mm, 0 = sem)", 20], ["apoio", "Apoio", [["rodape", "Rodapé"], ["pes", "Pés"], ["susp", "Suspenso"]]], ["rod", "Altura do rodapé ou dos pés (mm)", 10, function (p) { return p.apoio !== "susp"; }], ["tampo", "Tampo por cima", [["0", "Sem"], ["18", "18 mm"], ["25", "25 mm"], ["36", "36 mm"]]]],
     calc: function (p) {

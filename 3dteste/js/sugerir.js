@@ -30,8 +30,8 @@
     var p = A.aa(); p.paredes = {}; p.cuba = ""; p.cubaX = ""; p.coifa = ""; p.coifaX = ""; p.cook = ""; p.cookX = ""; p.altoA = ""; delete p.portasA; delete p.cubaN;
     p.modo = "dist"; p.dist = 650; p.fech = "nao"; p.elev = 0; p.aereoA = 700; if (p.tampoCor === "sem") p.tampoCor = "preto";
   }
-  function lerAmb(r) {
-    limpar(); var T = A.Te(), W = [], room = A.Za(), n = T.segs.length, bancada = 880;
+  function lerAmb(r, lim0) {
+    (lim0 || limpar)(); var T = A.Te(), W = [], room = A.Za(), n = T.segs.length, bancada = 880;
     T.segs.forEach(function (s, i) {
       var res = T.res[s.w.id], H = A.Ue(s.w), hs = A.Ur(H, s.w), q = { i: i, s: s, id: s.w.id, len: s.len, H: H, hs: hs, agua: [], jan: [], porta: [], evita: [] }; bancada = hs.bancada;
       (s.w.aberturas || []).forEach(function (a) { var x0 = w(a.esquerda), o = { a: x0, b: x0 + w(a.largura), p: w(a.peitoril), t: w(a.peitoril) + w(a.altura) }; (a.tipo === "porta" ? q.porta : q.jan).push(o); });
@@ -399,7 +399,7 @@
   }
   function preco() { var z = A.Zr(A.Ze()); return { v: z.venda, p: z.pedra ? z.pedra.v : 0, cuba: !!(z.pedra && z.pedra.cuba) }; }
   function vistas(op) { // cada vista mostra as paredes que dá para ver juntas; a de cima mostra tudo
-    var u = op.us, o = []; if (op.forma === "par") u.forEach(function (i) { o.push([i]); }); else o.push(u);
+    var u = op.us, o = []; if (op.gr) o = op.gr.slice(); else if (op.forma === "par") u.forEach(function (i) { o.push([i]); }); else o.push(u);
     if (op.foco) o.sort(function (a, b) { return (b.indexOf(op.foco) >= 0) - (a.indexOf(op.foco) >= 0); });
     return o.map(function (l) { return { n: l.length > 1 ? "Paredes " + l.join(", ").replace(/, ([^,]*)$/, " e $1") : "Parede " + l[0], w: l }; }).concat([{ n: "De cima", w: null }]);
   }
@@ -416,6 +416,11 @@
   function temIA() { return !!(window.__fotoReal && window.__fotoReal.pode() && window.__masNuvem && window.__masNuvem.fn); }
   function temMovel() { var P = A.aa().paredes || {}; return Object.keys(P).some(function (k) { var q = P[k]; return ["balcao", "aereo", "alto", "painel"].some(function (l) { return q[l]; }) || (q.comps || []).length; }); }
 
+  /* dormitório e closet: as contas deles ficam em sugerir-quarto.js */
+  function quarto() { return (A.aa().amb || "cozinha") === "dormitorio" && window.__sugQuarto ? window.__sugQuarto({ A: A, S: S, pl: pl, plano: plano, naSala: naSala, semGuar: semGuar, tira: tira, larF: larF, comp: comp, pintar: pintar, peso: peso, fechaParedes: fechaParedes, lerAmb: lerAmb, estilo: estilo }) : null; }
+  function ehCloset() { return /closet/i.test(A.aa().ambT || A.Za().ambiente || ""); }
+  function nomeA() { return (A.aa().amb || "cozinha") !== "dormitorio" ? "cozinha" : ehCloset() ? "closet" : "dormitório"; }
+
   /* ---------- tela ---------- */
   document.head.appendChild((function () { var s = document.createElement("style"); s.textContent = ".d3-t.sug{color:var(--tape)}.sg{position:fixed;inset:0;z-index:70;background:var(--paper,var(--panel));color:inherit;display:flex;flex-direction:column}.sg-h{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:1px solid var(--line);background:var(--panel)}.sg-h h2{margin:0;font-size:19px;flex:1}.sg-b{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px;background:var(--panel-2)}.sg-q{width:100%;max-width:720px;margin:0 auto;display:grid;gap:14px}.sg-q>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}.sg-q b{display:block;font-size:14.500px;margin-bottom:8px}.sg-op{display:flex;flex-wrap:wrap;gap:8px}.sg-op button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:none;font-size:14px;font-weight:600}.sg-op button[aria-pressed=true]{background:var(--tape);border-color:var(--tape);color:var(--tape-ink)}.sg-f{padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:var(--panel);display:flex;gap:10px;justify-content:center}.sg-f .btn{min-height:46px;min-width:150px}.sg-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;width:100%;max-width:1320px;margin:0 auto;align-items:start}.sg-k{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.sg-k figure{margin:0;position:relative;aspect-ratio:16/10;background:#edf0f2}.sg-k img{width:100%;height:100%;object-fit:cover;display:block}.sg-k figure button{position:absolute;right:8px;bottom:8px;min-height:36px;padding:4px 12px;border:0;border-radius:18px;background:#0f1720d0;color:#fff;font-size:12.500px;font-weight:600}.sg-t{padding:14px;display:flex;flex-direction:column;gap:8px}.sg-t h3{margin:0;font-size:18px}.sg-t p,.sg-t ul{margin:0;font-size:13.500px;line-height:1.4}.sg-t ul{padding-left:18px}.sg-v{font-size:21px;font-weight:700}.sg-v small{display:block;font-size:12.500px;font-weight:500;opacity:.75}.sg-av{border-left:3px solid #c2500a;padding-left:10px}.sg-t .btn{min-height:46px;width:100%}.sg-cr{display:flex;align-items:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:none;padding:6px 10px;font-size:13.500px;font-weight:600;text-align:left}.sg-cr i{width:22px;height:22px;border-radius:50%;border:1px solid #0003;margin-left:-10px}.sg-cr i:first-child{margin-left:0}.sg-cr span{flex:1}.sg-tx{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:inherit;font:16px/1.4 inherit;font-family:inherit;resize:vertical}.sg-q label{display:block;margin-bottom:8px;font-size:14.500px;font-weight:700}.sg-mic{margin-top:8px;min-height:44px}.sg-mic[aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}.sg-ia{width:100%;max-width:1320px;margin:0 auto;box-sizing:border-box;font-size:14.500px}.sg-m{margin:auto;text-align:center;max-width:420px;font-size:15px;line-height:1.5}@media(max-width:760px){.sg-b{padding:12px}.sg-f .btn{flex:1;min-width:0}}"; return s; })());
   var tela = null, mic = null;
@@ -427,13 +432,15 @@
     tela.textContent = ""; tela.setAttribute("aria-label", tit); var h = f("div", "sg-h"), b = f("div", "sg-b"), r = f("div", "sg-f"), x; h.appendChild(f("h2", "", tit)); x = A.ma("✕", "", fechar); x.setAttribute("aria-label", "Fechar"); h.appendChild(x); tela.appendChild(h); tela.appendChild(b); tela.appendChild(r); return { b: b, r: r };
   }
   function perguntas() {
-    var p = A.aa(), r = Object.assign({}, RESP0, p.sug && p.sug.resp), t = abrirTela("Sugerir cozinha"), g = f("div", "sg-q"), room = A.Za();
+    var p = A.aa(), Q = quarto(), clo = !!Q && ehCloset(), r = Object.assign({}, Q ? Q.RESP : RESP0, clo ? { porta: "sem" } : null, p.sug && p.sug.resp, Q ? { closet: clo ? 1 : 0 } : null), t = abrirTela("Sugerir " + nomeA()), g = f("div", "sg-q"), room = A.Za();
     function q(k, tit, ops) { var d = f("div"), o = f("div", "sg-op"); d.appendChild(f("b", "", tit)); o.setAttribute("role", "group"); o.setAttribute("aria-label", tit); ops.forEach(function (x) { var b = f("button", "", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(r[k]) === x[0]); b.addEventListener("click", function () { r[k] = x[0]; [].forEach.call(o.children, function (y) { y.setAttribute("aria-pressed", y === b); }); }); o.appendChild(b); }); d.appendChild(o); g.appendChild(d); }
+    if (Q) Q.perguntas(q, r, room, clo); else {
     if (!room.paredes.some(function (x) { return (x.pontos || []).some(function (y) { return /fria|quente|esgoto/i.test(y.nome || ""); }); })) q("agua", "Em qual parede fica a água da cuba?", room.paredes.map(function (x) { return [x.id, "Parede " + x.id]; }).concat([["", "Tanto faz"]]));
     q("fogao", "Fogão", [["cook4", "Cooktop 4 bocas"], ["cook5", "Cooktop 5 bocas"], ["piso4", "Fogão de piso 4 bocas"], ["piso5", "Fogão de piso 5 bocas"]]); q("cuba", "Cuba", [["1", "Simples"], ["2", "Dupla"]]); q("gela", "Geladeira (largura do vão)", [["700", "70 cm"], ["800", "80 cm"], ["1000", "100 cm"], ["0", "Sem geladeira"]]);
     q("coifa", "Coifa", [["s", "Com coifa"], ["n", "Sem coifa"]]); q("forno", "Forno embutido", [["s", "Sim"], ["n", "Não"]]); q("micro", "Micro-ondas embutido", [["s", "Sim"], ["n", "Não"]]); q("lava", "Lava-louças", [["s", "Sim"], ["n", "Não"]]); q("nicho", "Nichos sem porta?", [["s", "Sim, na cor das portas"], ["n", "Não"]]);
     q("foco", "Uma opção sai moderna e outra clássica. Como quer a terceira?", ["aconchego", "espaco", "receber", "economia"].map(function (k) { return [k, ESTILOS[k].n]; }));
-    if (temIA()) { // pedido em texto ou falado
+    }
+    if (temIA() && !Q) { // pedido em texto ou falado
       var pd = f("div"), tx = f("textarea", "sg-tx"), SR = window.SpeechRecognition || window.webkitSpeechRecognition, id = "sgPedido", lb = f("label", "", "Algum pedido especial?"); lb.htmlFor = tx.id = id; tx.rows = 3; tx.maxLength = 300; tx.value = r.pedido || ""; tx.placeholder = "Ex.: portas com modelo almofada, puxador dourado, sem ilha"; tx.addEventListener("input", function () { r.pedido = tx.value; }); pd.appendChild(lb); pd.appendChild(tx);
       if (SR) { var mc = A.ma("Falar o pedido", "", function () { if (mic) { mic.stop(); return; } try { mic = new SR(); } catch (e) { mic = null; return; } mic.lang = "pt-BR"; mic.interimResults = false; mic.continuous = false; mc.textContent = "Ouvindo… toque para parar"; mc.setAttribute("aria-pressed", "true"); mic.onresult = function (e) { var s = ""; for (var i = e.resultIndex; i < e.results.length; i++) s += e.results[i][0].transcript; tx.value = (tx.value.trim() + " " + s.trim()).trim().slice(0, 300); r.pedido = tx.value; }; mic.onerror = function (e) { if (e.error !== "aborted" && e.error !== "no-speech") A.Ga(e.error === "not-allowed" ? "Libere o microfone para falar o pedido." : "Não consegui ouvir. Tente de novo ou escreva."); }; mic.onend = function () { mic = null; mc.textContent = "Falar o pedido"; mc.setAttribute("aria-pressed", "false"); }; try { mic.start(); } catch (e) { mic.onend(); } }); mc.className += " sg-mic"; pd.appendChild(mc); }
       g.appendChild(pd);
@@ -442,19 +449,19 @@
     t.r.appendChild(A.ma("Montar 3 opções", "primary", function () { if (mic) mic.abort(); montando(r); }));
   }
   function montando(r) {
-    var t = abrirTela("Sugerir cozinha"), m = f("p", "sg-m", "Montando a opção 1 de 3…"); m.setAttribute("role", "status"); t.b.appendChild(m); t.r.hidden = true;
-    var ks = ["moderna", "classica", ESTILOS[r.foco] ? r.foco : "aconchego"], minha = tela;
-    if (!temIA()) { vai(null); return; } m.textContent = "Escolhendo cores e acabamentos…";
+    var t = abrirTela("Sugerir " + nomeA()), m = f("p", "sg-m", "Montando a opção 1 de 3…"); m.setAttribute("role", "status"); t.b.appendChild(m); t.r.hidden = true;
+    var ks = ["moderna", "classica", ESTILOS[r.foco] ? r.foco : "aconchego"], minha = tela, Q = quarto();
+    if (Q || !temIA()) { vai(null); return; } m.textContent = "Escolhendo cores e acabamentos…";
     var fim = false, tp = setTimeout(function () { segue(null, "demorou"); }, 25000); function segue(d, e) { if (fim) return; fim = true; clearTimeout(tp); if (tela !== minha) return; if (!d && r.pedido) A.Ga("Não consegui usar o seu pedido agora. Montei com os estilos prontos."); vai(d); }
     window.__masNuvem.fn("foto-real", { acao: "estilo", estilos: ks, pedido: String(r.pedido || "").slice(0, 300), cores: A.or.slice(0, 40).map(function (c) { return [c.k, c.n]; }), tampos: A.Mr.filter(function (c) { return c.k !== "sem" && c.hex; }).map(function (c) { return [c.k, c.n]; }) }).then(function (d) { segue(d && Array.isArray(d.opcoes) ? d : null); }, function () { segue(null); });
-    function vai(ia) { var es = ks.map(function (k) { return estilo(k, ia && ia.opcoes.filter(function (o) { return o && o.id === k; })[0], !!String(r.pedido || "").trim()); }), dv = es.map(function (E) { return E.vis; }).filter(Boolean)[0]; es.forEach(function (E) { E.vis = E.vis || dv || ""; }); m.textContent = "Montando a opção 1 de 3…"; gerar(r, es, function (n, k) { m.textContent = k < 3 ? "Montando a opção " + (k + 1) + " de 3…" : "Preparando as imagens…"; }, function (ops, e) {
-      if (!tela) return; if (!ops.length) { t = abrirTela("Sugerir cozinha"); t.b.appendChild(f("p", "sg-m", e ? "Algo deu errado ao montar as opções. O seu projeto continua como estava." : "Não achei uma disposição que caiba com esses eletros. Confira as medidas das paredes e a posição das portas, ou responda com uma geladeira ou um fogão menor.")); t.r.appendChild(A.ma("Mudar as respostas", "primary", perguntas)); return; }
-      var p = A.aa(), a = p.sug && p.sug.antes; p.sug = { resp: r, ops: ops, antes: temMovel() ? S.estado() : a || null, avisos: ia && Array.isArray(ia.avisos) ? ia.avisos.slice(0, 3).map(function (x) { return String(x).slice(0, 200); }) : [] }; A.Ea(); opcoes();
+    function vai(ia) { var es = ks.map(function (k) { return estilo(k, ia && ia.opcoes.filter(function (o) { return o && o.id === k; })[0], !!String(r.pedido || "").trim()); }), dv = es.map(function (E) { return E.vis; }).filter(Boolean)[0]; es.forEach(function (E) { E.vis = E.vis || dv || ""; }); m.textContent = "Montando a opção 1 de 3…"; (Q ? Q.gerar : gerar)(r, es, function (n, k) { m.textContent = k < 3 ? "Montando a opção " + (k + 1) + " de 3…" : "Preparando as imagens…"; }, function (ops, e) {
+      if (!tela) return; if (!ops.length) { t = abrirTela("Sugerir " + nomeA()); t.b.appendChild(f("p", "sg-m", e ? "Algo deu errado ao montar as opções. O seu projeto continua como estava." : Q ? "Não achei uma disposição que caiba. Confira as medidas das paredes e a posição das portas, ou escolha uma cama menor ou outra parede." : "Não achei uma disposição que caiba com esses eletros. Confira as medidas das paredes e a posição das portas, ou responda com uma geladeira ou um fogão menor.")); t.r.appendChild(A.ma("Mudar as respostas", "primary", perguntas)); return; }
+      var p = A.aa(), a = p.sug && p.sug.antes; p.sug = { amb: p.amb || "cozinha", resp: r, ops: ops, antes: temMovel() ? S.estado() : a || null, avisos: ia && Array.isArray(ia.avisos) ? ia.avisos.slice(0, 3).map(function (x) { return String(x).slice(0, 200); }) : [] }; A.Ea(); opcoes();
     }); }
   }
   function hexDe(k, l) { var c = (l || A.or).filter(function (x) { return x.k === k; })[0]; return c && c.hex || "#ccc"; }
   function opcoes() {
-    var p = A.aa(), G = p.sug, t = abrirTela(G.ops.length > 1 ? G.ops.length + " opções para esta cozinha" : "Sugestão para esta cozinha"), g = f("div", "sg-c");
+    var p = A.aa(), G = p.sug, t = abrirTela(G.ops.length > 1 ? G.ops.length + " opções para " + (nomeA() === "cozinha" ? "esta cozinha" : "este " + nomeA()) : "Sugestão para " + (nomeA() === "cozinha" ? "esta cozinha" : "este " + nomeA())), g = f("div", "sg-c");
     if (G.ops.length < 3) t.b.appendChild(f("p", "sg-m", G.ops.length > 1 ? "Neste ambiente só couberam duas opções boas." : "Neste ambiente só coube uma opção boa."));
     (G.avisos || []).forEach(function (x) { t.b.appendChild(f("p", "sg-av sg-ia", x)); });
     var fotos = [];
@@ -462,7 +469,7 @@
       var k = f("div", "sg-k"), fg = f("figure"), im = document.createElement("img"), d = f("div", "sg-t"), ft = { im: [] }, vi = 0, bt = f("button", ""), val = f("div", "sg-v"), cr = f("button", "sg-cr"); bt.type = cr.type = "button"; im.alt = "Opção " + o.n;
       function mostra() { im.src = ft.im[vi].u; bt.textContent = ft.im[vi].n + " · " + (vi + 1) + "/" + ft.im.length; bt.setAttribute("aria-label", "Vista: " + ft.im[vi].n + ". Trocar de vista"); }
       function foto() { ft = retrato(o); if (o.foto) ft.im.unshift({ n: "Foto realista", u: o.foto }); vi = 0; if (rot) rot(); mostra(); val.textContent = ft.pr.v > 0 ? A.pe(ft.pr.v) : "Sem preço"; if (ft.pr.p) val.appendChild(f("small", "", "Móveis. Granito" + (ft.pr.cuba ? " e cuba" : "") + " à parte: " + A.pe(ft.pr.p))); }
-      function corTx() { cr.textContent = ""; [["portas"], ["portasA"], ["tampo", A.Mr]].forEach(function (x) { if (!o.cor[x[0]]) return; var i = f("i"); i.style.background = hexDe(o.cor[x[0]], x[1]); cr.appendChild(i); }); cr.appendChild(f("span", "", o.cor.n)); cr.appendChild(f("small", "", "Trocar cores")); }
+      function corTx() { cr.textContent = ""; [["portas"], ["portasA"], ["tampo", A.Mr]].forEach(function (x) { if (!o.cor[x[0]] || o.gr && x[0] !== "portas") return; var i = f("i"); i.style.background = hexDe(o.cor[x[0]], x[1]); cr.appendChild(i); }); cr.appendChild(f("span", "", o.cor.n)); cr.appendChild(f("small", "", "Trocar cores")); }
       function troca() { if (!ft.im.length) return; vi = (vi + 1) % ft.im.length; mostra(); } bt.addEventListener("click", troca); im.addEventListener("click", troca);
       cr.addEventListener("click", function () { var P = o.pal || CORES, i = P.map(function (c) { return c.n; }).indexOf(o.cor.n); o.cor = P[(i + 1) % P.length]; delete o.foto; var a = S.estado(); S.repor(o.e); pintar(A.aa(), o.cor); o.e = S.estado(); S.repor(a); corTx(); foto(); A.Ea(); });
       fg.appendChild(im); fg.appendChild(bt); k.appendChild(fg); d.appendChild(f("h3", "", o.n)); d.appendChild(f("p", "", o.d)); d.appendChild(val); var u = f("ul"); o.t.forEach(function (x) { u.appendChild(f("li", "", x)); }); d.appendChild(u); o.av.forEach(function (x) { d.appendChild(f("p", "sg-av", x)); });
@@ -476,11 +483,12 @@
   }
   function usar(e, n, wid, o) {
     var p = A.aa(), G = p.sug, at = S.estado(); if (temMovel() && !G.ops.some(function (o) { return o.e.p === at.p && o.e.c === at.c; })) G.antes = at; // o que você já mexeu fica guardado
-    fechar(); S.repor(cl(e)); if (wid) A.Ra.wid = wid; if (o && o.foto && window.__orcFotos) { p.orcImgs = (p.orcImgs || []).filter(function (x) { return !x.sug; }); if (p.orcImgs.length < window.__orcFotos.MAX) window.__fotoReal.noQuadro(o.foto, function (u) { if (u) { p.orcImgs.push({ u: u, m: window.__orcFotos.marca(), ia: 1, sug: 1 }); A.Ea(); } }); } S.salvar(); A.Ga(n + (/tinha/.test(n) ? " voltou." : ": pronta para editar. As outras ficam guardadas em Sugerir."));
+    fechar(); S.repor(cl(e)); if (wid) A.Ra.wid = wid; if (o && o.foto && window.__orcFotos) { p.orcImgs = (p.orcImgs || []).filter(function (x) { return !x.sug; }); if (p.orcImgs.length < window.__orcFotos.MAX) window.__fotoReal.noQuadro(o.foto, function (u) { if (u) { p.orcImgs.push({ u: u, m: window.__orcFotos.marca(), ia: 1, sug: 1 }); A.Ea(); } }); } S.salvar(); if ((A.aa().amb || "") === "dormitorio") S.alto(); A.Ga(n + (/tinha/.test(n) ? " voltou." : ": pronta para editar. As outras ficam guardadas em Sugerir."));
   }
   window.__sugerir = function () {
-    if (!liga()) return; var amb = A.aa().amb || "cozinha"; if (!A.Za().paredes.length) { A.Ga("Crie o ambiente primeiro."); return; } if (amb !== "cozinha") { A.Ga("Por enquanto o Sugerir monta só cozinha."); return; }
+    if (!liga()) return; var amb = A.aa().amb || "cozinha"; if (!A.Za().paredes.length) { A.Ga("Crie o ambiente primeiro."); return; } if (amb !== "cozinha" && amb !== "dormitorio") { A.Ga("O Sugerir monta cozinha, dormitório e closet. Para este ambiente, use a biblioteca de módulos."); return; }
+    var sg = A.aa().sug; if (sg && ((sg.amb || "cozinha") !== amb || sg.resp && !!sg.resp.closet !== (amb === "dormitorio" && ehCloset()))) delete A.aa().sug;
     if (A.aa().sug && A.aa().sug.ops) opcoes(); else perguntas();
   };
-  window.__sugerir._t = { gerar: function (r, fim) { liga(); var R = Object.assign({}, RESP0, r); gerar(R, (r.estilos || ["economia", "espaco", "moderna"]).map(function (k) { return estilo(k); }), function () {}, fim); }, retrato: retrato, preco: preco, CORES: CORES };
+  window.__sugerir._t = { gerar: function (r, fim) { liga(); var Q = quarto(); if (Q) { Q.gerar(r, null, function () {}, fim); return; } var R = Object.assign({}, RESP0, r); gerar(R, (r.estilos || ["economia", "espaco", "moderna"]).map(function (k) { return estilo(k); }), function () {}, fim); }, retrato: retrato, preco: preco, CORES: CORES };
 })();

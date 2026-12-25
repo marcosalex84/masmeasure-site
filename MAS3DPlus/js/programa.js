@@ -193,7 +193,7 @@
   function topo() {
     if ($("pjDesk").hidden) return; var r = room(), n = r.paredes.length, s = n && window.__masSujo(), tit = lim(r.ambiente) || (sug ? sug : "Ambiente novo"); var b = nome.querySelector("b"); if (b.textContent !== tit) b.textContent = tit;
     var e = !n ? "Sem paredes ainda" : !lim(r.obra) ? "Ainda sem nome" : s ? "Mudanças não salvas" : "Salvo"; if (lim(r.obra)) e = lim(r.obra) + " · " + e.toLowerCase(); if (est.textContent !== e) est.textContent = e; bS.classList.toggle("sujo", !!(n && (s || !lim(r.obra)))); var vd = vendido(r), tx = vd ? "Vendido" : "Fechar venda"; if (bV.textContent !== tx) bV.textContent = tx; bV.classList.toggle("ok", vd);
-    if (n && sugTipo && window.__deskApi.At) { var k = sugTipo; sugTipo = ""; if (window.__deskApi.aa().amb !== k) try { window.__deskApi.At(k); } catch (x) {} } if (n && sug && !lim(r.ambiente)) { r.ambiente = sug; window.__mas3d.save(); }
+    if (n && sugTipo && window.__deskApi.At) { var k = sugTipo; sugTipo = ""; try { if ((window.__deskApi.aa().amb || "cozinha") !== k) window.__deskApi.At(k); window.__deskApi.aa().ambT = sug; window.__deskApi.Ea(); } catch (x) {} } if (n && sug && !lim(r.ambiente)) { r.ambiente = sug; window.__mas3d.save(); }
   }
   setInterval(topo, 900); new MutationObserver(topo).observe($("pjDesk"), { attributes: true, attributeFilter: ["hidden"] }); window.__progTopo = topo;
   window.addEventListener("keydown", function (e) { if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "s" || $("pjDesk").hidden || document.querySelector(".pg-jan")) return; e.preventDefault(); if (e.shiftKey) salvarComo(); else salvar(); });
