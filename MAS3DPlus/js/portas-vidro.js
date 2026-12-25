@@ -28,13 +28,13 @@ window.__vidro = (function () {
   function portas(K) {
     var L = [];
     K.mods.forEach(function (M) {
-      if (!M.vidros || !M.vidros.length || !M.cxM) return; var D = M.cxM.filter(function (q) { return /^portas?$/.test(q[7]); }).sort(function (a, b) { return a[0] - b[0] || a[2] - b[2]; }), np = D.length, frente = D.length ? D[0][4] : 0;
-      var pr = (M.cx || []).filter(function (q) { return !/porta|frente|gav|tamp|fech|pux|led|rodape|fundo|soculo/i.test(q[7] || "") && q[3] - q[2] <= 40 && q[1] - q[0] >= 100 && q[5] >= frente - 130; });
+      if (!M.vidros || !M.vidros.length || !M.cxM && !M.vid) return; var D = (M.vid || M.cxM.filter(function (q) { return /^portas?$/.test(q[7]); })).slice().sort(function (a, b) { return a[0] - b[0] || a[2] - b[2]; }), np = D.length, frente = D.length ? D[0][4] : 0;
+      var pr = (M.cx || []).filter(function (q) { return !/porta|frente|gav|tamponamento|fech|pux|led|rodape|fundo|soculo|cabideiro|calceiro|trilho/i.test(q[7] || "") && q[3] - q[2] <= 40 && q[1] - q[0] >= 100 && q[5] >= frente - 130; });
       D.forEach(function (d, k) {
-        var W = r1(d[1] - d[0]), H = r1(d[3] - d[2]), basc = M.mk === "basc", pd = M.cr && np === 1 ? M.cr === "e" : np === 1 ? M.ly !== "aereo" : k % 2 === 0 && k !== np - 1, x = pd ? d[0] + 30 : d[1] - 30, F = [], pt = [];
-        if (!basc) pr.forEach(function (q) { if (q[0] < x + 25 && q[1] > x - 25) { var a = r1(q[2] - d[2]), b = r1(q[3] - d[2]); F.push([a, b]); if (b > 25 && a < H - 25 && /prat|divis_h|colmeia/i.test(q[7])) pt.push([a, b]); } });
-        var h = basc ? dobradicas(W, [], W <= 900 ? 2 : 3) : dobradicas(H, F), o = { W: W, H: H, v: M.vd, basc: basc, esq: pd, h: h, pt: pt, q: 1, onde: [M.letra], par: M.wall }; // esq: dobradiça na esquerda, olhando de frente
-        var s = JSON.stringify([W, H, M.vd.t, M.vd.pf, basc, pd, h, pt]), j = L.filter(function (y) { return y.s === s; })[0]; if (j) { j.q++; if (j.onde.indexOf(M.letra) < 0) j.onde.push(M.letra); } else { o.s = s; L.push(o); }
+        var W = r1(d[1] - d[0]), H = r1(d[3] - d[2]), basc = M.mk === "basc", corr = !!(M.vid && d[6]), pd = M.vid ? d[5] : M.cr && np === 1 ? M.cr === "e" : np === 1 ? M.ly !== "aereo" : k % 2 === 0 && k !== np - 1, x = pd ? d[0] + 30 : d[1] - 30, F = [], pt = [];
+        if (!basc && !corr) pr.forEach(function (q) { if (q[0] < x + 25 && q[1] > x - 25) { var a = r1(q[2] - d[2]), b = r1(q[3] - d[2]); F.push([a, b]); if (b > 25 && a < H - 25 && /prat|maleiro|colmeia/i.test(q[7])) pt.push([a, b]); } });
+        var h = corr ? [] : basc ? dobradicas(W, [], W <= 900 ? 2 : 3) : dobradicas(H, F), o = { W: W, H: H, v: M.vd, basc: basc, corr: corr, esq: pd, h: h, pt: pt, q: 1, onde: [M.letra], par: M.wall }; // esq: dobradiça na esquerda, olhando de frente
+        var s = JSON.stringify([W, H, M.vd.t, M.vd.pf, basc, corr || pd, corr, h, pt]), j = L.filter(function (y) { return y.s === s; })[0]; if (j) { j.q++; if (j.onde.indexOf(M.letra) < 0) j.onde.push(M.letra); } else { o.s = s; L.push(o); }
       });
     }); return L;
   }
@@ -54,9 +54,10 @@ window.__vidro = (function () {
       g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2.5; g.strokeStyle = z.bate ? "#d02835" : "#c2410c"; g.stroke(); li(cx - 4, cy, cx + 4, cy, "#c2410c", 1.5); li(cx, cy - 4, cx, cy + 4, "#c2410c", 1.5);
       if (o.basc) { li(cx, cy + rr, cx, y + h + 22, "#c2410c", 1, [4, 4]); tx(t1(o.W - z.z), cx, y + h + 38, 22, "center", true, "#c2410c"); } else { var q = dir ? x + w + 14 : x - 14; li(dir ? cx + rr : cx - rr, cy, q + (dir ? 10 : -10), cy, "#c2410c", 1.5); tx(t1(z.z), q + (dir ? 16 : -16), cy, 24, dir ? "left" : "right", true, "#c2410c"); }
     });
-    tx("Porta " + i + " · " + o.q + (o.q === 1 ? " unidade" : " unidades"), 40, 36, 30, "left", true); tx("Vista de costas" + (o.basc ? ", dobradiças em cima" : ", dobradiças à " + (dir ? "direita" : "esquerda")), X0 + 235, CH - 26, 22, "center", false, "#51606e");
+    tx("Porta " + i + " · " + o.q + (o.q === 1 ? " unidade" : " unidades"), 40, 36, 30, "left", true); tx("Vista de costas" + (o.corr ? ", porta de correr" : o.basc ? ", dobradiças em cima" : ", dobradiças à " + (dir ? "direita" : "esquerda")), X0 + 235, CH - 26, 22, "center", false, "#51606e");
     var a = 760, b = 100; function l(t, v, cor) { tx(t, a, b, 20, "left", false, "#51606e"); b += 30; tx(v, a, b, 27, "left", true, cor); b += 46; }
     l("Módulo", o.onde.filter(Boolean).join(", ") + " · parede " + o.par); l("Medida da porta (largura × altura)", t1(o.W) + " × " + t1(o.H) + " mm"); l("Vidro", acha(T, o.v.t)[1]); l("Perfil", acha(P, o.v.pf)[1]);
+    if (o.corr) { l("Porta de correr", "Sem furo de dobradiça", "#c2410c"); return c; }
     l(o.basc ? "Centro dos furos, da esquerda para a direita" : "Centro dos furos, de baixo para cima", o.h.map(function (z) { return t1(o.basc ? o.W - z.z : z.z); }).sort(function (m, n) { return parseFloat(m.replace(",", ".")) - parseFloat(n.replace(",", ".")); }).join(" · ") + " mm", "#c2410c");
     if (o.h.some(function (z) { return z.bate; })) tx("Confira: a dobradiça bate na prateleira", a, b - 8, 22, "left", true, "#d02835");
     // detalhe do furo
@@ -71,7 +72,7 @@ window.__vidro = (function () {
   }
   function arquivo() { return (window.__lcc ? window.__lcc.arquivo().replace(/^LCC- /, "").replace(/\.xlsx$/, "") : "projeto").replace(/^/, "Portas de vidro- ") + ".pdf"; }
   function tela(b, K) {
-    var A = window.__deskApi, L = portas(K); if (!L.length) { b.appendChild(A.f("p", "rm-note", "Nenhuma porta de vidro. Toque em um módulo de porta no 3D e escolha Vidro ou Espelho.")); return; }
+    var A = window.__deskApi, L = portas(K); if (!L.length) { b.appendChild(A.f("p", "rm-note", "Nenhuma porta de vidro. Toque em um módulo ou roupeiro no 3D e escolha Vidro ou Espelho.")); return; }
     var cs = L.map(function (o, i) { return desenha(o, i + 1); }), r = A.f("div", "rm-add"); r.appendChild(A.ma("Baixar em PDF", "primary", function () { A.baixaP(arquivo(), new Blob([pdf(cs)], { type: "application/pdf" }), "Salvo: " + arquivo()); })); b.appendChild(r);
     b.appendChild(A.f("p", "rm-note", "Desenho das costas da porta, em mm. Furo de 35 a 5 mm da borda. O centro fica a pelo menos 70 mm da prateleira. Estas portas não entram na lista de corte."));
     if (L.some(function (o) { return o.h.some(function (z) { return z.bate; }); })) b.appendChild(A.f("p", "rm-note bad", "Tem dobradiça sem lugar livre: mude a quantidade de prateleiras do módulo."));

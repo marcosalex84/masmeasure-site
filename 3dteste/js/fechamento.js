@@ -84,7 +84,7 @@
   C.temFpar = function (t) { return !!SOLTO[t]; };
   C.calc = function (c, ctx) {
     var R = calcF(c, ctx), le = SOLTO[c.t] ? Math.max(0, v(c.p.fle, 0)) : 0, ld = SOLTO[c.t] ? Math.max(0, v(c.p.fld, 0)) : 0; if (!le && !ld || !R.tam || R.rot) return R;
-    var W = R.tam[0], H = R.tam[1], P = R.tam[2]; R.caixas.forEach(function (b) { b[0] += le; b[1] += le; }); (R.vaos || []).forEach(function (q) { q[0] += le; q[1] += le; }); R.tam = [W + le + ld, H, P]; R.larg0 = W;
+    var W = R.tam[0], H = R.tam[1], P = R.tam[2]; R.caixas.forEach(function (b) { b[0] += le; b[1] += le; }); (R.vaos || []).concat(R.vid || []).forEach(function (q) { q[0] += le; q[1] += le; }); R.tam = [W + le + ld, H, P]; R.larg0 = W;
     if (le) desP(R, 0, le, 0, H, tiraP(R, le, H, P, 0, "frente", false), "frente"); if (ld) desP(R, le + W, ld, 0, H, tiraP(R, ld, H, P, 0, "frente", false), "frente"); R.info.push("Com o fechamento na parede, ocupa " + r1(W + le + ld) + " mm."); return R;
   };
   /* quem encosta numa parede do lado e ainda não tem fechamento ali. Canto já ocupado pelo móvel da outra parede não conta */
