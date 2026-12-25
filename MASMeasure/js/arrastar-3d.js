@@ -282,7 +282,7 @@
     var od = ordem(q.wid, q.l, q.i), T0 = ler(A.Te(), q.wid, q.l).itens.map(function (x) { return [x.a, x.w]; }), p = A.aa(), preso = [p.cuba, p.cook, p.coifa].indexOf(q.wid) >= 0;
     function tenta(menos) { return aplicar(ini, q.l, q.wid, function (y) { var x = y.itens[od], g; x.cp = JSON.parse(JSON.stringify(x.cp || [])); poeFpar(x.cp, k, L); g = C.marg(x.cp); x.w -= menos; x.a = k === "e" ? g.e : s.len - g.d - x.w; return x; }); }
     var r = tenta(0), mexeu = r.ok && ler(A.Te(), q.wid, q.l).itens.some(function (x, n) { return n !== od && T0[n] && Math.abs(x.a - T0[n][0]) > 1; }); if (r.ok && !(mexeu && preso)) return "ok";
-    var men = L - q.d; if (men > 0 && T0[od][1] - men >= 250) { r = tenta(men); if (r.ok) return String(Math.round(T0[od][1] - men)); } r = tenta(0); if (r.ok) return "ok"; voltar(ini); return "";
+    var men = L - q.d; if (men > 0 && T0[od][1] - men >= 250 && !ler(A.Te(), q.wid, q.l).itens.some(function (x, n) { return n === od && x.it.k === "mont"; })) { /* o composto tem as medidas do local: o fechamento cresce para fora dele */ r = tenta(men); if (r.ok) return String(Math.round(T0[od][1] - men)); } r = tenta(0); if (r.ok) return "ok"; voltar(ini); return "";
   }
   function porFechs(l, L) { // l: lista de __encostos
     var col0 = colisoes(), n = 0, ruim = 0, menor = []; l.forEach(function (q0) { var q = window.__encostos(A.Te(), true).filter(function (o) { return o.wid === q0.wid && o.l === q0.l && o.lado === q0.lado; })[0]; if (!q) return; var r = porFech(q, L); if (!r) ruim++; else { n++; if (r !== "ok") menor.push(r); } });
@@ -684,7 +684,7 @@
         var D = A.mP(m, l) + (m.k === "vao" || m.k === "nicho" || m.k === "prat" ? 0 : esF()); if (m.k === "sobre" || m.k === "espelho" || m.k === "vao" && !(m.it && m.it.label)) return;
         var z = A.Ne(m, l, res), gela = m.k === "vao" && /gela|refri|torre/.test(m.it.label);
         out.push({ s: s, wid: s.w.id, l: l, i: m.it ? m.it.i : -1, k: m.k, m: m, x0: m.a, x1: m.b, d: D, z0: l === "balcao" && A.mRod(m, l, res.hs) ? 0 : z[0], z1: gela ? Math.max(1800, z[1]) : z[1], zf: z[0] - (window.__ptB ? window.__ptB(m, l) : 0),
-          pux: barra && /^(portas|gavetas|basc|gavbasc|cantoA|cantoB)$/.test(m.k) ? FOLGA : 0,
+          pux: barra && /^(portas|gavetas|basc|gavbasc|mont|cantoA|cantoB)$/.test(m.k) ? FOLGA : 0,
           nome: m.k === "cantoA" || m.k === "cantoB" ? "Canto L" : m.k === "vao" ? m.it.label.replace(/^./, function (y) { return y.toUpperCase(); }) : A.ve(m.it), key: s.w.id + l + m.k + Math.round(m.a) + "+" + Math.round(m.b - m.a) + "z" + Math.round(z[0]) });
       });
     });
@@ -743,6 +743,11 @@
       if (c.k === "portas") for (var i = 0, L = W / n; i < n; i++) { // uma porta: a dobradiça segue o desenho do app
         var esq = n === 1 ? cr ? cr === "e" : c.l !== "aereo" : i % 2 === 0; folha(c, c.s, X0 + L * (esq ? i : i + 1), esq ? 1 : -1, L - 6, c.d, c.zf, zt, c);
       }
+      else if (c.k === "mont" && window.__montC) window.__montC(c.m, c.l, A.Ur(A.Ue(c.s.w), c.s.w)).frs.forEach(function (f, n9) { // módulo composto: cada frente abre do seu jeito
+        var o = Object.assign({}, c, { k: f.t === "porta" ? "portas" : f.t === "gav" ? "gavetas" : "basc", key: c.key + "f" + n9 }), za = c.zf + f.z0, zb = c.zf + f.z1;
+        if (f.t === "porta") folha(o, c.s, c.x0 + (f.ab === "e" ? f.x0 : f.x1), f.ab === "e" ? 1 : -1, f.x1 - f.x0 - 2, c.d, za, zb, c);
+        else puxa(o, c.s, c.x0 + f.x0, c.x0 + f.x1, c.d, f.t === "gav" ? Math.min(500, c.d - 50) : Math.min(500, Math.max(200, f.z1 - f.z0)), za, zb, c, f.t === "gav");
+      });
       else if (c.k === "gavetas" || c.k === "gavbasc") puxa(c, c.s, X0, X1, c.d, Math.min(500, c.d - 50), c.zf, zt, c, true);
       else if (c.k === "basc" || c.k === "forno") puxa(c, c.s, c.x0, c.x1, c.d, Math.min(500, Math.max(200, zt - c.zf)), c.zf, zt, c, false);
       else if (c.gela) puxa(c, c.s, X0 + c.gela, X1 - c.gela, c.d, 600, c.z0, 1800, c, false);
@@ -895,7 +900,7 @@
     if (it.w > v.b - v.a) it.w = Math.floor(v.b - v.a);
     var r = tentar({ it: it, l: l, ini: ini }, { wid: wid, x: v.a + it.w / 2 });
     if (!r.ok) { voltar(ini); draw(); A.Ga("Não coube na parede " + wid + "."); return; }
-    guardar(ini); Ra.sel = { layer: l, i: r.m.i, wid: wid }; fechaCel(); salvar(); conferir(col0);
+    guardar(ini); Ra.sel = { layer: l, i: r.m.i, wid: wid }; fechaCel(); salvar(); if (it.k === "mont") { compor(wid, l, r.m.i, ini); return; } conferir(col0);
   }
 
   /* ---------- arrastar ---------- */
@@ -931,6 +936,7 @@
     }
     if (cancela || !p || !p.ok) { voltar(d.ini); draw(); if (al && !cancela) A.Ga(p.msg || "Não coube nesse lugar."); return; }
     guardar(d.ini); Ra.wid = p.wid; Ra.sel = p.m ? { layer: d.l, i: p.m.i, wid: p.wid } : null; fechaCel(); salvar();
+    if (d.it.k === "mont" && !d.de && p.m) { compor(p.wid, d.l, p.m.i, d.ini); return; }
     if (conferir(d.col0)) return;
     if (!Ra.tip) { Ra.tip = 1; A.Ga("Colocado. Toque no módulo para mudar as medidas, ou arraste para outro lugar."); }
   }
@@ -1172,6 +1178,24 @@
   function girarM(k) { // módulo preso na fileira: precisa soltar antes
     girar(null); var b = pnLivre; b.textContent = ""; Ra.sel = { layer: k.l, i: k.i, wid: k.wid }; b.appendChild(A.f("p", "rm-note", "Este módulo está preso na fileira da parede. Solte para girar ou para montar uma ilha.")); b.appendChild(A.ma("Soltar da parede", "primary", function () { soltarMod(k.wid, k.l, k.i, true); })); pedir();
   }
+  /* módulo composto: abre a tela de montar por dentro. ini: como estava antes de colocar (só quando é novo) */
+  function compor(wid, l, i, ini) {
+    var res = A.Te().res[wid][l], M = res.mods.filter(function (q) { return q.it && q.it.i === i; })[0], m = ler(A.Te(), wid, l).itens.filter(function (q) { return q.i === i; })[0]; if (!M || !m || !window.__mont) return;
+    var z0 = A.mZ(M, l, res.hs)[0], mg = C ? C.marg(m.cp) : { e: 0, d: 0 }, g = vagos(wid, l, i).filter(function (s) { var c = m.a + m.w / 2; return c >= s.a && c <= s.b; })[0], par = segs.filter(function (s) { return s.w.id === wid; })[0].w;
+    function onde(W) { var r = W > m.w && g ? crescer(Math.max(0, m.a - mg.e - g.a), Math.max(0, g.b - m.a - m.w - mg.d), W - m.w) : { t: Math.min(0, W - m.w), e: 0 }; return { w: m.w + r.t, a: m.a - r.e }; }
+    window.__mont.abrir({
+      l: l, W: m.w, mt: M.pr && M.pr.mt,
+      calc: function (mt, W) { return window.__montC({ k: "mont", a: 0, b: W, it: M.it, zb: M.zb, zt: M.zt, low: M.low, pr: Object.assign({}, M.pr || {}, { mt: mt }) }, l, res.hs); },
+      larg: function (W) { return onde(W).w; },
+      pts: function (W) { var a = onde(W).a; return A.Zo(par, l).map(function (p) { var d = w(p.d); return { nome: p.nome, pedra: p.pedra, x: w(p.x) - a, z: w(p.z) - z0, w: w(p.w) || d || 25, h: w(p.h) || d || 25 }; }); },
+      cancela: function () { if (ini) { voltar(ini); Ra.sel = null; if (tool === "mod") fecharMod(); salvar(); } draw(); },
+      ok: function (mt, W) {
+        var col0 = colisoes(), i0 = foto(), y = onde(W), r = aplicar(i0, l, wid, function (q) { var x = q.itens.filter(function (k) { return k.i === i; })[0]; x.w = y.w; x.a = y.a; x.md = Object.assign({}, x.md || {}, { mt: mt }); return x; });
+        if (!r.ok) { voltar(i0); draw(); A.Ga("Não cabe com essa medida."); return; }
+        guardar(i0); Ra.sel = { layer: l, i: r.m.i, wid: wid }; salvar(); if (!cel()) editar(wid, l, r.m.i); conferir(col0);
+      }
+    });
+  }
   function podeSoltar(m) { return !!m && /^(portas|gavetas|basc|nicho|forno|gavbasc)$/.test(m.k) && A.cpOk(m); }
   function soltarMod(wid, l, i, gira) {
     var res = A.Te().res[wid][l], m = res.mods.filter(function (q) { return q.it && q.it.i === i; })[0]; if (!podeSoltar(m)) { A.Ga("Este módulo não dá para soltar da parede."); return; }
@@ -1182,7 +1206,7 @@
   function listaC(b, wid, l, i) { // no painel do módulo
     var ja = A.cpMod({ id: wid }, l, i); b.appendChild(A.f("span", "rm-ang-t", "Componentes"));
     ja.forEach(function (c, n) { if (C.T[c.t]) b.appendChild(A.ma(C.T[c.t].n + " · mudar", "", function () { if (C.T[c.t].dentro && !DENTRO) verDentro(true); editarC({ wid: wid, l: l, i: i, n: n }); })); });
-    b.appendChild(A.f("p", "rm-note", "Adicionar componente:")); var row = A.f("div", "row"); Object.keys(C.T).forEach(function (t) { var T = C.T[t]; if (T.em === "parede" || t === "mao" && l === "balcao" || ja.some(function (c) { return c.t === t && t !== "prat" && t !== "led"; })) return; row.appendChild(A.ma("+ " + T.n, "", function () { porNoModulo(t, wid, l, i); })); }); b.appendChild(row);
+    b.appendChild(A.f("p", "rm-note", "Adicionar componente:")); var row = A.f("div", "row"); Object.keys(C.T).forEach(function (t) { var T = C.T[t]; if (T.em === "parede" || T.dentro && ler(A.Te(), wid, l).itens.some(function (q) { return q.i === i && q.it.k === "mont"; }) || t === "mao" && l === "balcao" || ja.some(function (c) { return c.t === t && t !== "prat" && t !== "led"; })) return; row.appendChild(A.ma("+ " + T.n, "", function () { porNoModulo(t, wid, l, i); })); }); b.appendChild(row);
   }
 
   /* ---------- toque, giro e zoom ---------- */
@@ -1304,6 +1328,7 @@
         row.appendChild(A.ma("−", "", function () { vai(v - st); })); row.appendChild(inp); row.appendChild(A.ma("+", "", function () { vai(v + st); })); b.appendChild(row);
       }
       if (m) {
+        if (m.it.k === "mont" && window.__mont) { b.appendChild(A.f("p", "rm-note", window.__mont.resumo(m.md && m.md.mt, l))); b.appendChild(A.ma("Montar por dentro", "primary", function () { compor(wid, l, i); })); }
         num("Largura (mm)", m.w, function (x) {
           if (x <= m.w) { mudar(function (q) { q.w = Math.max(MIN, x); }); return; }
           var mg = C ? C.marg(m.cp) : { e: 0, d: 0 }, g = vagos(wid, l, i).filter(function (s) { var c = m.a + m.w / 2; return c >= s.a && c <= s.b; })[0]; if (!g) { mudar(function (q) { q.w = x; }); return; }
@@ -1316,11 +1341,11 @@
           num(l === "alto" ? "Altura total (mm)" : "Altura da caixa (mm)", z[1] - z[0], function (x) { poe("h", Math.max(150, Math.min(2730, x)), z0[1] - z0[0]); }, 50);
           num("Profundidade, sem a porta (mm)", A.mP(M, l), function (x) { poe("p", Math.max(150, Math.min(1000, x)), P0); }, 50);
           num("Altura do chão (mm)", z[0], function (x) { poe("z", Math.max(0, x), z0[0]); }, 50);
-          if (w(pr.h) || w(pr.p) || pr.z != null) { b.appendChild(A.f("p", "rm-note", "Medida só deste módulo." + (l === "balcao" && !A.mPad(M) ? " O tampo do ambiente não passa por cima dele: ponha uma chapa." : ""))); b.appendChild(A.ma("Voltar às medidas do ambiente", "", function () { mudar(function (q) { var z = {}; ["n", "cb", "cc", "vd", "cor", "pb"].forEach(function (k) { if (q.md && q.md[k] != null) z[k] = q.md[k]; }); q.md = Object.keys(z).length ? z : null; }); })); }
+          if (w(pr.h) || w(pr.p) || pr.z != null) { b.appendChild(A.f("p", "rm-note", "Medida só deste módulo." + (l === "balcao" && !A.mPad(M) ? " O tampo do ambiente não passa por cima dele: ponha uma chapa." : ""))); b.appendChild(A.ma("Voltar às medidas do ambiente", "", function () { mudar(function (q) { var z = {}; ["n", "cb", "cc", "vd", "cor", "pb", "mt"].forEach(function (k) { if (q.md && q.md[k] != null) z[k] = q.md[k]; }); q.md = Object.keys(z).length ? z : null; }); })); }
         })();
         if (l === "aereo" && (m.it.k === "portas" || m.it.k === "basc")) (function () { var pj = w(A.aa().ptB), at = window.__ptB({ k: m.it.k, pr: m.md }, l); num("Porta desce abaixo da caixa (mm)", at, function (x) { x = Math.max(0, Math.min(100, x)); mudar(function (q) { var d = Object.assign({}, q.md || {}); if (x === pj) delete d.pb; else d.pb = x; q.md = Object.keys(d).length ? d : null; }); }, 5); if (at !== pj) b.appendChild(A.f("p", "rm-note", "Só neste módulo. Nos outros: " + pj + " mm.")); })();
         if (m.it.cr) { var cm = A.crMed({ pr: m.md, crP: 0 }, l), pm = function (k, x) { mudar(function (q) { var d = Object.assign({}, q.md || {}); d[k] = Math.max(0, Math.min(200, x)); q.md = d; }); }; num("Afastamento da parede (mm)", cm.cb, function (x) { pm("cb", x); }, 10); num("Fechamento do canto (mm)", cm.cc, function (x) { pm("cc", x); }, 10); b.appendChild(A.f("p", "rm-note", "Fica sempre na quina. O móvel da outra parede encosta no fechamento.")); } else num("Distância da esquerda (mm)", m.a, function (x) { mudar(function (q) { q.a = Math.max(0, x); }); }, 50);
-        if ((m.it.k === "portas" || m.it.k === "basc") && window.__vidro) (function () { // porta de MDF, de vidro ou de espelho com perfil de alumínio
+        if ((m.it.k === "portas" || m.it.k === "basc" || m.it.k === "mont") && window.__vidro) (function () { // porta de MDF, de vidro ou de espelho com perfil de alumínio
           var V = window.__vidro, vd = m.md && m.md.vd, tp = !vd ? "mdf" : /^esp/.test(vd.t) ? "esp" : "vid"; function poe(x) { mudar(function (q) { var d = Object.assign({}, q.md || {}); if (x) d.vd = x; else delete d.vd; q.md = Object.keys(d).length ? d : null; }); }
           op("Porta de", [{ k: "mdf", n: "MDF" }, { k: "vid", n: "Vidro" }, { k: "esp", n: "Espelho" }], tp, function (c) { poe(c === "mdf" ? null : { t: c === "vid" ? "incolor" : "espelho", pf: vd ? vd.pf : "preto", m: vd ? vd.m : "largo" }); });
           if (vd) { op(tp === "vid" ? "Tipo do vidro" : "Tipo do espelho", V.T.filter(function (x) { return /^esp/.test(x[0]) === (tp === "esp"); }).map(function (x) { return { k: x[0], n: x[1].replace(/^(Vidro|Espelho) /, "").replace(/^./, function (y) { return y.toUpperCase(); }) }; }), vd.t, function (c) { poe({ t: c, pf: vd.pf, m: vd.m, hx: vd.hx }); }); b.appendChild(V.escolhe(vd.m, false, vd, function (c) { poe({ t: vd.t, pf: vd.pf, m: c }); })); if (vd.m === "crist" && !/^(ponto|toque|slim|concha)$/.test(A.aa().puxador || "barra")) op("Puxador", [{ k: "0", n: "Ponto (sugerido)" }, { k: "1", n: "O mesmo do projeto" }], vd.hx ? "1" : "0", function (c) { poe({ t: vd.t, pf: vd.pf, m: vd.m, hx: +c }); }); op("Cor do perfil de alumínio", V.P.map(function (x) { return { k: x[0], n: x[1] }; }), vd.pf, function (c) { poe({ t: vd.t, pf: c, m: vd.m, hx: vd.hx }); }); b.appendChild(A.ma("Ver portas de vidro e pedir preço", "", function () { A.Kr("vid"); })); }
