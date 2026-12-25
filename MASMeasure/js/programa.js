@@ -205,7 +205,8 @@
   function abriu() { return ["pjDesk", "room"].some(function (i) { var e = $(i); return e && !e.hidden; }); }
   function tiraCapa() { clearInterval(capaT); if (capaA) capaA.remove(); capaA = null; }
   function naoAbriu() {
-    if (!capaA || capaA.dataset.f) return; capaA.dataset.f = "1"; capaA.textContent = ""; var c = el("div", "pg-jc"); c.setAttribute("role", "alertdialog"); c.setAttribute("aria-label", "Não deu para abrir"); c.appendChild(el("h2", "", "Não deu para abrir agora")); c.appendChild(el("p", "", "A memória do aparelho não respondeu. Recarregue o programa e abra de novo. Os projetos salvos continuam guardados."));
+    if (!capaA || capaA.dataset.f) return; capaA.dataset.f = "1"; capaA.textContent = ""; var c = el("div", "pg-jc"); c.setAttribute("role", "alertdialog"); c.setAttribute("aria-label", "Não deu para abrir"); c.appendChild(el("h2", "", "Não deu para abrir agora")); c.appendChild(el("p", "", "Recarregue o programa e abra de novo. Os projetos salvos continuam guardados."));
+    if (window.__masOnde) c.appendChild(el("p", "pg-dt", "Detalhe para o suporte: " + window.__masOnde));
     var r = el("div", "pg-linha"); r.appendChild(bt("Voltar", "pg-b2", function () { tiraCapa(); home.hidden = false; })); r.appendChild(bt("Recarregar", "pg-bt", function () { location.reload(); })); c.appendChild(r); capaA.appendChild(c); r.lastChild.focus();
   }
   function cobre() {
@@ -213,8 +214,8 @@
     capaT = setInterval(function () { if (abriu()) tiraCapa(); else if (Date.now() - t0 > 7000) naoAbriu(); }, 60);
   }
   window.__masNaoAbriu = naoAbriu;
-  (function () { var L = window.__mas3d && window.__mas3d.lib, s = el("style"); s.textContent = ".pg-capa{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--ground,#eef1f3);color:var(--ink,#16202b)}.pg-capa>span{font:600 17px var(--body);opacity:0;animation:pgcapa .2s .35s forwards}@keyframes pgcapa{to{opacity:1}}"; document.head.appendChild(s); if (!L) return;
-    ["open", "projetar", "novo"].forEach(function (k) { var f = L[k]; L[k] = function () { $("room").hidden = true; cobre(); try { return f.apply(L, arguments); } catch (e) { setTimeout(naoAbriu, 0); throw e; } }; }); })();
+  (function () { var L = window.__mas3d && window.__mas3d.lib, s = el("style"); s.textContent = ".pg-capa{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--ground,#eef1f3);color:var(--ink,#16202b)}.pg-dt{font-size:12.5px!important;opacity:.8;word-break:break-word}.pg-capa>span{font:600 17px var(--body);opacity:0;animation:pgcapa .2s .35s forwards}@keyframes pgcapa{to{opacity:1}}"; document.head.appendChild(s); if (!L) return;
+    ["open", "projetar", "novo"].forEach(function (k) { var f = L[k]; L[k] = function () { $("room").hidden = true; cobre(); try { return f.apply(L, arguments); } catch (e) { window.__masOnde = k + ": " + e.message; setTimeout(naoAbriu, 0); throw e; } }; }); })();
 
   /* ---------- entrada (login) ---------- */
   var lg = document.querySelector("#login .lg-card"); if (lg) { lg.insertBefore(marca(), lg.firstChild); }
