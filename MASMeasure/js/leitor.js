@@ -16,13 +16,13 @@
   function marca() { [].forEach.call(st.m.children, function (b, i) { var on = i - 1 === st.sel; b.setAttribute("aria-pressed", on); if (on) b.scrollIntoView({ block: "nearest", inline: "center" }); }); st.ant1.hidden = st.pro1.hidden = st.sel < 0; st.ant1.disabled = st.sel <= 0; st.pro1.disabled = st.sel >= st.mapa.length - 1; }
   /* quadros: o pedaço da página que aparece. Módulo em tela estreita = explodido em cima, peças e montado embaixo */
   function quadros() {
-    var W = st.v.clientWidth, H = st.v.clientHeight, l = [], i; if (st.sel >= 0) { var q = st.mapa[st.sel], x0 = 32, x1 = 563, c = 330; if (W < 760 && W < H * 1.25) { l.push({ p: q.pag, x: x0, y: q.y - 2, w: 400, h: 34, l: W - 20 }, { p: q.pag, x: x0, y: q.y + 32, w: c - x0, h: q.h - 30, l: W - 20 }, { p: q.pag, x: c, y: q.y + 32, w: x1 - c, h: q.h - 30, l: W - 20 }); } else { var w = x1 - x0, h = q.h + 4; l.push({ p: q.pag, x: x0, y: q.y - 2, w: w, h: h, l: Math.min(W - 20, (H - 20) * w / h) }); } return l; }
+    var W = st.v.clientWidth, H = st.v.clientHeight, l = [], i; if (st.sel >= 0) { var q = st.mapa[st.sel], x0 = 32, x1 = 563, c = 330; if (W < 760 && W < H * 1.25 && q.larg) l.push({ p: q.pag, x: x0, y: q.y - 2, w: x1 - x0, h: q.h + 4, l: Math.max(W - 20, 660) }); else if (W < 760 && W < H * 1.25) { l.push({ p: q.pag, x: x0, y: q.y - 2, w: 400, h: 34, l: W - 20 }, { p: q.pag, x: x0, y: q.y + 32, w: c - x0, h: q.h - 30, l: W - 20 }, { p: q.pag, x: c, y: q.y + 32, w: x1 - c, h: q.h - 30, l: W - 20 }); } else { var w = x1 - x0, h = q.h + 4; l.push({ p: q.pag, x: x0, y: q.y - 2, w: w, h: h, l: Math.min(W - 20, (H - 20) * w / h) }); } return l; }
     for (i = 1; i <= st.pdf.numPages; i++) l.push({ p: i, x: 0, y: 0, w: st.tam[i - 1][0], h: st.tam[i - 1][1], l: Math.min(W - 20, 900) }); return l;
   }
   function monta() {
-    if (!st || !st.pdf) return; var n = ++st.n; if (st.obs) st.obs.disconnect(); st.c.textContent = ""; st.pz.textContent = Math.round(st.z * 100) + "%"; st.c.style.width = st.z > 1 ? st.z * st.v.clientWidth + "px" : "";
+    if (!st || !st.pdf) return; var n = ++st.n; if (st.obs) st.obs.disconnect(); st.c.textContent = ""; st.pz.textContent = Math.round(st.z * 100) + "%"; var Q = quadros(), lm = Math.max.apply(null, [0].concat(Q.map(function (q) { return q.l * st.z + 20; }))); st.c.style.width = st.z > 1 || lm > st.v.clientWidth + 1 ? Math.max(st.z * st.v.clientWidth, lm) + "px" : "";
     st.obs = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { st.obs.unobserve(e.target); pinta(e.target, n); } }); }, { root: st.v, rootMargin: "300px" });
-    quadros().forEach(function (q) { var d = el("div", "lt-f"); d.q = q; d.style.width = q.l * st.z + "px"; d.style.height = q.l * st.z * q.h / q.w + "px"; st.c.appendChild(d); st.obs.observe(d); });
+    Q.forEach(function (q) { var d = el("div", "lt-f"); d.q = q; d.style.width = q.l * st.z + "px"; d.style.height = q.l * st.z * q.h / q.w + "px"; st.c.appendChild(d); st.obs.observe(d); });
   }
   function pinta(d, n) {
     var q = d.q, s = st; s.pdf.getPage(q.p).then(function (pg) {
