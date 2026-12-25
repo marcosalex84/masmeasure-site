@@ -67,8 +67,8 @@ window.__caixa = (function () {
     }
     /* canto do aéreo: frente fixa na ponta da direita, com o fechamento em L que encosta no móvel da outra parede */
     if (canto) {
-      cada("frente_fixa", function (p, i, c, l, t) { var g = w(p.pb); cx(p, c1 - l, c1, (H - c + g) / 2 - g, (H + c - g) / 2, D, D + t); }); // pb: quanto a porta do aéreo desce abaixo da caixa
-      cada("fechamento", function (p, i, c, l, t) { var xv = W - (o.vz || D), dei = g.fechamento.length > 1 && p === g.fechamento[0]; if (!dei) cx(p, xv - t, xv, 0, c, D + t, D + t + l); else cx(p, xv, xv + c, 0, t, D + t, D + t + l); });
+      cada("frente_fixa", function (p, i, c, l, t) { var g = w(p.pb), z0 = (H - c + g) / 2 - g, z1 = (H + c - g) / 2, r = p.rc; if (r && r[0] < l) { cx(p, c1 - l, c1 - r[0], z0, z1, D, D + t); cx(p, c1 - r[0], c1, z0 + r[1], z1, D, D + t); } else cx(p, c1 - l, c1, z0, z1, D, D + t); }); // pb: quanto a porta do aéreo desce abaixo da caixa
+      cada("fechamento", function (p, i, c, l, t) { var xv = W - (o.vz || D), dei = g.fechamento.length > 1 && p === g.fechamento[0]; if (!dei) cx(p, xv - t, xv, -w(p.pb), c - w(p.pb), D + t, D + t + l); else cx(p, xv, xv + c, 0, t, D + t, D + t + l); });
     }
     if (o.esq) B.forEach(function (b) { var a = W - b[1]; b[1] = W - b[0]; b[0] = a; });
     return { cx: B, H: H, rod: rod, e: e, falta: Object.keys(g).filter(function (n) { return !B.some(function (b) { return b[7] === n; }); }) };
