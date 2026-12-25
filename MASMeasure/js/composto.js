@@ -232,6 +232,11 @@ window.__mont = (function () {
       }
       b.appendChild(el("h3", "", "Vão " + (sel.v + 1) + " de " + mt.v.length)); nota("Toque num vão do desenho para escolher.");
       rot("O que vai neste vão"); esc2(PRONTOS, chave(v), function (k) { muda(function () { v.p = PRONTOS.filter(function (x) { return x[0] === k; })[0][2](); sel.p = 0; }); });
+      var so1 = v.p.filter(function (x) { return x.t === "gav" && x.g.length === 1; }); v.p.forEach(function (pt, ip) { // aparece mesmo com a porta do mesmo vão escolhida
+        var PA = VR.p[ip]; if (so1.indexOf(pt) < 0 || !PA.la) return;
+        num("Altura do corpo da gaveta" + (so1.length > 1 ? " " + (so1.indexOf(pt) + 1) : "") + " (mm)", PA.la, 10, function (x) { var y = Math.max(50, Math.min(PA.lm, x)); if (y !== x) A.Ga("O corpo desta gaveta vai de 50 a " + Math.round(PA.lm) + " mm."); muda(function () { if (y >= PA.lm - .5) delete pt.gc; else pt.gc = y; }); });
+        nota(pt.gc ? "É a lateral da gaveta. A frente continua com " + r1(PA.fr[0].z1 - PA.fr[0].z0) + " mm." : "Automático: 30 mm menor que a frente."); if (pt.gc) { var g2 = el("div", "mt-g"); g2.appendChild(A.ma("Voltar ao automático", "", function () { muda(function () { delete pt.gc; }); })); b.appendChild(g2); }
+      });
       num("Largura do vão, por dentro (mm)", VR[1] - VR[0], 10, function (x) { muda(function () { if (mt.m !== "livre") { mt.m = "livre"; mt.v.forEach(function (q) { q.w = 0; }); } if (mt.v.length > 1) { v.w = Math.max(MINV, x); if (mt.v.every(function (q) { return q.w > 0; })) mt.v[sel.v === mt.v.length - 1 ? sel.v - 1 : mt.v.length - 1].w = 0; } }); });
       if (mt.m === "livre" && mt.v.length > 1) nota(v.w ? "Medida fixa. Os vãos sem medida dividem o que sobra." : "Automático: divide o que sobra dos outros.");
       var mv = el("div", "mt-g"); mv.style.marginTop = "8px";
@@ -247,10 +252,6 @@ window.__mont = (function () {
       else if (pt.g.length > 1) {
         PA.fr.forEach(function (f, i) { num("Altura da " + (i + 1) + "ª frente, de cima para baixo (mm)", f.z1 - f.z0, 10, function (x) { muda(function () { pt.gh[i] = Math.max(80, x); if (pt.gh.every(function (h) { return h > 0; })) pt.gh[i === pt.gh.length - 1 ? i - 1 : pt.gh.length - 1] = 0; }); }); });
         if (pt.gh.some(function (h) { return h > 0; })) { var g0 = el("div", "mt-g"); g0.style.marginTop = "8px"; g0.appendChild(A.ma("Voltar às alturas automáticas", "", function () { muda(function () { pt.gh = pt.gh.map(function () { return 0; }); }); })); b.appendChild(g0); }
-      }
-      if (pt.t === "gav" && pt.g.length === 1 && PA.la) {
-        num("Altura do corpo da gaveta (mm)", PA.la, 10, function (x) { var y = Math.max(50, Math.min(PA.lm, x)); if (y !== x) A.Ga("O corpo desta gaveta vai de 50 a " + Math.round(PA.lm) + " mm."); muda(function () { if (y >= PA.lm - .5) delete pt.gc; else pt.gc = y; }); });
-        nota(pt.gc ? "É a lateral da gaveta. A frente continua com " + r1(PA.fr[0].z1 - PA.fr[0].z0) + " mm." : "Automático: 30 mm menor que a frente."); if (pt.gc) { var g2 = el("div", "mt-g"); g2.appendChild(A.ma("Voltar ao automático", "", function () { muda(function () { delete pt.gc; }); })); b.appendChild(g2); }
       }
       if (v.p.length > 1) num("Altura desta parte (mm)", PA.h, 10, function (x) { muda(function () { pt.h = Math.max(80, x); if (v.p.every(function (q) { return q.h > 0; })) v.p[sel.p === v.p.length - 1 ? sel.p - 1 : v.p.length - 1].h = 0; }); });
       rot("Dividir o vão em cima e embaixo"); var dg = el("div", "mt-g"); [["porta", "+ Porta"], ["gav", "+ Gaveta"], ["basc", "+ Basculante"], ["aberto", "+ Aberto"]].forEach(function (q) { if (v.p.length < 5) dg.appendChild(A.ma(q[1], "", function () { muda(function () { v.p.splice(sel.p + 1, 0, q[0] === "gav" ? gav([1]) : q[0] === "porta" ? porta(1, 0) : { t: q[0], pr: 0, h: 0 }); sel.p++; }); })); }); if (v.p.length > 1) dg.appendChild(A.ma("Tirar esta parte", "dk-del", function () { muda(function () { v.p.splice(sel.p, 1); }); })); b.appendChild(dg);
