@@ -9,7 +9,7 @@ window.__ferr = (function () {
   function tq(x) { return String(r2(x)).replace(".", ","); }
   function lim(x) { return String(x == null ? "" : x).replace(/\s+/g, " ").trim(); }
   function serve(n) { return !/^(Chapa |M\. fita|M\u00f3dulo: )/.test(n) && !/^Puxador cava/i.test(n) && (!/\(m\u00b2\)$/.test(n) || /^Espelho colado/.test(n)); } // vidro e espelho avulso têm a lista deles; cava é usinagem
-  function bonito(n) { return n.replace(/^Dobradiças/, "Dobradiça").replace(/^Puxadores/, "Puxador").replace(/^trilho telescópico/i, "Corrediça telescópica").replace(/^trilho invisível/i, "Corrediça invisível").replace(/(\d)mm$/, "$1 mm").replace(/ \(m²\)$/, ""); }
+  function bonito(n) { return n.replace(/^Dobradiças especiais/, "Dobradiça especial").replace(/^Dobradiças/, "Dobradiça").replace(/^Puxadores/, "Puxador").replace(/^trilho telescópico/i, "Corrediça telescópica").replace(/^trilho invisível/i, "Corrediça invisível").replace(/(\d)mm$/, "$1 mm").replace(/ \(m²\)$/, ""); }
   function un(n) { return /^trilho (teles|invis)/i.test(n) ? "par" : api().un(n); }
 
   /* devolve o que somar ou tirar do material do projeto */

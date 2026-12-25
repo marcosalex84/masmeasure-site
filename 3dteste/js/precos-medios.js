@@ -25,7 +25,8 @@
       if ((m = /^M\. fita (.+?)(\d+(?:[.,]\d+)?)mm .* (\d+(?:[.,]\d+)?)mm$/.exec(s))) return Math.round(entre(FITA[tipo(m[1])], n(m[3])) * 100) / 100;
       if (/^trilho invis/i.test(s)) return 73;
       if (/^trilho teles/i.test(s)) return 37;
-      if (/^Dobradi.*(17\d|16\d)/i.test(s)) return 19;
+      if (/^Dobradi.*especiais/i.test(s)) return null; // depende do perfil: sem média
+    if (/^Dobradi.*(17\d|16\d)/i.test(s)) return 19;
       if (/^Dobradi.*canto/i.test(s)) return 12;
       if (/^Dobradi/i.test(s)) return 4.5;
       if (/^Pist/i.test(s)) return 14;
