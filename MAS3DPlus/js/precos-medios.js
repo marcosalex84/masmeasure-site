@@ -48,6 +48,7 @@
       if (/^Suporte para m.vel suspenso/i.test(s)) return 8; // estimativa
       if (/^P. para m.vel/i.test(s)) return 6; // estimativa
       if (/^Fixa..o de painel/i.test(s)) return 2; // estimativa
+      if (/^Sapata/i.test(s)) return 2.25; // custo passado pelo Marcos
       if (/^Fecho-toque/i.test(s)) return 10;
       if (/^Perfil trilho porta de correr/i.test(s)) return 35;
       if (/^Kit roldanas/i.test(s)) return 20;
