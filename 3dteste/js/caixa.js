@@ -42,8 +42,8 @@ window.__caixa = (function () {
     /* portas: 4 de sobra em volta, 4 entre elas; ficam por fora da caixa */
     ["portas", "porta"].forEach(function (n) {
       var q = qt(n); if (!q) return; var p0 = um(n), l0 = w(p0.larg), tot = q * l0 + (q - 1) * o.fg, x = canto ? c0 + o.sb : c0 + (Wc - tot) / 2, k = 0;
-      if (o.vt) { cada(n, function (p, i, c, l, t) { cx(p, c0 + (Wc - l) / 2, c0 + (Wc + l) / 2, i ? H - o.sb - c : o.sb, i ? H - o.sb : o.sb + c, D, D + t); }); return; }
-      cada(n, function (p, i, c, l, t) { var z = rod + (H - rod - c) / 2; cx(p, x + k, x + k + l, z, z + c, D, D + t); k += l + o.fg; });
+      if (o.vt) { cada(n, function (p, i, c, l, t) { cx(p, c0 + (Wc - l) / 2, c0 + (Wc + l) / 2, i ? H - o.sb - c : o.sb - w(p.pb), i ? H - o.sb : o.sb + c - w(p.pb), D, D + t); }); return; }
+      cada(n, function (p, i, c, l, t) { var g = w(p.pb), z = rod + (H - rod - c + g) / 2 - g; cx(p, x + k, x + k + l, z, z + c, D, D + t); k += l + o.fg; });
     });
     cada("frente_rec", function (p, i, c, l, t) { cx(p, c0 + (Wc - l) / 2, c0 + (Wc + l) / 2, (H - c) / 2, (H + c) / 2, D, D + t); });
     cada("porta_basc", function (p, i, c, l, t) { cx(p, c0 + (Wc - l) / 2, c0 + (Wc + l) / 2, H - o.sb - c, H - o.sb, D, D + t); });
@@ -67,7 +67,7 @@ window.__caixa = (function () {
     }
     /* canto do aéreo: frente fixa na ponta da direita, com o fechamento em L que encosta no móvel da outra parede */
     if (canto) {
-      cada("frente_fixa", function (p, i, c, l, t) { cx(p, c1 - l, c1, (H - c) / 2, (H + c) / 2, D, D + t); });
+      cada("frente_fixa", function (p, i, c, l, t) { var g = w(p.pb); cx(p, c1 - l, c1, (H - c + g) / 2 - g, (H + c - g) / 2, D, D + t); }); // pb: quanto a porta do aéreo desce abaixo da caixa
       cada("fechamento", function (p, i, c, l, t) { var xv = W - (o.vz || D), dei = g.fechamento.length > 1 && p === g.fechamento[0]; if (!dei) cx(p, xv - t, xv, 0, c, D + t, D + t + l); else cx(p, xv, xv + c, 0, t, D + t, D + t + l); });
     }
     if (o.esq) B.forEach(function (b) { var a = W - b[1]; b[1] = W - b[0]; b[0] = a; });
