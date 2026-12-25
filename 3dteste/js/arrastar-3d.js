@@ -7,8 +7,8 @@
   if (!A) return;
   var $ = function (i) { return document.getElementById(i); }, Ra = A.Ra, w = A.w;
   var C = window.__comps, LARG = { // larguras de partida (planilha Cozinhas 2.7); depois é só tocar e mudar
-    balcao: { "1 porta": 350, "2 portas": 800, "gaveteiro 3 gavetas": 600, "gaveteiro 4 gavetas": 600, "nicho": 600 },
-    aereo: { "1 porta": 400, "2 portas": 900, "basculante": 700, "2 basculantes": 700, "nicho": 600 },
+    balcao: { "1 porta": 350, "2 portas": 800, "gaveteiro 3 gavetas": 600, "gaveteiro 4 gavetas": 600, "nicho": 600, "canto reto 1 porta": 1100, "canto reto 2 portas": 1400, "gaveteiro misto": 600, "gavetão com basculante": 700, "forno embutido": 600 },
+    aereo: { "1 porta": 400, "2 portas": 900, "basculante": 700, "2 basculantes": 700, "nicho": 600, "canto reto 1 porta": 800, "canto reto 2 portas": 1100, "2 basculantes verticais": 900 },
     alto: { "1 porta": 500, "2 portas": 900, "nicho": 600 }
   };
   var IMA = 80, MIN = 150, CON = null, MED = null, NACAPA = false, MOV = false, FOTO = false, QF = null; // FOTO: escolhendo ângulo para o orçamento. CON: modo Construir ambiente (construir-3d.js)
@@ -601,7 +601,8 @@
     return L;
   }
   /* encaixa sem sobrepor: cada módulo fica onde está e só anda se precisar abrir lugar */
-  function encaixar(itens, L) { // o tamponamento ocupa lugar ao lado do módulo
+  function encaixar(itens, L) { itens.forEach(function (m) { if (m.it.cr === "e") m.a = -1e5; else if (m.it.cr === "d") m.a = 1e5; }); // canto reto: sempre na quina
+    // o tamponamento ocupa lugar ao lado do módulo
     var g = itens.map(function (m) { var k = C ? C.marg(m.cp) : { e: 0, d: 0 }; m.a -= k.e; m.w += k.e + k.d; return k; }), ok = encaixar0(itens, L);
     itens.forEach(function (m, i) { m.a += g[i].e; m.w -= g[i].e + g[i].d; }); return ok;
   }
@@ -618,7 +619,7 @@
       var soma = l.reduce(function (t, m) { return t + m.w; }, 0), n = l.filter(function (m) { return m.novo; })[0];
       if (soma > s.b - s.a + 1) {
         var cabe = Math.floor(s.b - s.a - soma + (n ? n.w : 0));
-        if (n && n.encolhe && cabe >= 250) n.w = cabe; else { ok = false; if (n) n.sobra = Math.max(0, cabe); return; }
+        if (n && n.encolhe && cabe >= (n.min || 250)) n.w = cabe; else { ok = false; if (n) n.sobra = Math.max(0, cabe); return; }
       }
       if (n) { // ímã: vizinhos e cantos
         var i = l.indexOf(n), e = i ? l[i - 1].a + l[i - 1].w : s.a, dd = i < l.length - 1 ? l[i + 1].a : s.b;
@@ -675,7 +676,7 @@
         var D = A.mP(m, l) + (m.k === "vao" || m.k === "nicho" || m.k === "prat" ? 0 : esF()); if (m.k === "sobre" || m.k === "espelho" || m.k === "vao" && !(m.it && m.it.label)) return;
         var z = A.Ne(m, l, res), gela = m.k === "vao" && /gela|refri|torre/.test(m.it.label);
         out.push({ s: s, wid: s.w.id, l: l, i: m.it ? m.it.i : -1, k: m.k, m: m, x0: m.a, x1: m.b, d: D, z0: l === "balcao" && A.mRod(m, l, res.hs) ? 0 : z[0], z1: gela ? Math.max(1800, z[1]) : z[1], zf: z[0],
-          pux: barra && /^(portas|gavetas|basc|cantoA|cantoB)$/.test(m.k) ? FOLGA : 0,
+          pux: barra && /^(portas|gavetas|basc|gavbasc|cantoA|cantoB)$/.test(m.k) ? FOLGA : 0,
           nome: m.k === "cantoA" || m.k === "cantoB" ? "Canto L" : m.k === "vao" ? m.it.label.replace(/^./, function (y) { return y.toUpperCase(); }) : A.ve(m.it), key: s.w.id + l + m.k + Math.round(m.a) + "+" + Math.round(m.b - m.a) + "z" + Math.round(z[0]) });
       });
     });
@@ -730,12 +731,12 @@
       }
     }
     cs.forEach(function (c) {
-      var X0 = c.x0 + (c.fl || 0), X1 = c.x1 - (c.fr || 0), W = X1 - X0, n = Math.max(1, c.m.it && c.m.it.n || 1), zt = c.l === "balcao" ? A.mZ(c.m, "balcao", A.Ur(A.Ue(c.s.w), c.s.w))[1] : c.z1;
+      var X0 = c.x0 + (c.fl || 0), X1 = c.x1 - (c.fr || 0), cr = c.k === "portas" && c.m.it && c.m.it.cr, cm = cr ? A.crMed(c.m, c.l) : null, W; if (cr === "e") X0 += cm.ff + cm.cc; if (cr === "d") X1 -= cm.ff + cm.cc; W = X1 - X0; var n = Math.max(1, c.m.it && c.m.it.n || 1), zt = c.l === "balcao" ? A.mZ(c.m, "balcao", A.Ur(A.Ue(c.s.w), c.s.w))[1] : c.z1;
       if (c.k === "portas") for (var i = 0, L = W / n; i < n; i++) { // uma porta: a dobradiça segue o desenho do app
-        var esq = n === 1 ? c.l !== "aereo" : i % 2 === 0; folha(c, c.s, X0 + L * (esq ? i : i + 1), esq ? 1 : -1, L - 6, c.d, c.zf, zt, c);
+        var esq = n === 1 ? cr ? cr === "e" : c.l !== "aereo" : i % 2 === 0; folha(c, c.s, X0 + L * (esq ? i : i + 1), esq ? 1 : -1, L - 6, c.d, c.zf, zt, c);
       }
-      else if (c.k === "gavetas") puxa(c, c.s, X0, X1, c.d, Math.min(500, c.d - 50), c.zf, zt, c, true);
-      else if (c.k === "basc") puxa(c, c.s, c.x0, c.x1, c.d, Math.min(500, Math.max(200, zt - c.zf)), c.zf, zt, c, false);
+      else if (c.k === "gavetas" || c.k === "gavbasc") puxa(c, c.s, X0, X1, c.d, Math.min(500, c.d - 50), c.zf, zt, c, true);
+      else if (c.k === "basc" || c.k === "forno") puxa(c, c.s, c.x0, c.x1, c.d, Math.min(500, Math.max(200, zt - c.zf)), c.zf, zt, c, false);
       else if (c.gela) puxa(c, c.s, X0 + c.gela, X1 - c.gela, c.d, 600, c.z0, 1800, c, false);
       else if (c.k === "vao" && !/torre|emenda/.test(c.m.it.label)) puxa(c, c.s, c.x0, c.x1, c.d, /gela|refri/.test(c.m.it.label) ? 600 : 500, c.z0, c.z1, c, false);
     });
@@ -752,7 +753,7 @@
   function novas(antes) { var k = {}; antes.forEach(function (c) { k[c.key] = 1; }); return colisoes().filter(function (c) { return !k[c.key]; }); }
   function titCol(c) {
     if (c.passa) return "Móvel na frente da porta do ambiente"; if (c.o.amb) return "A porta do ambiente não abre toda";
-    return c.o.k === "gavetas" ? "A gaveta não abre toda" : c.o.k === "portas" ? "A porta não abre toda" : c.o.k === "basc" ? "O basculante não abre" : c.o.nome + ": a porta não abre toda";
+    return c.o.k === "gavetas" || c.o.k === "gavbasc" ? "A gaveta não abre toda" : c.o.k === "portas" ? "A porta não abre toda" : c.o.k === "basc" ? "O basculante não abre" : c.o.nome + ": a porta não abre toda";
   }
   function txtCol(c) {
     var com = c.com.par ? "na " + c.com.nome : "em: " + c.com.nome + " (" + lugar(c.com) + ")";
@@ -829,6 +830,7 @@
     if (i === segs.length - 1 && !fech) return { ok: false, msg: "O canto L precisa de duas paredes que se encontram." };
     var id = segs[i].w.id, T = A.Te(), p = ler(T, id, l);
     if (p.canto) return { ok: false, msg: "Já tem canto L aqui." };
+    if (p.itens.some(function (m) { return m.it.cr === "d"; }) || ler(T, segs[(i + 1) % segs.length].w.id, l).itens.some(function (m) { return m.it.cr === "e"; })) return { ok: false, msg: "Já tem canto reto aqui." };
     A.He({ id: id })[l] = "canto L"; delete A.He({ id: id }).fix[l]; T = A.Te();
     if (!ler(T, id, l).canto) return { ok: false, msg: "O canto L não cabe neste canto." };
         var prox = segs[(i + 1) % segs.length].w.id, antes = {}; voltar(ini); T = A.Te();
@@ -849,7 +851,7 @@
     var t = Math.floor(Math.min(falta, gE + gD) + .01), d = Math.min(t, gD); return { t: t, e: t - d };
   }
   function tentar(d, alvo) {
-    if (d.it.k === "canto") return cantoL(d.ini, d.l, alvo);
+    if (d.it.k === "canto") return cantoL(d.ini, d.l, alvo); if (d.it.cr) return cantoR(d, alvo);
     var a0 = alvo.x - (d.off != null ? d.off : d.it.w / 2); if (MED && d.it.w) a0 = MED.ima(alvo.wid, "v", a0, d.it.w);
     var lg = d.it.w; if (d.it.k !== "vao") { // cai num espaço menor que ele: ajusta a largura e não empurra os vizinhos
       voltar(d.ini); var mg = C ? C.marg(d.cp) : { e: 0, d: 0 }, g = vagos(alvo.wid, d.l, d.de && d.de.wid === alvo.wid ? d.de.i : null).filter(function (s) { return alvo.x >= s.a && alvo.x <= s.b; })[0], lv = g ? Math.floor(g.b - g.a - mg.e - mg.d + .01) : 0;
@@ -861,9 +863,24 @@
     }, d.de);
     r.wid = alvo.wid; return r;
   }
+  /* canto reto: vai para a quina mais perto; a outra parede começa depois do fechamento dele */
+  function cantoR(d, alvo) {
+    voltar(d.ini); var i = segs.map(function (s) { return s.w.id; }).indexOf(alvo.wid), s = segs[i], fc = A.Za().fechado && segs.length > 2, esq = alvo.x < s.len / 2, j = esq ? i > 0 ? i - 1 : fc ? segs.length - 1 : -1 : i < segs.length - 1 ? i + 1 : fc ? 0 : -1, q = segs[esq ? i : j], id = s.w.id, l = d.l;
+    if (j < 0) return { ok: false, msg: "O canto reto precisa de duas paredes que se encontram." };
+    if (Math.abs((w(q.w.interno) || 90) - 90) >= 3) return { ok: false, msg: "O canto reto só serve em canto de 90 graus." };
+    if (d.de) aplicar(d.ini, l, d.de.wid, null, d.de); var T = A.Te(), antes = {}, o = segs[j].w.id; segs.forEach(function (z) { antes[z.w.id] = ler(T, z.w.id, l); });
+    var it = Object.assign({}, d.it, { cr: esq ? "e" : "d" }), outro = antes[o].itens.some(function (m) { return m.it.cr === (esq ? "d" : "e"); }), aqui = antes[id].itens.some(function (m) { return m.it.cr === it.cr; });
+    if (outro || aqui || (esq ? antes[o].canto : antes[id].canto)) return { ok: false, msg: "Já tem módulo de canto aqui." };
+    var W = A.He({ id: id }); W[l] = A.Cr(it); delete W.fix[l]; // só o módulo de canto, para as paredes já saberem quanto recuar
+    var P = l === "aereo" ? w(A.aa().aereoP) || 350 : w(A.aa().balcaoP) || 550, r = aplicar(foto(), l, id, function (z) { var n = { it: it, w: d.it.w, a: esq ? 0 : s.len - d.it.w, novo: true, encolhe: !d.de, min: P + 350, md: d.md, cp: d.cp }; z.itens.push(n); return n; }, null, antes);
+    if (!r.ok) return { ok: false, m: r.m, msg: r.canto ? "O canto reto não cabe: afaste os móveis da parede " + o + "." : "O canto reto não cabe" + (r.m && r.m.sobra != null ? ": sobra " + r.m.sobra + " mm" : "") + ". Tire ou diminua um módulo." };
+    if (esq ? r.m.a > 2 : r.m.a + r.m.w < s.len - 2) return { ok: false, msg: "O canto reto precisa ficar na quina, sem porta nem coluna no caminho." };
+    r.wid = id; return r;
+  }
   function vagaLivre(tok, l) { // toque simples na bandeja: primeiro lugar vago da parede escolhida
     fechaCartao(); var it = item(tok, l), ini = foto(), wid = Ra.wid, col0 = colisoes();
     if (it.k === "canto") { var c = cantoL(ini, l, { wid: wid, x: 1e9 }); if (!c.ok) { voltar(ini); draw(); A.Ga(c.msg); return; } guardar(ini); salvar(); conferir(col0); return; }
+    if (it.cr) { var sc = segs.filter(function (s) { return s.w.id === wid; })[0], c2 = tentar({ it: it, l: l, ini: ini }, { wid: wid, x: sc.len }), m1 = c2.msg; if (!c2.ok) c2 = tentar({ it: it, l: l, ini: ini }, { wid: wid, x: 0 }); if (!c2.ok) { voltar(ini); draw(); A.Ga(/duas paredes/.test(m1) ? c2.msg : m1); return; } Ra.sel = { layer: l, i: c2.m.i, wid: wid }; fechaCel(); salvar(); conferir(col0); return; }
     var T = A.Te(), L = livres(livres(T.res[wid][l].segs, ocupado(T, wid, l)), ler(T, wid, l).itens.map(function (m) { var k = C ? C.marg(m.cp) : { e: 0, d: 0 }; return [m.a - k.e, m.a + m.w + k.d]; }));
     var v = L.filter(function (s) { return s.b - s.a >= it.w - 1; })[0] || L.sort(function (a, b) { return b.b - b.a - a.b + a.a; })[0];
     if (!v || v.b - v.a < (it.k === "vao" ? it.w - 1 : 250)) { A.Ga("Não há lugar livre na parede " + wid + ". Tire ou diminua um módulo, ou escolha outra parede."); return; }
@@ -1060,6 +1077,7 @@
     var id = t; t = C.base(id).t; var ctx = ctxDe(wid, l, i); if (!ctx) return; var ja = A.cpMod({ id: wid }, l, i), T = C.T[t], n = -1; ja.forEach(function (c, k) { if (c.t === t && (t === "tamp" || t === "mao" || t === "fpar")) n = k; });
     Ra.wid = wid; cam.wid = wid;
     if (n < 0) {
+      var mIt = ler(A.Te(), wid, l).itens.filter(function (q) { return q.i === i; })[0]; if (T.dentro && mIt && (mIt.it.cr || /^(forno|gavbasc)$/.test(mIt.it.k))) { A.Ga(T.n + ": não serve neste módulo. Use nos módulos de porta ou nicho."); return; }
       if (T.dentro && t !== "mao" && ctx.H - ctx.usado < 100) { A.Ga("Não sobra altura dentro deste módulo."); return; }
       if (t === "gavint" && ctx.usado) { A.Ga("Este módulo já tem gaveteiro interno. Toque nele para mudar."); return; }
       if (t === "fpar") { porFparMod(wid, l, i); return; }
@@ -1144,7 +1162,7 @@
   function girarM(k) { // módulo preso na fileira: precisa soltar antes
     girar(null); var b = pnLivre; b.textContent = ""; Ra.sel = { layer: k.l, i: k.i, wid: k.wid }; b.appendChild(A.f("p", "rm-note", "Este módulo está preso na fileira da parede. Solte para girar ou para montar uma ilha.")); b.appendChild(A.ma("Soltar da parede", "primary", function () { soltarMod(k.wid, k.l, k.i, true); })); pedir();
   }
-  function podeSoltar(m) { return !!m && /^(portas|gavetas|basc|nicho)$/.test(m.k) && A.cpOk(m); }
+  function podeSoltar(m) { return !!m && /^(portas|gavetas|basc|nicho|forno|gavbasc)$/.test(m.k) && A.cpOk(m); }
   function soltarMod(wid, l, i, gira) {
     var res = A.Te().res[wid][l], m = res.mods.filter(function (q) { return q.it && q.it.i === i; })[0]; if (!podeSoltar(m)) { A.Ga("Este módulo não dá para soltar da parede."); return; }
     if (A.cpMod({ id: wid }, l, i).length) { A.Ga("Tire antes os componentes deste módulo (gaveteiro interno, tamponamento)."); return; }
@@ -1288,19 +1306,20 @@
           num(l === "alto" ? "Altura total (mm)" : "Altura da caixa (mm)", z[1] - z[0], function (x) { poe("h", Math.max(150, Math.min(2730, x)), z0[1] - z0[0]); }, 50);
           num("Profundidade, sem a porta (mm)", A.mP(M, l), function (x) { poe("p", Math.max(150, Math.min(1000, x)), P0); }, 50);
           num("Altura do chão (mm)", z[0], function (x) { poe("z", Math.max(0, x), z0[0]); }, 50);
-          if (w(pr.h) || w(pr.p) || pr.z != null) { b.appendChild(A.f("p", "rm-note", "Medida só deste módulo." + (l === "balcao" && !A.mPad(M) ? " O tampo do ambiente não passa por cima dele: ponha uma chapa." : ""))); b.appendChild(A.ma("Voltar às medidas do ambiente", "", function () { mudar(function (q) { q.md = q.md && q.md.n != null ? { n: q.md.n } : null; }); })); }
+          if (w(pr.h) || w(pr.p) || pr.z != null) { b.appendChild(A.f("p", "rm-note", "Medida só deste módulo." + (l === "balcao" && !A.mPad(M) ? " O tampo do ambiente não passa por cima dele: ponha uma chapa." : ""))); b.appendChild(A.ma("Voltar às medidas do ambiente", "", function () { mudar(function (q) { var z = {}; ["n", "cb", "cc"].forEach(function (k) { if (q.md && q.md[k] != null) z[k] = q.md[k]; }); q.md = Object.keys(z).length ? z : null; }); })); }
         })();
-        num("Distância da esquerda (mm)", m.a, function (x) { mudar(function (q) { q.a = Math.max(0, x); }); }, 50);
-        if (m.it.k === "portas") op("Portas", [1, 2, 3, 4], m.it.n, function (c) { mudar(function (q) { q.it.n = +c; }); });
+        if (m.it.cr) { var cm = A.crMed({ pr: m.md, crP: 0 }, l), pm = function (k, x) { mudar(function (q) { var d = Object.assign({}, q.md || {}); d[k] = Math.max(0, Math.min(200, x)); q.md = d; }); }; num("Afastamento da parede (mm)", cm.cb, function (x) { pm("cb", x); }, 10); num("Fechamento do canto (mm)", cm.cc, function (x) { pm("cc", x); }, 10); b.appendChild(A.f("p", "rm-note", "Fica sempre na quina. O móvel da outra parede encosta no fechamento.")); } else num("Distância da esquerda (mm)", m.a, function (x) { mudar(function (q) { q.a = Math.max(0, x); }); }, 50);
+        if (m.it.k === "forno") b.appendChild(A.f("p", "rm-note", "A frente sai inteira na lista. O recorte segue o manual do forno: confira antes de cortar."));
+        if (m.it.k === "portas") op("Portas", m.it.cr ? [1, 2] : [1, 2, 3, 4], m.it.n, function (c) { mudar(function (q) { q.it.n = +c; }); });
         if ((m.it.k === "portas" || m.it.k === "nicho" || m.it.k === "basc") && C) (function () { // quantas prateleiras em cada vão, sempre com espaços iguais
-          var J = A.Ke(T).byMod[wid + "|" + l + "|" + i]; if (!J) return; var tem = 0, vs = J.vs ? J.vs.length : 1; J.pecas.forEach(function (x) { if (/^prateleira(_[A-Z]+)?$/.test(x.nome)) tem += w(x.qtd); if (/^divis_fixa/.test(x.nome)) vs = w(x.qtd) + 1; });
+          var J = A.Ke(T).byMod[wid + "|" + l + "|" + i]; if (!J) return; var tem = 0, vs = J.vs ? J.vs.length : 1; J.pecas.forEach(function (x) { if (/^prateleira(_[A-Z]+)?$/.test(x.nome)) tem += w(x.qtd); if (/^divis_fixa/.test(x.nome)) vs = w(x.qtd) + 1; }); if (m.it.vt) vs = 2;
           var at = m.md && m.md.n != null ? m.md.n : Math.round(tem / vs), av = A.cpMod({ id: wid }, l, i).some(function (c) { return c.p.tirar; });
           if (av) { b.appendChild(A.f("p", "rm-note", "As prateleiras deste módulo foram trocadas pelo componente de dentro. Mude a quantidade nele, abaixo.")); return; }
           op(vs > 1 ? "Prateleiras em cada vão" : "Prateleiras", l === "alto" ? [0, 1, 2, 3, 4, 5, 6, 7, 8] : [0, 1, 2, 3, 4, 5], at, function (c) { mudar(function (q) { q.md = Object.assign({}, q.md || {}, { n: +c }); }); });
-          if (at > 0) { var z = A.mZ(T.res[wid][l].mods.filter(function (q) { return q.it && q.it.i === i; })[0], l, T.res[wid][l].hs), e = w(A.aa().espCaixa) || 18, rp = 0; J.pecas.forEach(function (x) { if (/^rodape/.test(x.nome)) rp = w(x.larg); }); b.appendChild(A.f("p", "rm-note", "Vãos iguais de " + String(Math.round((z[1] - z[0] - rp - 2 * e - at * e) / (at + 1) * 10) / 10).replace(".", ",") + " mm.")); }
+          if (at > 0 && !m.it.vt) { var z = A.mZ(T.res[wid][l].mods.filter(function (q) { return q.it && q.it.i === i; })[0], l, T.res[wid][l].hs), e = w(A.aa().espCaixa) || 18, rp = 0; J.pecas.forEach(function (x) { if (/^rodape/.test(x.nome)) rp = w(x.larg); }); b.appendChild(A.f("p", "rm-note", "Vãos iguais de " + String(Math.round((z[1] - z[0] - rp - 2 * e - at * e) / (at + 1) * 10) / 10).replace(".", ",") + " mm.")); }
         })();
-        if (m.it.k === "gavetas") op("Gavetas", [2, 3, 4, 5], m.it.n, function (c) { mudar(function (q) { q.it.n = +c; }); });
-        if (m.it.k === "basc") op("Basculantes", [1, 2], m.it.n, function (c) { mudar(function (q) { q.it.n = +c; }); });
+        if (m.it.k === "gavetas" && !m.it.g1) op("Gavetas", [2, 3, 4, 5], m.it.n, function (c) { mudar(function (q) { q.it.n = +c; }); });
+        if (m.it.k === "basc" && !m.it.vt) op("Basculantes", [1, 2], m.it.n, function (c) { mudar(function (q) { q.it.n = +c; }); });
         if (m.it.k === "vao") op("Vão para", [{ k: "fogão", n: "Fogão" }, { k: "lava-louças", n: "Lava-louças" }, { k: "geladeira", n: "Geladeira" }, { k: "máquina", n: "Máquina" }], m.it.label, function (c) { mudar(function (q) { q.it.label = c; }); });
       } else b.appendChild(A.f("p", "rm-note", "As medidas de cada lado e o tamanho das portas ficam em \"Mais ajustes desta parede\"."));
       if (m) (T.fechPerg || []).filter(function (q) { return q.wid === wid && q.l === l && q.i === i; }).forEach(function (q) { op("Fechamento até o teto, do lado " + (q.lado === "e" ? "esquerdo" : "direito"), [{ k: "lat", n: "Na lateral do módulo" }, { k: "par", n: "Até a parede" }], q.esc || "par", function (y) { escolheFech(q, y); salvar(); editar(wid, l, i); }); });
@@ -1509,6 +1528,6 @@
     tira: function (r, w, h) { // r: quadro na tela. Redesenha maior, para a foto sair nítida, e corta no quadro
       if (anim) { cam.c = anim.c; cam.yaw = anim.yaw; cam.pitch = anim.pitch; cam.dist = anim.dist; anim = null; } var W = cv.clientWidth, H = cv.clientHeight, W0 = cv.width, H0 = cv.height, k = Math.min(w / r.w, 4096 / Math.max(W, H)), c = document.createElement("canvas"); c.width = w; c.height = h;
       try { cv.width = Math.round(W * k); cv.height = Math.round(H * k); pintar(); c.getContext("2d").drawImage(cv, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, w, h); } finally { cv.width = W0; cv.height = H0; draw(); } return c.toDataURL("image/jpeg", .82);
-    } }, _s: { ler: ler, gravar: gravar, colisoes: function () { return unicos(colisoes()); }, titCol: titCol, txtCol: txtCol, editar: editar, soltarEm: function (tok, larg, l, wid, x) { var it = item(tok, l), ini = foto(); it.w = larg; var r = tentar({ it: it, l: l, ini: ini }, { wid: wid, x: x }); if (!r.ok) { voltar(ini); draw(); return false; } guardar(ini); salvar(); return true; }, estado: estado, repor: repor, ponto: ponto, segs: function () { return segs; }, montar: montar, salvar: function () { fechaCartao(); Ra.sel = null; selC = null; if (MED) MED.refaz(); cam.c = null; salvar(); vista("iso", true); if (tool === "mod") abrir("mods"); else if (tool !== "mods" && !side.hidden) abrir(tool, paredeForm); if (cel()) { side.hidden = true; marcar(); } }, desfazer: desfazer }, capa: function (w, h, vis) { // miniatura do 3D para a lista de ambientes
+    } }, _s: { tentar: tentar, item: item, foto: foto, voltar: voltar, ler: ler, gravar: gravar, colisoes: function () { return unicos(colisoes()); }, titCol: titCol, txtCol: txtCol, editar: editar, soltarEm: function (tok, larg, l, wid, x) { var it = item(tok, l), ini = foto(); it.w = larg; var r = tentar({ it: it, l: l, ini: ini }, { wid: wid, x: x }); if (!r.ok) { voltar(ini); draw(); return false; } guardar(ini); salvar(); return true; }, estado: estado, repor: repor, ponto: ponto, segs: function () { return segs; }, montar: montar, salvar: function () { fechaCartao(); Ra.sel = null; selC = null; if (MED) MED.refaz(); cam.c = null; salvar(); vista("iso", true); if (tool === "mod") abrir("mods"); else if (tool !== "mods" && !side.hidden) abrir(tool, paredeForm); if (cel()) { side.hidden = true; marcar(); } }, desfazer: desfazer }, capa: function (w, h, vis) { // miniatura do 3D para a lista de ambientes
       if (!gl || !Ra.on || $("pjDesk").hidden || !cam || !cam.c) return ""; try { var L = LINHAS, amb = con(), a = cam, nc = NACAPA = true, M = MOV, wid = Ra.wid, mx = mexeu, uv = ultVista; if (amb) CON.on = false; Ra.sel = null; anim = null; cam = Object.assign({}, a, { c: a.c.slice() }); montar(); if (vis && vis.w) enquadra(vis.w, (w || 360) / (h || 225)); else vista(vis || "iso", true); pintar(); w = w || 360; h = h || 225; var c = document.createElement("canvas"), x = c.getContext("2d"), s = Math.max(w / cv.width, h / cv.height); c.width = w; c.height = h; x.drawImage(cv, (w - cv.width * s) / 2, (h - cv.height * s) / 2, cv.width * s, cv.height * s); var u = c.toDataURL("image/jpeg", .72); if (amb) CON.on = true; NACAPA = false; cam = a; mexeu = mx; ultVista = uv; MOV = M; LINHAS = L; draw(); return u; } catch (e) { if (amb) CON.on = true; NACAPA = false; cam = a || cam; mexeu = mx; return ""; } }, con: function () { return CON; }, ok: ligar, draw: draw, thumb: thumb, mudou: mudou, abrir: abrir, _t: { med: function () { return MED; }, colisoes: function () { return unicos(colisoes()).map(function (c) { return titCol(c) + " | " + txtCol(c); }); }, projetar: function (wid, x, d, z) { var p = projetar(ponto(walls[wid], x, d, z), base()), q = cv.getBoundingClientRect(); return [p[0] + q.left, p[1] + q.top]; }, cam: function () { return cam; }, ler: function (wid, l) { return ler(A.Te(), wid, l); }, montar: montar } };
 })();

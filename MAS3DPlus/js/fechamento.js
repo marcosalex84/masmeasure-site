@@ -27,6 +27,7 @@
           g.pri.fe = g.pri.fe || { e: 0, d: 0 }; g.ult.fe = g.ult.fe || { e: 0, d: 0 }; g.pri.fe.e += g.me; g.ult.fe.d += g.md;
           ["e", "d"].forEach(function (lado) {
             var esq = lado === "e", x = esq ? g.a : g.b, m = esq ? g.pri : g.ult; if (esq && g.cont) return;
+            var cr = esq ? r.crE : r.crD, rx = cr ? esq ? cr.R : s.len - cr.R : 0; if (cr && Math.abs(x - rx) < 40) { m.fe[lado] += cr.R - cr.P - t - (esq ? cr.R - x : x - rx); return; } // encosta no canto reto da outra parede
             // outro móvel encostado, da mesma altura e tão fundo quanto
             if (G[id][ol].some(function (o) { return Math.abs((esq ? o.b : o.a) - x) < 3 && (A.w(ol === "aereo" ? p.aereoP : p.altoP) || 0) >= D - 20; })) return;
             if (cx[id].some(function (c) { return (esq ? c.a < x - 5 && c.b > x - 3 : c.b > x + 5 && c.a < x + 3) && c.z0 < zm && c.z1 > zm && c.d0 < 5 && c.d >= D - 20; })) return;
@@ -98,7 +99,7 @@
     S.forEach(function (s, i) {
       var id = s.w.id; ["balcao", "aereo", "alto"].forEach(function (l) { mods(id, l).forEach(function (m) {
         if (m.k === "vao" || !m.it || !A.cpOk(m)) return; var cp = A.cpMod(s.w, l, m.it.i), g = C.marg(cp), f = cp.filter(function (c) { return c.t === "fpar"; })[0], nao = A.He(s.w).semF || {};
-        ["e", "d"].forEach(function (k) { if (f && v(f.p["l" + k], 0) > 0 || !todos && nao[l + k]) return; ver(s, i, k === "e", m.a - g.e, m.b + g.d, l, PR[l], function (d) { out.push({ wid: id, l: l, i: m.it.i, lado: k, d: d }); }); });
+        ["e", "d"].forEach(function (k) { if (m.it.cr === k) return; if (f && v(f.p["l" + k], 0) > 0 || !todos && nao[l + k]) return; ver(s, i, k === "e", m.a - g.e, m.b + g.d, l, PR[l], function (d) { out.push({ wid: id, l: l, i: m.it.i, lado: k, d: d }); }); });
       }); });
       solt(id).forEach(function (q) { var nao = A.He(s.w).semF || {}; ["e", "d"].forEach(function (k) { if (v(q.c.p["fl" + k], 0) > 0 || !todos && nao["comp" + k]) return; ver(s, i, k === "e", q.a, q.b, "alto", q.d, function (d) { out.push({ wid: id, l: "comp", i: q.i, lado: k, d: d }); }); }); });
     }); return out;
@@ -130,7 +131,7 @@
         });
         g.forEach(function (u, gi) {
           var p = u.p, e = v(p.esp, 18), P = u.ult.D + v(p.avanco, 25), tira = k === "cima" && String(p.ct) === "80", prof = tira ? Math.min(80, P) : P, a = u.a - (+p.esq ? 0 : u.pri.fe), b = u.b + (p._d ? 0 : u.ult.fd), z = k === "baixo" ? u.pri.z[0] - e : u.pri.z[1], n = 0, tot, cs = u.cs.slice();
-          if (u.pri.m.k === "cantoB") a += v(p.avanco, 25); if (k === "cima" && z + e > hs.H + .5) return; // não sobra altura até o teto
+          if (u.pri.m.k === "cantoB") a += v(p.avanco, 25); if (r.crE && Math.abs(u.a - r.crE.R) < 4) a = r.crE.P + v(p.avanco, 25); if (r.crD && r.sg && Math.abs(u.b - (r.sg.len - r.crD.R)) < 4) b = r.sg.len - r.crD.P - v(p.avanco, 25); if (k === "cima" && z + e > hs.H + .5) return; // não sobra altura até o teto
           cs[cs.length - 1] = b; var cortes = [a]; while (b - cortes[cortes.length - 1] > LIM) { var x0 = cortes[cortes.length - 1]; cortes.push(cs.filter(function (c) { return c > x0 + 200 && c - x0 <= LIM && b - c > 150; }).pop() || Math.min(x0 + LIM, b - 200)); } cortes.push(b); tot = cortes.length - 1;
           for (var i = 0; i < tot; i++) {
             var pe = i === 0 && !+p.esq && !u.pri.canto && !u.pri.fe, pd = i === tot - 1 && !p._d && !u.ult.canto && !u.ult.fd, c = { t: "chapa", x: cortes[i], z: z, p: Object.assign(T.chapa.padrao(), { nome: "Tamponamento " + (k === "baixo" ? "embaixo" : "em cima") + (tira ? " 80 mm" : "") + (tot > 1 ? " parte " + (i + 1) + " de " + tot : ""), comp: r1(cortes[i + 1] - cortes[i]), larg: r1(prof), esp: e, cor: p.cor && p.cor !== "frente" ? p.cor : l === "aereo" ? "aereo" : "frente", pos: "CEL", dw: r1(P - prof), fc1: 1, fc2: 0, fl1: pe ? 1 : 0, fl2: pd ? 1 : 0, auto: 1, tampa: 1 }) };
@@ -149,7 +150,7 @@
       var id = s.w.id, res = R.res[id][l], cs = comps(id); corpo(id, l).forEach(function (m) {
         if (m.k === "vao") return; var z = A.mZ(m, l, res.hs), D = A.mP(m, l);
         [["esq", m.a, true], ["dir", m.b, false]].forEach(function (q) {
-          var x = q[1], esq = q[2]; if (esq && m.k === "cantoB" || !esq && m.k === "cantoA") return;
+          var x = q[1], esq = q[2]; if (m.it && m.it.cr === (esq ? "e" : "d")) return; if (esq && m.k === "cantoB" || !esq && m.k === "cantoA") return;
           if (viz.some(function (y) { return corpo(id, y).some(function (o) { return o !== m && Math.abs((esq ? o.b : o.a) - x) < 4; }); })) return;
           if (cs.some(function (c) { return (esq ? c.a < x - 5 && c.b > x - 4 : c.b > x + 5 && c.a < x + 4) && c.z0 <= z[0] + 60 && c.z1 >= z[1] - 60 && c.d0 < 5 && c.d >= D - 20; })) return;
           var j = esq ? i > 0 ? i - 1 : fe ? n - 1 : -1 : i < n - 1 ? i + 1 : fe ? 0 : -1;
