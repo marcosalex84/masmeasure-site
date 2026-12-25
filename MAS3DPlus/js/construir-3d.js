@@ -295,7 +295,20 @@ window.__construir3d = function (E) {
     if (r.com) { volta(a.F); E.draw(); mostra(); A.Ga("Não coloquei: ficaria em cima de " + nome(r.com.g, r.com.o).toLowerCase() + "."); return; }
     itSel = { wid: r.wid, g: r.g, i: r.i }; sel = null; painel = "item"; fixar(a.F);
   };
+  // toque na medida escrita da parede: abre o campo do comprimento para digitar
+  var rots = [];
+  function rotuloEm(ev) {
+    var q = E.cv.getBoundingClientRect(), x = ev.clientX - q.left, y = ev.clientY - q.top, dedo = ev.pointerType !== "mouse", m = null;
+    rots.forEach(function (o) { var dx = Math.abs(x - o.r[0]) - o.r[2], dy = Math.abs(y - o.r[1]) - o.r[3]; if (dx > (dedo ? 8 : 2) || dy > (dedo ? 12 : 2)) return; var d = Math.hypot(x - o.r[0], y - o.r[1]); if (!m || d < m.d) m = { d: d, id: o.id }; });
+    return m && m.id;
+  }
+  function digitar(id) {
+    itSel = null; sel = id; painel = "parede"; manual = true; A.Ra.wid = id; A.io(); if (E.oculta(id)) { E.cam().wid = id; E.vista("iso"); } E.cam().wid = id; mostra(); E.pintar();
+    function foca() { var i = E.pn.querySelector('input[data-k="comp"]'); if (i && document.activeElement !== i) { i.focus(); i.select(); } }
+    foca(); var fim = function () { document.removeEventListener("click", fim, true); foca(); }; document.addEventListener("click", fim, true); setTimeout(function () { document.removeEventListener("click", fim, true); }, 400); // o clique que vem depois do toque tirava o cursor do campo
+  }
   K.tap = function (ev, a) {
+    var et = rotuloEm(ev); if (et) { digitar(et); return; }
     if (a && a.k === "par" && a.o.t === "primeira") { A.Ga("Arraste o dedo no piso para puxar a primeira parede."); return; }
     manual = false; var it = a && a.k === "item" ? a.de : itemEm(ev);
     if (it) { itSel = { wid: it.wid, g: it.g, i: it.i }; sel = null; painel = "item"; }
@@ -323,8 +336,8 @@ window.__construir3d = function (E) {
       var p = P(s, x0, 6, z0), q = P(s, x1, 6, z1); if (!p || !q || Math.hypot(x1 - x0, z1 - z0) < 1) return; g.strokeStyle = g.fillStyle = LAR; g.lineWidth = 2; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke();
       [p, q].forEach(function (k) { g.beginPath(); g.arc(k[0], k[1], 3.2, 0, 7); g.fill(); }); if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 13) pil(mm(Math.hypot(x1 - x0, z1 - z0)), [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 - (z0 === z1 ? 13 : 0)], LAR, 12);
     }
-    var it = alvoItem();
-    E.segs().forEach(function (s) { var on = s.w.id === sel || arr && arr.vivo === s.w.id; if (it && it.s === s && !on) return; pil(s.w.id + " · " + mm(s.len), hid[s.w.id] ? P(s, s.len / 2, 0, 70) : P(s, s.len / 2, 0, altura(s.w) + (on ? 130 : 90)), on ? "#0e7c86" : "rgba(70,80,90,.85)", on ? 15 : 12); });
+    var it = alvoItem(), tq = E.cel() ? 14 : 12; rots = [];
+    E.segs().forEach(function (s) { var on = s.w.id === sel || arr && arr.vivo === s.w.id; if (it && it.s === s && !on) return; var rt = pil(s.w.id + " · " + mm(s.len), hid[s.w.id] ? P(s, s.len / 2, 0, 70) : P(s, s.len / 2, 0, altura(s.w) + (on ? 130 : 90)), on ? "#0e7c86" : "rgba(70,80,90,.85)", on ? 15 : tq); if (rt) rots.push({ id: s.w.id, r: rt }); });
     if (it) { var c = it.t.c, s = it.s, m = (Math.max(0, c.z0) + c.z1) / 2; cota(s, 0, m, c.x0, m); cota(s, c.x1, m, s.len, m); if (c.z0 > 1) cota(s, (c.x0 + c.x1) / 2, 0, (c.x0 + c.x1) / 2, c.z0); pil(it.t.g === "pontos" && w(it.t.o.d) && !w(it.t.o.w) ? nome(it.t.g, it.t.o) : mm(c.x1 - c.x0) + " × " + mm(c.z1 - c.z0), P(s, (c.x0 + c.x1) / 2, 6, c.z1 + 110), "#0e7c86", 13); }
     if (arr && arr.k === "item") return;
     if (!arr) bolas().forEach(function (o) {
@@ -369,6 +382,7 @@ window.__construir3d = function (E) {
     if (!n) {
       nota(b, "Arraste o dedo no piso para puxar a primeira parede. Ou comece por uma sala pronta e depois mude as medidas:"); linha(b, A.ma("Sala retangular", "primary", function () { pronta([[0, 0], [3500, 0], [3500, -3000], [0, -3000]]); }), A.ma("Sala em L", "", function () { pronta([[0, 0], [4500, 0], [4500, -2500], [2500, -2500], [2500, -4000], [0, -4000]]); })); return;
     }
+    nota(b, "Para mudar o comprimento, toque na medida escrita no desenho.");
     if (!r.fechado) { nota(b, "Puxe a bolinha + para criar a próxima parede. Encoste no começo para fechar."); modoAng(b); linha(b, A.ma("+ Parede de 2.000", "", function () { acrescenta(2000); }), n > 1 ? A.ma("Fechar ambiente", "primary", fechar) : null); }
     else { nota(b, "Ambiente fechado. Toque em uma parede para mudar a medida."); }
     if (r.fechado) linha(b, A.ma("Portas e pontos", "", function () { painel = "itens"; mostra(); }), A.ma("Projetar móveis", "primary", K.concluir));

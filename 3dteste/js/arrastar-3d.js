@@ -1447,7 +1447,7 @@
   function legendas(b, cx, hid) {
     var g = ov.getContext("2d"), r = ov.width / Math.max(1, ov.clientWidth); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, ov.clientWidth, ov.clientHeight); g.textAlign = "center"; g.textBaseline = "middle";
     function pil(t, p, cor, tam) {
-      if (!p) return; g.font = "600 " + tam + "px system-ui,sans-serif"; var l = g.measureText(t).width + 12; g.fillStyle = cor; g.beginPath(); if (g.roundRect) g.roundRect(p[0] - l / 2, p[1] - tam * .8, l, tam * 1.6, tam * .8); else g.rect(p[0] - l / 2, p[1] - tam * .8, l, tam * 1.6); g.fill(); g.fillStyle = "#fff"; g.fillText(t, p[0], p[1] + .5);
+      if (!p) return; g.font = "600 " + tam + "px system-ui,sans-serif"; var l = g.measureText(t).width + 12; g.fillStyle = cor; g.beginPath(); if (g.roundRect) g.roundRect(p[0] - l / 2, p[1] - tam * .8, l, tam * 1.6, tam * .8); else g.rect(p[0] - l / 2, p[1] - tam * .8, l, tam * 1.6); g.fill(); g.fillStyle = "#fff"; g.fillText(t, p[0], p[1] + .5); return [p[0], p[1], l / 2, tam * .8];
     }
     cx.forEach(function (c) {
       var v = [c.s.n[0], c.s.n[1]], m = ponto(c.s, (c.x0 + c.x1) / 2, c.d, 0); if ((b.e[0] - m[0]) * -v[0] + (b.e[1] - m[1]) * -v[1] <= 0) return;
