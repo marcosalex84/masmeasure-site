@@ -100,7 +100,7 @@
     var nt = tiras(k), f1 = b + k.eF - k.cr, f0 = f1 - TIRA, t0 = b - pg, t1f = t0 + TIRA; if (!al && !ar) return; if (t1f > f0) R.avisos.push("Os dois calços da gaveta se encostam: a corrediça é curta para o recuo de " + t1(k.cr) + " mm.");
     R.pc("calco_gav_int", ((al ? 1 : 0) + (ar ? 1 : 0)) * 2 * nt, h, TIRA, k.e, "caixa", "LAM 1C"); [[al, xa], [ar, xb - ar]].forEach(function (q) { if (q[0]) for (var i = 0; i < nt; i++) { R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, f0, f1, "caixa", "calco_gav_int"); R.cx(q[1] + i * k.e, q[1] + (i + 1) * k.e, z, z + h, t0, t1f, "caixa", "calco_gav_int"); } });
   }
-  function puxa(R, k, x, z, d, vert, lim, borda, nm, fe) { pux(k.pux === "cava" ? "barra" : k.pux, x, z, d, vert, lim, borda).forEach(function (b) { R.cx(b[0], b[1], b[2], b[3], b[4], b[5], "pux", nm || "puxador"); }); if (k.pux === "toque") R.ferr.push(["Fecho-toque", 1]); else if (k.pux !== "cava" && k.pux !== "nada") R.ferr.push([fe || "Puxador", 1]); }
+  function puxa(R, k, x, z, d, vert, lim, borda, nm, fe) { pux(k.pux === "cava" ? "barra" : k.pux, x, z, d, vert, lim, borda).forEach(function (b) { R.cx(b[0], b[1], b[2], b[3], b[4], b[5], "pux", nm || "puxador"); }); if (k.pux === "toque" || k.pux === "nada") R.ferr.push(["Fecho-toque", 1]); else if (k.pux !== "cava") R.ferr.push([fe || "Puxador", 1]); }
   function chapa(R, a, b, oq) { if (Math.min(a, b) > 1810 || Math.max(a, b) > 2730) R.avisos.push(oq + " passa de uma chapa (2750 × 1830)."); }
   var ESP = [["15", "15"], ["18", "18"], ["25", "25"]], CORES = [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]];
 
