@@ -1,5 +1,5 @@
 {
-  // Site e app web do MAS - Measure, servidos como arquivos estáticos pelo Cloudflare
+  // Site e app web do MASPlus, servidos como arquivos estáticos pelo Cloudflare
   "name": "masmeasure",
   "compatibility_date": "2026-12-01",
   "assets": {
