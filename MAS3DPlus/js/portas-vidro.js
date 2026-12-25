@@ -69,6 +69,17 @@ window.__vidro = (function () {
   }
   function todas(K) { return portas(K).concat(pecas(K)); }
   function conta(K) { var a = 0, b = 0; K.mods.forEach(function (q) { (q.vidros || []).forEach(function (z) { a += z.qtd; }); if (q.vp) b++; }); return { t: a + b, d: a, p: b, txt: [a ? a + (a === 1 ? " porta" : " portas") + (b ? "" : " com medida e furos das dobradiças") : "", b ? b + (b === 1 ? " peça avulsa" : " peças avulsas") : ""].filter(Boolean).join(" e ") }; }
+  /* preço: enquanto o vidraceiro não responde, vale a estimativa (m² + contorno). O valor dele é gravado por medida e toma o lugar dela */
+  function linhas(nm, cont, a, b, q) {
+    var x = chaveP(nm, a, b), v = window.__deskApi && window.__deskApi.precoDe(x); if (v != null && String(v).trim() !== "") return [[x, q]];
+    var L = [[nm + " (m²)", Math.round(q * a * b / 100) / 1e4]]; if (cont) L.push([cont + " (m)", Math.round(q * 2 * (a + b)) / 1000]); return L;
+  }
+  function chaveP(nm, a, b) { a = Math.round(a); b = Math.round(b); return nm + " " + Math.max(a, b) + " × " + Math.min(a, b) + " (un)"; }
+  function contP(v) { return "Perfil e montagem: " + nome(v).replace(/^P/, "p"); }
+  function contV(p) { return p.borda === "bru" ? "" : "Lapidação: " + nomeP(p).replace(/^./, function (x) { return x.toLowerCase(); }); }
+  function linP(v, a, b, q) { return linhas(nome(v), contP(v), a, b, q); }
+  function linV(p, a, b) { return linhas(nomeP(p), contV(p), a, b, 1); }
+  function linE(a, b, q) { return linhas("Espelho colado", "Lapidação: espelho colado", a, b, q); }
   function material(o) { return o.pc ? nomeP(o.p) : nome(o.v); }
   function rot(o, i) { return (o.pc ? o.nm : "Porta") + " " + i; }
 
@@ -129,10 +140,19 @@ window.__vidro = (function () {
     }
     A.er("O que você quer mandar?", (ruim ? "Atenção: tem dobradiça batendo em prateleira, confira antes. " : "") + "Vai a lista em texto e o PDF com os desenhos. Você escolhe o contato no WhatsApp.", null, [["Pedir orçamento", "primary", function () { manda(false); }], ["Fazer o pedido", "", function () { manda(true); }], ["Cancelar", "", function () {}]]);
   }
-  function precos(b, L) { // o vidraceiro passa o total; o programa guarda por m²
-    var A = window.__deskApi, M = {}, ord = []; L.forEach(function (o) { var n = material(o) + " (m²)"; if (!M[n]) { M[n] = 0; ord.push(n); } M[n] += o.q * o.W * o.H / 1e6; });
-    b.appendChild(A.f("span", "rm-ang-t", "Preço do vidraceiro")); b.appendChild(A.f("p", "rm-note", "Quando ele responder, coloque o valor total de cada tipo. Entra no orçamento do cliente com a sua margem.")); var g = A.f("div"); g.id = "vdPreco";
-    ord.forEach(function (n) { var m = M[n], v = A.precoDe(n), at = v == null || v === "" ? "" : String(Math.round(A.w(v) * m * 100) / 100).replace(".", ","), c = A.Ia(n.replace(" (m²)", "").replace(/^Porta de /, "").replace("alumínio natural", "natural").replace(", modelo ", ", ") + " · " + String(Math.round(m * 100) / 100).replace(".", ",") + " m²", at, function (x) { var y = A.w(String(x).replace(/\.(?=\d{3}(\D|$))/g, "")); A.poePreco(n, y > 0 ? Math.round(y / m * 100) / 100 : ""); nt(); }, "R$ total"), i = c.querySelector("input"), s = A.f("small", "rm-note"); function nt() { var z = A.precoDe(n); s.textContent = z ? "R$ " + String(z).replace(".", ",") + " por m². Vale para os próximos projetos." : "Sem preço: fica fora da soma."; } if (i) i.inputMode = "decimal"; nt(); var d = A.f("div"); d.style.marginBottom = "14px"; d.appendChild(c); d.appendChild(s); g.appendChild(d); }); b.appendChild(g);
+  function precos(b, L) { // um valor para cada medida: o do vidraceiro, ou a estimativa
+    var A = window.__deskApi, M = {}, ord = [], tot = f1(); function f1() { return A.f("p", "rm-note"); }
+    L.forEach(function (o, i) { var x = chaveP(material(o), o.W, o.H); if (!M[x]) { M[x] = { x: x, o: o, q: 0, n: [] }; ord.push(M[x]); } M[x].q += o.q; M[x].n.push(i + 1); });
+    function rs(v) { return "R$ " + v.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function est(o) { var a = o.W, b = o.H, c = o.pc ? contV(o.p) : contP(o.v), p1 = A.pm(material(o) + " (m²)"), p2 = c ? A.pm(c + " (m)") : 0; return p1 == null ? null : a * b / 1e6 * p1 + 2 * (a + b) / 1000 * (p2 || 0); }
+    b.appendChild(A.f("span", "rm-ang-t", "Preço de custo")); b.appendChild(A.f("p", "rm-note", "O valor que já aparece é uma estimativa. Quando o vidraceiro responder, digite o preço de cada uma. Para voltar à estimativa, apague.")); var g = A.f("div"); g.id = "vdPreco"; var T = [];
+    ord.forEach(function (m) {
+      var o = m.o, e0 = est(o), v = A.precoDe(m.x), tem = v != null && String(v).trim() !== "", c = A.Ia((o.pc ? o.nm : m.n.length > 1 ? "Portas" : "Porta") + " " + m.n.join(" e ").replace(/ e (?=.* e )/g, ", ") + " · " + t1(o.W) + " × " + t1(o.H) + " · " + m.q + " un", tem ? String(v).replace(".", ",") : "", function (x) { var y = A.w(String(x).replace(/\.(?=\d{3}(\D|$))/g, "")); A.poePreco(m.x, y > 0 ? Math.round(y * 100) / 100 : ""); nt(); }, e0 == null ? "R$ cada" : "Estimado " + rs(e0)), i = c.querySelector("input"), s = A.f("small", "rm-note");
+      function nt() { var z = A.precoDe(m.x), ok = z != null && String(z).trim() !== "", u = ok ? A.w(z) : e0; m.u = u; s.textContent = u == null ? "Sem preço: fica fora da soma." : (ok ? "Preço do vidraceiro" : "Estimativa") + ": " + rs(u) + " cada. Venda: " + rs(u * A.voV()) + " cada."; soma(); }
+      T.push(m); if (i) i.inputMode = "decimal"; nt(); var d = A.f("div"); d.style.marginBottom = "14px"; d.appendChild(c); d.appendChild(s); g.appendChild(d);
+    });
+    function soma() { var t = T.reduce(function (y, m) { return y + (m.u || 0) * m.q; }, 0); tot.textContent = "Total: custo " + rs(t) + " · venda " + rs(t * A.voV()) + " (" + String(Math.round(A.voV() * 100) / 100).replace(".", ",") + " vezes o custo). Mude a margem em Orçamento."; }
+    soma(); b.appendChild(g); b.appendChild(tot);
   }
   function tela(b, K) {
     var A = window.__deskApi, L = todas(K); if (!L.length) { b.appendChild(A.f("p", "rm-note", "Nenhum vidro ou espelho. Peça avulsa: Biblioteca > Complementos > Vidros e espelhos. Porta: toque no módulo e escolha Vidro ou Espelho.")); return; }
@@ -142,5 +162,5 @@ window.__vidro = (function () {
     precos(b, L);
     cs.forEach(function (c, i) { c.style.cssText = "width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:12px;flex:none"; c.setAttribute("role", "img"); c.setAttribute("aria-label", rot(L[i], i + 1) + ", " + t1(L[i].W) + " por " + t1(L[i].H) + (L[i].h.length ? ", furos a " + L[i].h.map(function (z) { return t1(z.z); }).join(", ") : "")); b.appendChild(c); });
   }
-  return { T: T, P: P, MD: MD, md: md, fig: fig, escolhe: escolhe, nome: nome, nomeP: nomeP, pecas: pecas, conta: conta, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, texto: texto, tem: function () { try { return conta(window.__deskApi.Ke(null, true)).t > 0; } catch (e) { return false; } }, zip: function (K) { var L = todas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
+  return { linP: linP, linV: linV, linE: linE, T: T, P: P, MD: MD, md: md, fig: fig, escolhe: escolhe, nome: nome, nomeP: nomeP, pecas: pecas, conta: conta, cores: cores, dobradicas: dobradicas, portas: portas, tela: tela, texto: texto, tem: function () { try { return conta(window.__deskApi.Ke(null, true)).t > 0; } catch (e) { return false; } }, zip: function (K) { var L = todas(K); return L.length ? { name: "produzir/" + arquivo(), data: pdf(L.map(function (o, i) { return desenha(o, i + 1); })) } : null; } };
 })();

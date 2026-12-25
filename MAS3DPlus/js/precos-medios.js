@@ -18,9 +18,19 @@
   window.__precosMedios = {
     data: "dez/2026",
     margem: 150,
-    lista: { margem: 150, margemPedra: 50, m3Branco: 1250, m3Misto: 1600, m3Cor: 2000, tampoML: 375, cuba: 670, ripBranco: 110, ripCor: 200, painelM2: 125, corrTele: 37, corrInvis: 73 },
+    lista: { margem: 150, margemPedra: 50, margemVidro: 100, m3Branco: 1250, m3Misto: 1600, m3Cor: 2000, tampoML: 375, cuba: 670, ripBranco: 110, ripCor: 200, painelM2: 125, corrTele: 37, corrInvis: 73 },
+    /* vidros (dez/2026). Espelho prata 190/m², vidro 6 mm 55/m², 8 mm 65/m² e lapidação 20 por metro: custos passados pelo Marcos.
+       Porta com perfil: 80 por metro de contorno + o vidro montado por m², acertado com anúncios de portas sob medida (uns R$ 840 a R$ 1.000 por m² em portas médias).
+       As outras cores e espessuras, o bisotê e o temperado são estimativa. */
+    vidro: function (s) {
+      var m, C = { incolor: 1, "fumê": 1.4, bronze: 1.4, reflecta: 1.8, jateado: 1.5 };
+      if (/^Lapidação: /.test(s)) return /bisotado/.test(s) ? 35 : 20; if (/^Perfil e montagem: /.test(s)) return 80;
+      if ((m = /^Porta de vidro ([^ ,]+)/.exec(s))) return { incolor: 300, "fumê": 350, bronze: 350, reflecta: 400, jateado: 350 }[m[1]] || 350;
+      if (/^Porta de espelho/.test(s)) return /prata/.test(s) ? 400 : 450; if (/^Espelho (colado|prata)/.test(s)) return 190; if (/^Espelho/.test(s)) return 240;
+      if ((m = /^Vidro ([^ ]+) (\d+) mm( temperado)?/.exec(s))) return Math.round((({ 3: 40, 4: 45, 5: 50, 6: 55, 8: 65, 10: 80 })[m[2]] || 65) * (C[m[1]] || 1) * (m[3] ? 1.8 : 1)); return null;
+    },
     material: function (nome, tipo) { // tipo(cor) devolve "branco", "cor" ou "madeira"
-      var s = String(nome), m;
+      var s = String(nome), m; if (/\((m²|m|un)\)$/.test(s) && /^(Porta de |Vidro |Espelho |Lapidação: |Perfil e montagem: )/.test(s)) return /\(un\)$/.test(s) ? null : this.vidro(s);
       if ((m = /^Chapa (.+?)(\d+(?:[.,]\d+)?)mm$/.exec(s))) return Math.round(entre(CH[tipo(m[1])], n(m[2])));
       if ((m = /^M\. fita (.+?)(\d+(?:[.,]\d+)?)mm .* (\d+(?:[.,]\d+)?)mm$/.exec(s))) return Math.round(entre(FITA[tipo(m[1])], n(m[3])) * 100) / 100;
       if (/^trilho invis/i.test(s)) return 73;

@@ -62,7 +62,7 @@
     calc: function (p) {
       var R = C.novo(), A = Math.max(20, v(p.comp, 1200)), B = Math.max(20, v(p.larg, 800)), E = v(p.esp, 4), pos = /^(CEL|LEC|CLE|LCE|ELC|ECL)$/.test(p.pos) ? p.pos : "CLE", t = { C: A, L: B, E: E }; R.tam = [t[pos[0]], t[pos[1]], t[pos[2]]];
       R.cx(0, R.tam[0], 0, R.tam[1], 0, R.tam[2], "vid:" + (p.vt || "espelho"), "vidro_solto"); R.vp = { v: { t: p.vt || "espelho" }, p: p, nm: T.vidro.tit(p), A: A, B: B, pos: pos }; R.notas = [window.__vidro.nomeP(p)];
-      R.ferr.push([window.__vidro.nomeP(p) + " (m²)", A * B / 1e6]); R.info.push(t1(A) + " × " + t1(B) + " mm · " + String(Math.round(A * B / 1e4) / 100).replace(".", ",") + " m²"); return R;
+      R.ferr = R.ferr.concat(window.__vidro.linV(p, A, B)); R.info.push(t1(A) + " × " + t1(B) + " mm · " + String(Math.round(A * B / 1e4) / 100).replace(".", ",") + " m²"); return R;
     }
   };
   C.placa = function (t) { return t === "chapa" || t === "vidro"; }; // giram também em pé e tombadas
