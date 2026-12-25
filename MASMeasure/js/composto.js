@@ -1,7 +1,7 @@
 /* MASMeasure - módulo composto (balcão e aéreo): a pessoa divide em vãos e escolhe o que vai em cada um.
    Guarda só o desenho no módulo (md.mt). As peças, as ferragens e o 3D saem todos de calc(), com as mesmas regras dos módulos prontos.
    mt: { m: "vao" | "frente" | "livre", fu: 1 com fundo / 0 sem, v: [ { w: largura do vão (0 = automática), p: [partes de cima para baixo] } ] }
-   parte: { t: "porta" | "gav" | "basc" | "aberto", h: altura (0 = automática), fl: folhas, ab: lado da dobradiça "e"/"d", pr: prateleiras, g: [pesos], gh: [alturas das gavetas] }
+   parte: { t: "porta" | "gav" | "basc" | "aberto", h: altura (0 = automática), fl: folhas, ab: lado da dobradiça "e"/"d", pr: prateleiras, g: [pesos], gh: [alturas das frentes], gb: [alturas do corpo de cada gaveta; 0 = automática] }
    Medidas: x da esquerda, z de baixo do módulo, d da parede para a frente. */
 window.__mont = (function () {
   "use strict";
@@ -25,7 +25,7 @@ window.__mont = (function () {
       v.w = Math.max(0, w(v.w)); if (!v.p || !v.p.length) v.p = [porta(1, 1)];
       v.p.forEach(function (p) {
         p.h = Math.max(0, w(p.h)); p.pr = Math.max(0, Math.min(8, Math.round(w(p.pr))));
-        if (p.t === "gav") { if (!p.g || !p.g.length) p.g = [1]; p.g = p.g.slice(0, 6); p.gh = p.g.map(function (x, i) { return Math.max(0, w(p.gh && p.gh[i])); }); if (p.g.length === 1 && w(p.gc) > 0) p.gc = Math.max(50, w(p.gc)); else delete p.gc; }
+        if (p.t === "gav") { if (!p.g || !p.g.length) p.g = [1]; p.g = p.g.slice(0, 6); p.gh = p.g.map(function (x, i) { return Math.max(0, w(p.gh && p.gh[i])); }); var gb = p.g.map(function (x, i) { var y = w(p.gb && p.gb[i] || !i && p.gc); return y > 0 ? Math.max(50, y) : 0; }); delete p.gc; if (gb.some(Boolean)) p.gb = gb; else delete p.gb; }
         else if (p.t === "porta") p.fl = p.fl === 2 ? 2 : 1;
         else if (p.t !== "basc" && p.t !== "aberto") p.t = "aberto";
       });
@@ -104,13 +104,13 @@ window.__mont = (function () {
           var ga = reparte(liv - ex, tp, 60).map(function (x, y) { return tp[y].f ? x : x + (tp[y].p - 1) * fg; }), zt = q.z1;
           if (ga.some(function (x) { return x < 0; })) ga = tp.map(function () { return liv / m; });
           ga.forEach(function (gh, y) {
-            var f = frente("frente_gav", "gav", X0, X1, zt - gh, zt, { g: y }), FH = f.z1 - f.z0, lm = FH - 30, la = p.gc ? Math.max(50, Math.min(p.gc, lm)) : lm, bw = L - (corr === "invis" ? 12 : 26), ti = bw - 2 * e, mx = (a + b) / 2, up = Math.max(15, lo - f.z0 + 1), zl = f.z0 + up; zt -= gh + fg;
+            var f = frente("frente_gav", "gav", X0, X1, zt - gh, zt, { g: y }), FH = f.z1 - f.z0, lm = FH - 30, la = p.gb && p.gb[y] ? Math.max(50, Math.min(p.gb[y], lm)) : lm, bw = L - (corr === "invis" ? 12 : 26), ti = bw - 2 * e, mx = (a + b) / 2, up = Math.max(15, lo - f.z0 + 1), zl = f.z0 + up; zt -= gh + fg;
             if (zl + la > hi) zl = Math.max(lo + 1, hi - la);
             if (la < 50 || ti < 60) { av.push(la < 50 ? "Uma gaveta do vão " + (k + 1) + " ficou baixa demais (" + Math.round(FH) + " mm de frente)." : "O vão " + (k + 1) + " é estreito demais para gaveta."); if (la < 35 || ti <= 20) return; }
             [mx - bw / 2, mx + bw / 2 - e].forEach(function (c) { pc("lat_gav", pg, la, "LAM 1C", "", null, [c, c + e, zl, zl + la, P - pg, P], ["d", "z"]); });
             [P - pg, P - e].forEach(function (d) { pc("trav_gav", ti, la - 15 - o.ef, "LAM 1C", "", null, [mx - ti / 2, mx + ti / 2, zl + 10 + o.ef, zl + la - 5, d, d + e], ["x", "z"]); });
             pc("fundo_gav", pg, ti + 24, "NÃO LAMINAR", "fundo", o.fd, [mx - ti / 2 - 12, mx + ti / 2 + 12, zl + 10, zl + 10 + o.ef, P - pg, P], ["d", "x"]);
-            A.la = la; A.lm = lm; fer((corr === "invis" ? "trilho invisível " : "trilho telescópico ") + pg + "mm", 1); if (!o.cava) fer("Puxador", 1); A.cx.push([mx - bw / 2, mx + bw / 2, zl, zl + la]);
+            f.la = la; (A.la = A.la || [])[y] = la; (A.lm = A.lm || [])[y] = lm; fer((corr === "invis" ? "trilho invisível " : "trilho telescópico ") + pg + "mm", 1); if (!o.cava) fer("Puxador", 1); A.cx.push([mx - bw / 2, mx + bw / 2, zl, zl + la]);
           });
         }
         vaos[k].p = vaos[k].p || []; vaos[k].p.push(A);
@@ -173,6 +173,7 @@ window.__mont = (function () {
       else if (f.t === "basc") s.push('<path class="mt-ab" d="M' + X(f.x0) + " " + y1 + "L" + mx + " " + y0 + "L" + X(f.x1) + " " + y1 + '"/>');
       else s.push('<path class="mt-px" d="M' + (mx - Math.min(18, lw / 4)) + " " + (y0 + Math.min(9, (y1 - y0) / 3)) + "h" + 2 * Math.min(18, lw / 4) + '"/>');
       if (f.t === "gav" && y1 - y0 > 24) txt(mx, y1 - 5, r1(f.z1 - f.z0), 'class="mt-t2"');
+      if (f.t === "gav" && y1 - y0 > 46 && f.la) txt(mx, (y0 + y1) / 2 + 3, "corpo " + r1(f.la), 'class="mt-t2"');
     });
     R.vaos.forEach(function (v, i) {
       v.p.forEach(function (p, j) {
@@ -219,6 +220,7 @@ window.__mont = (function () {
     var PR = c.l === "balcao" ? 2 : 1, PRONTOS = [["p1", "1 porta", function () { return [porta(1, PR)]; }], ["p2", "2 portas", function () { return [porta(2, PR)]; }], ["g1", "1 gaveta", function () { return [gav([1])]; }], ["g11", "2 gavetas", function () { return [gav([1, 1])]; }], ["g111", "3 gavetas", function () { return [gav([1, 1, 1])]; }], ["g1111", "4 gavetas", function () { return [gav([1, 1, 1, 1])]; }], ["g11111", "5 gavetas", function () { return [gav([1, 1, 1, 1, 1])]; }],
       ["g112", "2 gavetas + gavetão", function () { return [gav([1, 1, 2])]; }], ["g12", "1 gaveta + gavetão", function () { return [gav([1, 2])]; }], ["g1+p1", "Gaveta + porta", function () { return [gav([1], 170), porta(1, 1)]; }], ["g1+p2", "Gaveta + 2 portas", function () { return [gav([1], 170), porta(2, 1)]; }], ["b", "Basculante", function () { return [{ t: "basc", pr: 0, h: 0 }]; }], ["a", "Aberto", function () { return [{ t: "aberto", pr: 1, h: 0 }]; }]];
     if (c.l === "aereo") PRONTOS = PRONTOS.filter(function (x) { return ["p1", "p2", "b", "a", "g1", "g11", "g111"].indexOf(x[0]) >= 0; });
+    var abreG = false;
     function pinta(soSel) {
       var R = c.calc(mt, W), v = mt.v[sel.v], pt = v.p[sel.p], VR = R.vaos[sel.v], PA = VR.p[sel.p], st0 = b.scrollTop, res = confere(R, c.pts(W)); md.textContent = Math.round(W) + " × " + Math.round(R.H) + " × " + Math.round(R.P) + " mm"; bv.disabled = !hist.length; traco(); b.textContent = "";
       var ruim = res.filter(function (q) { return q.s !== "ok"; }); R.avisos.forEach(function (t) { nota(t, true); });
@@ -230,13 +232,15 @@ window.__mont = (function () {
         rot("Como dividir a largura"); esc2([["vao", "Vãos iguais"], ["frente", "Frentes iguais"], ["livre", "Eu escolho"]], mt.m, function (k) { muda(function () { if (k === "livre" && mt.m !== "livre") mt.v.forEach(function (q) { q.w = 0; }); mt.m = k; }); });
         nota(mt.m === "vao" ? "Todos os vãos têm a mesma medida por dentro. As frentes das pontas ficam um pouco maiores." : mt.m === "frente" ? "Todas as portas têm a mesma largura por fora. Os vãos das pontas ficam um pouco menores. Vão de 2 portas conta como dois." : "Escolha um vão e digite a largura dele.");
       }
-      b.appendChild(el("h3", "", "Vão " + (sel.v + 1) + " de " + mt.v.length)); nota("Toque num vão do desenho para escolher.");
-      rot("O que vai neste vão"); esc2(PRONTOS, chave(v), function (k) { muda(function () { v.p = PRONTOS.filter(function (x) { return x[0] === k; })[0][2](); sel.p = 0; }); });
-      var so1 = v.p.filter(function (x) { return x.t === "gav" && x.g.length === 1; }); v.p.forEach(function (pt, ip) { // aparece mesmo com a porta do mesmo vão escolhida
-        var PA = VR.p[ip]; if (so1.indexOf(pt) < 0 || !PA.la) return;
-        num("Altura do corpo da gaveta" + (so1.length > 1 ? " " + (so1.indexOf(pt) + 1) : "") + " (mm)", PA.la, 10, function (x) { var y = Math.max(50, Math.min(PA.lm, x)); if (y !== x) A.Ga("O corpo desta gaveta vai de 50 a " + Math.round(PA.lm) + " mm."); muda(function () { if (y >= PA.lm - .5) delete pt.gc; else pt.gc = y; }); });
-        nota(pt.gc ? "É a lateral da gaveta. A frente continua com " + r1(PA.fr[0].z1 - PA.fr[0].z0) + " mm." : "Automático: 30 mm menor que a frente."); if (pt.gc) { var g2 = el("div", "mt-g"); g2.appendChild(A.ma("Voltar ao automático", "", function () { muda(function () { delete pt.gc; }); })); b.appendChild(g2); }
-      });
+      var hv; b.appendChild(hv = el("h3", "", "Vão " + (sel.v + 1) + " de " + mt.v.length)); nota("Toque num vão do desenho para escolher.");
+      var gvs = []; v.p.forEach(function (q, ip) { if (q.t === "gav") (VR.p[ip].la || []).forEach(function (la, y) { gvs.push({ p: q, y: y, la: la, lm: VR.p[ip].lm[y], f: VR.p[ip].fr[y] }); }); });
+      if (gvs.length > 1) { var gg = el("div", "mt-g"), gm = A.ma((abreG ? "▾ " : "▸ ") + "Altura do corpo das gavetas", abreG ? "on" : "", function () { abreG = !abreG; pinta(true); }); gm.setAttribute("aria-expanded", abreG); gg.appendChild(gm); gg.style.marginTop = "8px"; b.appendChild(gg); }
+      if (gvs.length === 1 || abreG) {
+        gvs.forEach(function (q, i) { num("Altura do corpo da gaveta" + (gvs.length > 1 ? " " + (i + 1) : "") + " (mm)", q.la, 10, function (x) { var y = Math.max(50, Math.min(q.lm, x)); if (y !== x) A.Ga("O corpo desta gaveta vai de 50 a " + Math.round(q.lm) + " mm."); muda(function () { q.p.gb = q.p.g.map(function (z, k) { return k === q.y ? (y >= q.lm - .5 ? 0 : y) : q.p.gb && q.p.gb[k] || 0; }); }); }); });
+        if (gvs.length) nota((gvs.length > 1 ? "Gaveta 1 é a de cima. " : "") + "É a altura da lateral da gaveta; a frente não muda. Automático: 30 mm menor que a frente.");
+        if (gvs.some(function (q) { return q.p.gb && q.p.gb[q.y]; })) { var g2 = el("div", "mt-g"); g2.appendChild(A.ma("Voltar ao automático", "", function () { muda(function () { v.p.forEach(function (q) { delete q.gb; }); }); })); b.appendChild(g2); }
+      }
+      rot("O que vai neste vão"); esc2(PRONTOS, chave(v), function (k) { muda(function () { v.p = PRONTOS.filter(function (x) { return x[0] === k; })[0][2](); sel.p = 0; }); pinta(true); });
       num("Largura do vão, por dentro (mm)", VR[1] - VR[0], 10, function (x) { muda(function () { if (mt.m !== "livre") { mt.m = "livre"; mt.v.forEach(function (q) { q.w = 0; }); } if (mt.v.length > 1) { v.w = Math.max(MINV, x); if (mt.v.every(function (q) { return q.w > 0; })) mt.v[sel.v === mt.v.length - 1 ? sel.v - 1 : mt.v.length - 1].w = 0; } }); });
       if (mt.m === "livre" && mt.v.length > 1) nota(v.w ? "Medida fixa. Os vãos sem medida dividem o que sobra." : "Automático: divide o que sobra dos outros.");
       var mv = el("div", "mt-g"); mv.style.marginTop = "8px";
@@ -259,7 +263,7 @@ window.__mont = (function () {
       num("Largura total do módulo (mm)", W, 10, function (x) { var y = c.larg(Math.max(250, Math.round(x))); if (y < x - .5) A.Ga("Só cabe até " + Math.round(y) + " mm neste lugar."); if (Math.abs(y - W) > .5) muda(function () { W = y; }); else pinta(); });
       if (mt.v.some(function (q) { return q.p.some(function (x) { return x.t === "gav"; }); })) { rot("Corrediça das gavetas"); esc2([["tele", "Telescópica"], ["invis", "Invisível"]], R.corr, function (k) { muda(function () { mt.co = k; }); }); nota(R.corr === "invis" ? "Corpo da gaveta 12 mm mais estreito que o vão." : "Corpo da gaveta 26 mm mais estreito que o vão."); }
       rot("Fundo"); esc2([[1, "Com fundo"], [0, "Sem fundo"]], mt.fu, function (k) { muda(function () { mt.fu = k; }); });
-      b.scrollTop = soSel ? 0 : st0; tt.textContent = "Módulo composto" + (ruim.length ? " · " + ruim.length + (ruim.length > 1 ? " avisos" : " aviso") : "");
+      b.scrollTop = soSel ? b.clientHeight < 420 ? hv.offsetTop - b.offsetTop - 4 : 0 : st0; tt.textContent = "Módulo composto" + (ruim.length ? " · " + ruim.length + (ruim.length > 1 ? " avisos" : " aviso") : "");
     }
     pinta(); b.tabIndex = -1; b.focus({ preventScroll: true });
   }
