@@ -23,7 +23,7 @@
     { n: "Preto e nogueira", caixa: "branco", portas: "preto", portasA: "nogueira", tampo: "cinza" },
     { n: "Branco e carvalho", caixa: "branco", portas: "branco", portasA: "berlin", tampo: "preto" }
   ];
-  var RESP0 = { fogao: "cook4", cuba: "1", gela: "800", forno: "n", micro: "n", lava: "n", coifa: "s", agua: "", foco: "aconchego", pedido: "" };
+  var RESP0 = { fogao: "cook4", cuba: "1", gela: "800", forno: "n", micro: "n", lava: "n", nicho: "n", coifa: "s", agua: "", foco: "aconchego", pedido: "" };
 
   /* ---------- o ambiente ---------- */
   function limpar() {
@@ -178,7 +178,7 @@
   }
 
   /* ---------- montar com os módulos do app ---------- */
-  function item(tok, l, a, larg, md) { var it = A.Pr(tok, l).items[0]; larg = Math.round(larg); it.w = larg; return { it: it, a: Math.round(a), w: larg, md: md, l: l }; }
+  function item(tok, l, a, larg, md) { var it = A.Pr(tok, l).items[0]; larg = Math.round(larg); it.w = larg; if (it.k === "nicho") md = Object.assign({}, md, { cor: "frente" }); return { it: it, a: Math.round(a), w: larg, md: md, l: l }; }
   function partes(a, b, max, min) { var n = Math.max(1, Math.ceil((b - a) / max - .001)), W = b - a, o = [], x = a; if (W / n < min) n = Math.max(1, Math.floor(W / min)); for (var i = 0; i < n; i++) { var k = Math.round(a + W * (i + 1) / n); o.push([x, k]); x = k; } return o; }
   function portas(l) { return l < 550 ? "1 porta" : "2 portas"; }
   function juntar(l) { // duas portas simples lado a lado viram um módulo de 2 portas, até 1 metro
@@ -196,7 +196,7 @@
       var a = g.a, b = g.b, L = b - a, k, q;
       if (ideia === "eco") { // um gaveteiro só, do lado do fogão
         if (!gav && L >= 300) { gav = 1; k = L <= 650 ? L : L < 950 ? Math.round(L / 2) : 500; if (g.fb && !g.fa) { poe(g.i, item("gaveteiro 4 gavetas", "balcao", b - k, k)); b -= k; } else { poe(g.i, item("gaveteiro 4 gavetas", "balcao", a, k)); a += k; } }
-      } else if (ideia === "dif" && !nic && L >= 700 && !(g.ca || g.cb)) { // nicho aberto numa ponta, longe do fogão
+      } else if (r.nicho === "s" && ideia === "dif" && !nic && L >= 700 && !(g.ca || g.cb)) { // nicho aberto numa ponta, longe do fogão
         nic = 1; k = L < 900 ? 300 : 400; if (g.fa) { poe(g.i, item("nicho", "balcao", b - k, k)); b -= k; } else { poe(g.i, item("nicho", "balcao", a, k)); a += k; }
       }
       if (b - a < 1) return; q = partes(a, b, I.maxB, 300);
@@ -270,7 +270,7 @@
     ordem.forEach(function (v) {
       var a = v.a, b = v.b, L = aer[v.i] = aer[v.i] || [], np = Math.max(1, Math.round(p.aereoA / 370) - 1);
       if (micro && b - a >= 600) { micro = false; var dir = c.altos.some(function (t) { return t.i === v.i && t.a >= b - 5; }), l = b - a < 880 ? b - a : 600; L.push(item("nicho", "aereo", dir ? b - l : a, l, { n: np })); if (dir) b -= l; else a += l; }
-      if (ideia === "dif" && nic < 2 && b - a >= 280) { var k = b - a < 600 ? b - a : 300; if (k <= 600) { nic++; var fim = Math.abs(b - c.fo.cx) > Math.abs(a - c.fo.cx) && c.fo.i === v.i; L.push(item("nicho", "aereo", fim ? a : b - k, k, { n: np })); if (fim) a += k; else b -= k; } }
+      if (r.nicho === "s" && ideia === "dif" && nic < 2 && b - a >= 280) { var k = b - a < 600 ? b - a : 300; if (k <= 600) { nic++; var fim = Math.abs(b - c.fo.cx) > Math.abs(a - c.fo.cx) && c.fo.i === v.i; L.push(item("nicho", "aereo", fim ? a : b - k, k, { n: np })); if (fim) a += k; else b -= k; } }
       if (b - a < 1) return; (b - a > 1000 && b - a < 1200 ? [[a, a + Math.round((b - a) * .62)], [a + Math.round((b - a) * .62), b]] : partes(a, b, I.maxA, 280)).forEach(function (m) { var lg = m[1] - m[0]; L.push(item(lg < 500 ? "1 porta" : "2 portas", "aereo", m[0], lg)); });
     });
     crA.forEach(function (x) { (aer[x[0]] = aer[x[0]] || []).push(x[1]); }); Object.keys(aer).forEach(function (i) { juntar(aer[i]); }); ok = gravaTudo(amb, "aereo", aer, cA) && ok; c.semMicro = micro; return ok;
@@ -283,7 +283,7 @@
   var ESTILOS = {
     moderna: { n: "Moderna", d: "Linhas retas, duas cores, ripado e luz embaixo dos aéreos.", base: "dif", pux: "slim", puxCor: "preto", rip: 1, ilha: 1, led: "q", pal: [C6("Cinza e freijó", "branco", "cinza", "freijo", "preto"), C6("Preto e nogueira", "branco", "preto", "nogueira", "cinza"), C6("Branco e freijó", "branco", "branco", "freijo", "preto"), C6("Preto e carvalho", "branco", "preto", "berlin", "branco")] },
     classica: { n: "Clássica", d: "Cores claras, simétrica, com armários até o teto e puxador de concha.", base: "com", pux: "concha", puxCor: "dourado", pal: [C6("Tudo branco", "branco", "branco", "", "branco"), C6("Carvalho e branco", "branco", "berlin", "branco", "branco"), C6("Nogueira e branco", "branco", "nogueira", "branco", "branco"), C6("Carvalho claro", "branco", "hanover", "", "branco")] },
-    aconchego: { n: "Aconchegante", d: "Madeira em destaque, nichos abertos e luz amarela.", base: "dif", pux: "ponto", puxCor: "bronze", rip: 1, led: "q", pal: [C6("Freijó e branco", "branco", "freijo", "branco", "branco"), C6("Carvalho claro", "branco", "hanover", "", "branco"), C6("Branco e carvalho", "branco", "branco", "berlin", "cinza"), C6("Freijó", "branco", "freijo", "", "preto")] },
+    aconchego: { n: "Aconchegante", d: "Madeira em destaque, duas cores e luz amarela.", base: "dif", pux: "ponto", puxCor: "bronze", rip: 1, led: "q", pal: [C6("Freijó e branco", "branco", "freijo", "branco", "branco"), C6("Carvalho claro", "branco", "hanover", "", "branco"), C6("Branco e carvalho", "branco", "branco", "berlin", "cinza"), C6("Freijó", "branco", "freijo", "", "preto")] },
     espaco: { n: "Muito espaço", d: "Aproveita as paredes, com gavetões e aéreos até o teto.", base: "com", pux: "longa", puxCor: "inox", pal: [C6("Carvalho claro", "branco", "hanover", "", "branco"), C6("Branco e cinza", "branco", "cinza", "branco", "preto"), C6("Tudo branco", "branco", "branco", "", "cinza"), C6("Branco e carvalho", "branco", "branco", "berlin", "preto")] },
     receber: { n: "Para receber", d: "Ilha com lugar para sentar, quando cabe, e luz na bancada.", base: "com", pux: "longa", puxCor: "preto", rip: 1, ilha: 2, led: "q", pal: [C6("Branco e nogueira", "branco", "nogueira", "branco", "branco"), C6("Cinza e branco", "branco", "cinza", "branco", "branco"), C6("Freijó e branco", "branco", "freijo", "branco", "preto"), C6("Preto e branco", "branco", "preto", "branco", "cinza")] },
     economia: { n: "Econômica", d: "Menos módulos e mais portas do que gavetas.", base: "eco", pux: "barra", puxCor: "inox", pal: [C6("Tudo branco", "branco", "branco", "", "cinza"), C6("Branco e cinza", "branco", "cinza", "branco", "cinza"), C6("Carvalho claro", "branco", "hanover", "", "branco")] }
@@ -431,7 +431,7 @@
     function q(k, tit, ops) { var d = f("div"), o = f("div", "sg-op"); d.appendChild(f("b", "", tit)); o.setAttribute("role", "group"); o.setAttribute("aria-label", tit); ops.forEach(function (x) { var b = f("button", "", x[1]); b.type = "button"; b.setAttribute("aria-pressed", String(r[k]) === x[0]); b.addEventListener("click", function () { r[k] = x[0]; [].forEach.call(o.children, function (y) { y.setAttribute("aria-pressed", y === b); }); }); o.appendChild(b); }); d.appendChild(o); g.appendChild(d); }
     if (!room.paredes.some(function (x) { return (x.pontos || []).some(function (y) { return /fria|quente|esgoto/i.test(y.nome || ""); }); })) q("agua", "Em qual parede fica a água da cuba?", room.paredes.map(function (x) { return [x.id, "Parede " + x.id]; }).concat([["", "Tanto faz"]]));
     q("fogao", "Fogão", [["cook4", "Cooktop 4 bocas"], ["cook5", "Cooktop 5 bocas"], ["piso4", "Fogão de piso 4 bocas"], ["piso5", "Fogão de piso 5 bocas"]]); q("cuba", "Cuba", [["1", "Simples"], ["2", "Dupla"]]); q("gela", "Geladeira (largura do vão)", [["700", "70 cm"], ["800", "80 cm"], ["1000", "100 cm"], ["0", "Sem geladeira"]]);
-    q("coifa", "Coifa", [["s", "Com coifa"], ["n", "Sem coifa"]]); q("forno", "Forno embutido", [["s", "Sim"], ["n", "Não"]]); q("micro", "Micro-ondas embutido", [["s", "Sim"], ["n", "Não"]]); q("lava", "Lava-louças", [["s", "Sim"], ["n", "Não"]]);
+    q("coifa", "Coifa", [["s", "Com coifa"], ["n", "Sem coifa"]]); q("forno", "Forno embutido", [["s", "Sim"], ["n", "Não"]]); q("micro", "Micro-ondas embutido", [["s", "Sim"], ["n", "Não"]]); q("lava", "Lava-louças", [["s", "Sim"], ["n", "Não"]]); q("nicho", "Nichos sem porta?", [["s", "Sim, na cor das portas"], ["n", "Não"]]);
     q("foco", "Uma opção sai moderna e outra clássica. Como quer a terceira?", ["aconchego", "espaco", "receber", "economia"].map(function (k) { return [k, ESTILOS[k].n]; }));
     if (temIA()) { // pedido em texto ou falado
       var pd = f("div"), tx = f("textarea", "sg-tx"), SR = window.SpeechRecognition || window.webkitSpeechRecognition, id = "sgPedido", lb = f("label", "", "Algum pedido especial?"); lb.htmlFor = tx.id = id; tx.rows = 3; tx.maxLength = 300; tx.value = r.pedido || ""; tx.placeholder = "Ex.: portas com modelo almofada, puxador dourado, sem ilha"; tx.addEventListener("input", function () { r.pedido = tx.value; }); pd.appendChild(lb); pd.appendChild(tx);
