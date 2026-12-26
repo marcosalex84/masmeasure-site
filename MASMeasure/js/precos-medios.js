@@ -53,10 +53,9 @@
       if (/^Perfil trilho porta de correr/i.test(s)) return 35;
       if (/^Kit roldanas/i.test(s)) return 20;
       if (/^Perfil puxador porta de correr/i.test(s)) return 30; // estimativa: conferir com o fornecedor
-      if (/^Perfil LED canto/i.test(s)) return 25;
-      if (/^Perfil LED/i.test(s)) return 20;
-      if (/^Fita LED/i.test(s)) return 10;
-      if (/^Fonte LED/i.test(s)) return 45;
+      if (/^Perfil LED/i.test(s)) return 80; // barra de 3 m; os três custos passados pelo Marcos
+      if (/^Fita LED/i.test(s)) return 50;
+      if (/^Fonte LED/i.test(s)) return 40;
       if (/^Puxador cava/i.test(s)) return 0; // é usinagem: sai da margem
       return null;
     }

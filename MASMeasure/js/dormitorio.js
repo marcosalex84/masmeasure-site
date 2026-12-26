@@ -56,9 +56,28 @@
     var lista = Object.keys(txt).map(function (k) { return txt[k] + "× " + k.replace(".", ",") + " mm"; }).join(" + ");
     R.notas.push("LED " + P[1].toLowerCase() + ": " + lista); R.info.push("Perfil de LED: " + lista + " (barra de até 3 m)");
     if (p.perf === "emb" || p.perf === "mini") R.info.push("O perfil entra num rasgo na peça: confira a medida do perfil comprado antes de fresar.");
-    R.ferr.push([P[4], r1(m / 100) / 10], ["Fita LED 12 V", r1(m / 100) / 10]); if (p.fonte == null || sim(p.fonte)) R.ferr.push(["Fonte LED 12 V 60 W", Math.ceil(m / 1000 * 10 * 1.2 / 60)]);
+    R.ferr.push([P[4], Math.round(m) / 1000]); // em metros: __led.junta soma o projeto inteiro e troca por perfil de 3 m, fita e fonte
     return R;
   }
+  /* Regra do Marcos (26/12/2026): soma o percurso de LED do projeto inteiro; cada 3 m (ou parte) leva 1 perfil, 1 fita e 1 fonte de 5 A.
+     A cor do perfil acompanha o puxador; sem puxador, o perfil das portas de alumínio; sem nenhum dos dois, cinza. A pessoa pode escolher (ledCor). */
+  var LCOR = [["cinza", "Cinza", "#a9aeb2"], ["preto", "Preto", "#26282b"], ["branco", "Branco", "#f1f1ee"], ["champanhe", "Champanhe", "#c4ab84"]], DEPUX = { inox: "cinza", preto: "preto", branco: "branco", bronze: "champanhe", dourado: "champanhe" }, DEALU = { natural: "cinza", inox: "cinza", preto: "preto", branco: "branco", champanhe: "champanhe", bronze: "champanhe" };
+  function corAuto(p, pf) { return p.puxador !== "cava" && p.puxador !== "toque" ? DEPUX[p.puxCor || "inox"] || "cinza" : DEALU[pf] || "cinza"; }
+  function corTem(k) { return LCOR.some(function (q) { return q[0] === k; }); }
+  window.__led = {
+    C: LCOR, auto: corAuto, cor: function (p, pf) { return corTem(p.ledCor) ? p.ledCor : corAuto(p, pf); },
+    tira: function (l, M) { return l.filter(function (q) { if (!PERF.some(function (P) { return P[4] === q[0]; })) return true; M[q[0]] = (M[q[0]] || 0) + q[1]; return false; }); },
+    junta: function (M, p, pf) { // M: metros por modelo de perfil
+      var n = 0, m = 0, cor = this.cor(p, pf), l = PERF.filter(function (P) { return M[P[4]] > 0; }).map(function (P) { var b = Math.ceil(M[P[4]] * 1000 / BARRA - .002); m += M[P[4]]; n += b; return [P[4] + " " + cor + ", barra de 3 m (un)", b]; });
+      return n ? { m: m, n: n, cor: cor, pf: pf || "", l: l.concat([["Fita LED 12 V, 3 m (un)", n], ["Fonte LED 12 V 5 A (un)", n]]) } : null;
+    },
+    texto: function (o) { return o.n + (o.n > 1 ? " perfis" : " perfil") + " de LED de 3 m, cor " + o.cor + ", " + o.n + (o.n > 1 ? " fitas" : " fita") + " e " + o.n + (o.n > 1 ? " fontes" : " fonte"); },
+    escolhe: function (b, A, depois) { // cor do perfil: automática ou uma das quatro
+      var p = A.aa(), K = A.Ke(), a = corAuto(p, K.ledPf), h = LCOR.filter(function (q) { return q[0] === a; })[0]; b.appendChild(A.f("span", "rm-ang-t", "Cor do perfil de LED"));
+      b.appendChild(A.ee([{ k: "auto", n: "Automática: " + h[1].toLowerCase(), hex: h[2] }].concat(LCOR.map(function (q) { return { k: q[0], n: q[1], hex: q[2] }; })), corTem(p.ledCor) ? p.ledCor : "auto", function (k) { if (k === "auto") delete p.ledCor; else p.ledCor = k; A.Ea(); depois(); }, true));
+      b.appendChild(A.f("p", "rm-note", "Automática: acompanha o puxador ou, sem puxador, o perfil das portas de alumínio. Sem nenhum dos dois, cinza." + (K.led ? " Neste projeto: " + t1(Math.round(K.led.m * 100) / 100) + " m de LED = " + this.texto(K.led) + "." : "")));
+    }
+  };
   function ledMod(c) { // lugares do LED num módulo comum
     var e = c.esp, W = c.W, D = c.D, a = [], dentro = ["dentro", "Por dentro, em cima", [["x", e, W - e, c.z1 - e, D - 60, -1]]], lat = ["lat", "Por dentro, em pé nas laterais", [["z", c.zi, c.z1 - e, e, D - 50, 1], ["z", c.zi, c.z1 - e, W - e, D - 50, -1]]], cima = ["cima", "Em cima, luz para o teto", [["x", 0, W, c.z1, D - 60, 1]]];
     if (c.l === "aereo") a.push(["baixo", "Embaixo, luz na bancada", [["x", 0, W, c.z0 - (c.tb || 0), D - 60, -1]], [[0, W, Math.max(0, c.z0 - 380), c.z0 - (c.tb || 0), 0, 1.5]]]);
@@ -69,7 +88,7 @@
     n: "Perfil de LED", em: "ambos", led: true, ic: '<path d="M3 9h18v4H3z"/><path d="M6 16l-1 3M12 16v3M18 16l1 3"/>',
     padrao: function (c) { return { onde: c && c.ondes && c.ondes[0] ? c.ondes[0][0] : c && c.mod ? ledMod(c)[0][0] : "x", perf: "emb", luz: "q", larg: 1000, pos: "deitado", fonte: 1 }; },
     campos: [["onde", "Onde fica", function (p, c) { return (c.ondes || (c.mod ? ledMod(c) : [])).map(function (o) { return [o[0], o[1]]; }); }, function (p, c) { return !!(c.ondes || c.mod); }], ["larg", "Comprimento (mm)", 100, function (p, c) { return !c.ondes && !c.mod; }], ["pos", "Posição", [["deitado", "Deitado"], ["pe", "Em pé"]], function (p, c) { return !c.ondes && !c.mod; }],
-      ["perf", "Perfil", PERF.map(function (q) { return [q[0], q[1]]; })], ["luz", "Cor da luz", LUZ], ["fonte", "Contar uma fonte para este LED", "sim"]],
+      ["perf", "Perfil", PERF.map(function (q) { return [q[0], q[1]]; })], ["luz", "Cor da luz", LUZ]],
     calc: function (p, c) {
       var R = C.novo(), P = perf(p.perf), L = v(p.larg, 1000), pe = p.pos === "pe"; if (c && (c.ondes || c.mod)) { led(R, p, c.ondes || ledMod(c)); R.tam = [c.W || 100, 20, 20]; return R; }
       R.tam = pe ? [P[2], L, P[3]] : [L, P[2], P[3]]; led(R, p, [["x", "", [pe ? ["z", 0, L, 0, P[2] / 2, 1] : ["x", 0, L, P[2] / 2, 0, 0]]]]); return R;

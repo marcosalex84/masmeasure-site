@@ -282,7 +282,7 @@
     marca(at); b.appendChild(g);
     if (mdf) {
       var qual = alvoCor; b.appendChild(A.f("span", "rm-ang-t", "Todas as cores, por fornecedor")); b.appendChild(A.lo(p[qual] || p.portas, function (v) { pintarAlvo(qual, v); marca(v); }));
-      if (qual === "portas") { puxadores(b, p); b.appendChild(A.f("span", "rm-ang-t", "Rodapé dos balcões")); b.appendChild(A.rodOp(function (k) { A.kr().socCor = k; A.Ea(); cores(); })); }
+      if (qual === "portas") { puxadores(b, p); if (window.__led) window.__led.escolhe(b, A, cores); b.appendChild(A.f("span", "rm-ang-t", "Rodapé dos balcões")); b.appendChild(A.rodOp(function (k) { A.kr().socCor = k; A.Ea(); cores(); })); }
       b.appendChild(A.f("p", "rm-note", qual === "portasA" ? "Vale para as portas de todos os aéreos." : qual === "portas" && p.portasA ? "Os aéreos estão com outra cor: escolha em \"Portas dos aéreos\"." : "A cor vale para todos os módulos do projeto."));
     }
     if (livre) {
@@ -822,7 +822,7 @@
     return { p: foto(), c: JSON.stringify({ proj: c, par: room.paredes.map(function (x) { return [x.id, x.cor, x.corMan]; }), piso: room.piso ? [room.piso.cor, room.piso.manual] : null }) };
   }
   function repor(e) {
-    voltar(e.p); var c = JSON.parse(e.c), p = A.aa(), room = A.Za(); ["pedraVao", "comPedra", "guias", "portasA", "cubaN", "puxador", "puxCor", "tamp", "fpar"].forEach(function (k) { if (!(k in c.proj)) delete p[k]; }); Object.assign(p, c.proj);
+    voltar(e.p); var c = JSON.parse(e.c), p = A.aa(), room = A.Za(); ["pedraVao", "comPedra", "guias", "portasA", "cubaN", "puxador", "puxCor", "ledCor", "tamp", "fpar"].forEach(function (k) { if (!(k in c.proj)) delete p[k]; }); Object.assign(p, c.proj);
     c.par.forEach(function (x) { room.paredes.forEach(function (q) { if (q.id === x[0]) { q.cor = x[1]; q.corMan = x[2]; } }); }); if (c.piso && room.piso) { room.piso.cor = c.piso[0]; room.piso.manual = c.piso[1]; }
   }
   function botoesHist() { undoB.disabled = !pilha.length; redoB.disabled = !frente.length; }
@@ -1172,7 +1172,7 @@
       if (T.mov && !T.solta && c.t !== "led") num("Distância da parede (mm)", C.v(c.p.dw, 0), function (y) { c.p.dw = y; salvar(); editarC(ref); }, 50);
       if (C.podeGirar(c)) girarUI(b, ref);
     }
-    if (!R.vp && (R.pecas.length || R.ferr.length)) b.appendChild(A.f("span", "rm-ang-t", "Peças")); if (c.t === "chapa") R.info.forEach(function (x) { b.appendChild(A.f("p", "rm-note", x)); }); var g = A.f("div", "d3-gr"); R.pecas.forEach(function (q) { var l = A.f("div"); l.appendChild(A.f("span", "", q.qtd + "× " + q.nome.replace(/_/g, " "))); l.appendChild(A.f("b", "", (q.comp + " × " + q.larg + " × " + q.esp).replace(/\./g, ","))); g.appendChild(l); }); R.ferr.forEach(function (q) { if (/^M\. fita/.test(q[0]) || R.vp) return; var l = A.f("div"); l.appendChild(A.f("span", "", q[1] + "× " + q[0])); g.appendChild(l); }); b.appendChild(g);
+    if (!R.vp && (R.pecas.length || R.ferr.length)) b.appendChild(A.f("span", "rm-ang-t", "Peças")); if (c.t === "chapa") R.info.forEach(function (x) { b.appendChild(A.f("p", "rm-note", x)); }); var g = A.f("div", "d3-gr"); R.pecas.forEach(function (q) { var l = A.f("div"); l.appendChild(A.f("span", "", q.qtd + "× " + q.nome.replace(/_/g, " "))); l.appendChild(A.f("b", "", (q.comp + " × " + q.larg + " × " + q.esp).replace(/\./g, ","))); g.appendChild(l); }); R.ferr.forEach(function (q) { if (/^M\. fita/.test(q[0]) || R.vp) return; var l = A.f("div"); l.appendChild(A.f("span", "", /^Perfil LED/.test(q[0]) ? String(Math.round(q[1] * 100) / 100).replace(".", ",") + " m de " + q[0].replace(/^P/, "p") : q[1] + "× " + q[0])); g.appendChild(l); }); b.appendChild(g); if (c.t === "led" && window.__led) window.__led.escolhe(b, A, function () { salvar(); editarC(ref); });
     var row = A.f("div", "row"); if (!ref.l && !sub) row.appendChild(A.ma("Duplicar", "", function () { var o = A.He({ id: ref.wid }).comps, n = JSON.parse(JSON.stringify(c)), q = encaixa(walls[ref.wid], c.x + R.tam[0] + (T.mov ? 0 : 50), c.z, R.tam, c); if (q.com) { A.Ga("Não cabe outro igual nesta parede."); return; } n.x = q.x; o.push(n); salvar(); editarC({ wid: ref.wid, n: o.length - 1 }); }));
     if (!ref.l && !sub && T.mov && !T.ref && R.pecas.length) row.appendChild(A.ma("Ver montagem", "", function () { A.verMontagem(ref.wid, "comp", c.x); }));
     row.appendChild(A.ma(sub ? "Excluir o LED" : T.mov ? "Excluir este móvel" : "Excluir componente", "dk-del", function () { if (sub) { pai.leds.splice(ref.s, 1); salvar(); editarC({ wid: ref.wid, n: ref.n }); } else if (ref.l) { var j = mudarCps(ref.wid, ref.l, ref.i, function (cp) { cp.splice(ref.n, 1); }); selC = null; if (j != null) { Ra.sel = { layer: ref.l, i: j, wid: ref.wid }; editar(ref.wid, ref.l, j); } } else { A.He({ id: ref.wid }).comps.splice(ref.n, 1); fecharMod(); salvar(); } })); b.appendChild(row);
