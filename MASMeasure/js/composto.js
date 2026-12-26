@@ -128,13 +128,13 @@ window.__mont = (function () {
 
   /* onde cada peça fica, já com o que a pessoa mudou na lista de corte. Devolve no mesmo formato do __caixa */
   function monta(pecas, cxs) {
-    var por = {}, B = [], H = 0; pecas.forEach(function (p) { if (!p.cp) por[p.id] = p; });
+    var por = {}, B = [], H = 0; pecas.forEach(function (p) { if (!p.cp) por[p.id] = window.__pfl ? window.__pfl.cheia(p) : p; });
     cxs.forEach(function (c) {
       var p = por[c.id]; if (!p || w(p.qtd) <= 0) return; var b = c.b.slice();
       [[c.ax[0], w(p.comp) - c.comp], [c.ax[1], w(p.larg) - c.larg]].forEach(function (q) { if (Math.abs(q[1]) < .05) return; if (q[0] === "d") b[4] -= q[1]; else { var i = q[0] === "x" ? 0 : 2; b[i] -= q[1] / 2; b[i + 1] += q[1] / 2; } });
       if (p.pb) { b[2] -= w(p.pb) / 2; b[3] -= w(p.pb) / 2; } if (c.n === "lateral") H = Math.max(H, b[3]); B.push([b[0], b[1], b[2], b[3], b[4], b[5], c.c, c.n, p, c.m]);
     });
-    return { cx: B, H: H, rod: 0, falta: [] };
+    return { cx: window.__pfl ? window.__pfl.corta(B, {}) : B, H: H, rod: 0, falta: [] };
   }
 
   /* pontos da parede (tomada, água, cuba...) contra o que está na frente deles. pts: x e z já contados a partir do módulo */

@@ -43,7 +43,7 @@ window.__gav = (function () {
   function modulo(F, k, md, aj, refaz) {
     function nm(p) { return String(p.nome).replace(/_[A-Z]+$/, ""); } function esp(m) { var r = /(\d+(?:[.,]\d+)?)mm$/.exec(String(m || "")); return r ? w(r[1]) : 18; }
     function pega(n) { return F.pecas.filter(function (p) { return !p.cp && nm(p) === n && w(p.qtd) > 0; }); } function abre(l) { var o = []; l.forEach(function (p) { for (var i = Math.round(w(p.qtd)); i > 0; i--) o.push(p); }); return o; }
-    var fr = abre(pega("frente_gav")), lp = pega("lat_gav"), tp = pega("trav_gav"), la = pega("lateral")[0]; if (!fr.length || !lp.length || !tp.length || !la) return;
+    var fr = abre(pega("frente_gav")), lp = pega("lat_gav"), tp = pega("trav_gav"), la = pega("lateral")[0], xp = window.__pfl && window.__pfl.on() ? window.__pfl.alt() : 0; if (xp) fr = fr.map(function (p) { return p.ajustado && w(p.comp) !== w((p.orig || {}).comp) ? Object.assign({}, p, { comp: w(p.comp) + xp }) : p; }); if (!fr.length || !lp.length || !tp.length || !la) return;
     var e = esp(la.mat), H = w(la.comp), rp = pega("rodape")[0], fd = pega("fundo_gav")[0], ef = fd ? esp(fd.mat) : 6, zi = (rp ? w(rp.larg) : 0) + e, zt = H - e, ng = fr.length, bc = pega("porta_basc")[0], bs = pega("base")[0], tot = fr.reduce(function (t, p) { return t + w(p.comp); }, 0), gp = ng > 1 ? (H - tot - 2 * k.sb) / (ng - 1) : 0, z = k.sb;
     if (bc) zt = k.sb + w(fr[0].comp) + k.fg / 2 - (bs ? esp(bs.mat) : e) / 2;
     var corr = F.material.some(function (q) { return /^trilho invis/i.test(q[0]); }) ? "invis" : "tele", L = fr.map(function (p, i) { var g = { z0: z, z1: z + w(p.comp), lo: i ? null : zi, hi: i === ng - 1 ? zt : null, col: 0 }; z = g.z1 + gp; return g; }); resolve(L, corr, md && md.gb, md && md.gu);

@@ -11,6 +11,7 @@ window.__caixa = (function () {
      o: {l: camada, k: tipo, W: largura, P: profundidade da caixa, vs: vãos, tv: vãos sem prateleira, sb: sobra, fg: folga} */
   function montar(pecas, o) {
     var g = {}, B = [], D = o.P, W = o.W, um = function (n) { return g[n] && g[n][0]; }, qt = function (n) { return (g[n] || []).reduce(function (t, p) { return t + Math.round(w(p.qtd)); }, 0); };
+    if (window.__pfl) pecas = pecas.map(window.__pfl.cheia);
     pecas.forEach(function (p) { if (!p.cp && w(p.qtd) > 0 && w(p.comp) > 0 && w(p.larg) > 0) (g[nome(p)] = g[nome(p)] || []).push(p); });
     function cx(p, x0, x1, z0, z1, d0, d1) { B.push([x0, x1, z0, z1, d0, d1, p.papel === "frente" || p.papel === "tampon" ? "frente" : p.papel === "fundo" ? "fundo" : "caixa", nome(p), p]); }
     function cada(n, f) { var i = 0; (g[n] || []).forEach(function (p) { for (var q = Math.round(w(p.qtd)); q > 0; q--) f(p, i++, w(p.comp), w(p.larg), esp(p.mat)); }); }
@@ -76,6 +77,7 @@ window.__caixa = (function () {
       cada("fechamento", function (p, i, c, l, t) { var xv = W - (o.vz || D), dei = g.fechamento.length > 1 && p === g.fechamento[0]; if (!dei) cx(p, xv - t, xv, -w(p.pb), c - w(p.pb), D + t, D + t + l); else cx(p, xv, xv + c, 0, t, D + t, D + t + l); });
     }
     if (o.esq) B.forEach(function (b) { var a = W - b[1]; b[1] = W - b[0]; b[0] = a; });
+    if (window.__pfl) B = window.__pfl.corta(B, { l: o.l, cr: o.cr });
     return { cx: B, H: H, rod: rod, e: e, falta: Object.keys(g).filter(function (n) { return !B.some(function (b) { return b[7] === n; }); }) };
   }
   return { montar: montar, esp: esp, nome: nome };

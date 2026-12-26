@@ -52,7 +52,7 @@
       if (/^Fecho-toque/i.test(s)) return 10;
       if (/^Perfil trilho porta de correr/i.test(s)) return 35;
       if (/^Kit roldanas/i.test(s)) return 20;
-      if (/^Perfil puxador porta de correr/i.test(s)) return 30; // estimativa: conferir com o fornecedor
+      if (/^Perfil puxador/i.test(s)) return 30; // estimativa: conferir com o fornecedor
       if (/^Perfil LED/i.test(s)) return 80; // barra de 3 m; os três custos passados pelo Marcos
       if (/^Fita LED/i.test(s)) return 50;
       if (/^Fonte LED/i.test(s)) return 40;
