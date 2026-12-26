@@ -699,7 +699,7 @@
   var bat = [], ABRE = 90, FOLGA = 25; // FOLGA: puxador de barra do móvel vizinho
   function lugar(c) { return (c.l === "aereo" ? "aéreo, " : c.l === "alto" ? "armário alto, " : "") + "parede " + c.wid; }
   function corpos() {
-    var T = A.Te(), out = [], barra = !/^(cava|toque|slim|perfil)$/.test(A.aa().puxador || "");
+    var T = A.Te(), out = [], barra = !/^(cava|toque|slim|perfil|facetato|arezzo)$/.test(A.aa().puxador || "");
     T.segs.forEach(function (s) { ["balcao", "aereo", "alto"].forEach(function (l) {
       var res = T.res[s.w.id][l];
       res.mods.forEach(function (m) {
@@ -986,11 +986,11 @@
     var X = window.__pux, g = A.f("div", "d3-px"), at = p.puxador || "barra"; b.appendChild(A.f("span", "rm-ang-t", "Modelo do puxador"));
     X.M.forEach(function (m) {
       var x = A.f("button"), cor = X.hex(p.puxCor), l = X.cx(m[0], 32, m[0] === "slim" ? 38 : 24, 0, false, 52, 40), s = '<svg viewBox="0 0 64 48" aria-hidden="true"><rect x="2" y="6" width="60" height="38" rx="2" fill="#d9b48a"/>', k = m[0] === "longa" || m[0] === "barra" ? 1 : m[0] === "concha" ? .5 : m[0] === "slim" ? .4 : .8;
-      if (m[0] === "barra") s += '<rect x="20" y="16" width="24" height="4" rx="1" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "longa") s += '<rect x="7" y="16" width="50" height="4" rx="1" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "concha") s += '<path d="M20 22v-4a12 8 0 0 1 24 0v4z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "ponto") s += '<circle cx="32" cy="20" r="5" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "slim") s += '<path d="M20 4h24v7H20z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "perfil") s += '<path d="M2 6h60v11H2z" fill="' + cor + '" stroke="#444" stroke-width=".6"/><path d="M2 9.500h60" stroke="#444" stroke-width=".8"/>'; else if (m[0] === "cava") s += '<path d="M2 6h60v6H2z" fill="#8a6a45"/>'; else s += '<path d="M32 18v10M27 23h10" stroke="#8a6a45" stroke-width="1.5"/>';
+      if (m[0] === "barra") s += '<rect x="20" y="16" width="24" height="4" rx="1" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "longa") s += '<rect x="7" y="16" width="50" height="4" rx="1" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "concha") s += '<path d="M20 22v-4a12 8 0 0 1 24 0v4z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "ponto") s += '<circle cx="32" cy="20" r="5" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "slim") s += '<path d="M20 4h24v7H20z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "perfil") s += '<path d="M2 6h60v11H2z" fill="' + cor + '" stroke="#444" stroke-width=".6"/><path d="M2 9.500h60" stroke="#444" stroke-width=".8"/>'; else if (m[0] === "facetato") s += '<path d="M2 4h60v3H48c-6 0-6 6-12 6H28c-6 0-6-6-12-6H2z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "arezzo") s += '<path d="M2 4h60v3H52c-4 0-5 5-9 5H21c-4 0-5-5-9-5H2z" fill="' + cor + '" stroke="#444" stroke-width=".6"/>'; else if (m[0] === "cava") s += '<path d="M2 6h60v6H2z" fill="#8a6a45"/>'; else s += '<path d="M32 18v10M27 23h10" stroke="#8a6a45" stroke-width="1.5"/>';
       x.type = "button"; x.innerHTML = s + "</svg>"; x.appendChild(A.f("span", "", m[1])); x.setAttribute("aria-pressed", m[0] === at); x.addEventListener("click", function () { p.puxador = m[0]; if (m[0] === "perfil" && p.puxCor === "dourado") p.puxCor = "bronze"; A.Ea(); cores(); }); g.appendChild(x);
     }); b.appendChild(g);
-    if (at !== "cava" && at !== "toque") { b.appendChild(A.f("span", "rm-ang-t", "Cor do puxador")); b.appendChild(A.ee(X.C.filter(function (c) { return at !== "perfil" || c[0] !== "dourado"; }).map(function (c) { return { k: c[0], n: at === "perfil" && c[0] === "inox" ? "Cinza" : c[1], hex: c[2] }; }), p.puxCor || "inox", function (v) { p.puxCor = v; A.Ea(); cores(); }, true)); }
-    if (at === "perfil") window.__pfl.altura(b, A, cores);
+    if (at !== "cava" && at !== "toque") { b.appendChild(A.f("span", "rm-ang-t", "Cor do puxador")); b.appendChild(A.ee(X.C.filter(function (c) { return at !== "perfil" || c[0] !== "dourado"; }).map(function (c) { return { k: c[0], n: window.__pfl.eh(at) && c[0] === "inox" ? "Cinza" : c[1], hex: c[2] }; }), p.puxCor || "inox", function (v) { p.puxCor = v; A.Ea(); cores(); }, true)); }
+    if (window.__pfl.eh(at)) window.__pfl.cadastro(b, A, function () {}, true);
   }
 
   /* ---------- componentes: tamponamento, gaveteiro interno, prateleiras, ripado, mão amiga, engrossada ---------- */

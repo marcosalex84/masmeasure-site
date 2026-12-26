@@ -52,11 +52,12 @@
       if (/^Fecho-toque/i.test(s)) return 10;
       if (/^Perfil trilho porta de correr/i.test(s)) return 35;
       if (/^Kit roldanas/i.test(s)) return 20;
-      if (/^Perfil puxador/i.test(s)) { // R$ 30 o metro, barra de 6 m (Marcos). Quem mudou o preço de um jeito leva o mesmo valor para o outro
-        var br = /, barra de 6 m/.test(s), ou = br ? s.replace(/, barra de 6 m.*$/, " (m)") : s.replace(/ \(m\)$/, ", barra de 6 m (un)"), po = window.__deskApi && window.__deskApi.precoDe ? parseFloat(String(window.__deskApi.precoDe(ou) || "").replace(",", ".")) : NaN;
-        return po > 0 ? Math.round((br ? po * 6 : po / 6) * 100) / 100 : br ? 180 : 30;
+      if (/^Perfil puxador/i.test(s)) { // por metro: R$ 30 o de 35 mm (Marcos); Facetato e Arezzo no mesmo custo, média das lojas. Quem mudou o preço de um jeito (metro, barra de 3 ou de 6) leva o mesmo valor para os outros
+        var bs = s.replace(/ \(m\)$|, barra de \d m.*$/, ""), tm = /, barra de (\d) m/.exec(s), tl = tm ? +tm[1] : 1, bm = /Facetato|Arezzo/i.test(s) ? 25 : 30;
+        [[" (m)", 1], [", barra de 6 m (un)", 6], [", barra de 3 m (un)", 3]].some(function (q) { if (bs + q[0] === s) return false; var y = window.__deskApi && window.__deskApi.precoDe ? parseFloat(String(window.__deskApi.precoDe(bs + q[0]) || "").replace(",", ".")) : NaN; if (y > 0) { bm = y / q[1]; return true; } return false; });
+        return Math.round(bm * tl * 100) / 100;
       }
-      if (/^Ponteiras do perfil/i.test(s)) return 5; // o par; estimativa
+      if (/^Ponteiras do perfil/i.test(s)) return /Facetato|Arezzo/i.test(s) ? 12 : 4; // o par, passado pelo Marcos
       if (/^Perfil LED/i.test(s)) return 80; // barra de 3 m; os três custos passados pelo Marcos
       if (/^Fita LED/i.test(s)) return 50;
       if (/^Fonte LED/i.test(s)) return 40;
