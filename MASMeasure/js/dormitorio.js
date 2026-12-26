@@ -127,7 +127,7 @@
   }
   /* puxador "perfil": a frente vira MDF + perfil na ponta l ("t", "b", "l", "r"). Devolve a medida do MDF */
   function perfilF(R, a, b, nome, l) { var P = window.__pfl.alt(), c = b.slice(), f = b.slice(); if (l === "t") c[3] = f[2] = b[3] - P; else if (l === "b") c[2] = f[3] = b[2] + P; else if (l === "r") c[1] = f[0] = b[1] - P; else c[0] = f[1] = b[0] + P; R.cx(c[0], c[1], c[2], c[3], c[4], c[5], a, nome); perfilD(R, f, l); return c; }
-  function perfilD(R, f, l) { window.__pfl.forma(f, l).forEach(function (q) { R.cx(q[0], q[1], q[2], q[3], q[4], q[5], "pux", "porta_perfil"); }); R.ferr.push([window.__pfl.nome(), Math.round(l === "l" || l === "r" ? f[3] - f[2] : f[1] - f[0]) / 1000]); }
+  function perfilD(R, f, l) { window.__pfl.forma(f, l).forEach(function (q) { R.cx(q[0], q[1], q[2], q[3], q[4], q[5], "pux", "porta_perfil"); }); R.ferr.push(window.__pfl.linha(l === "l" || l === "r" ? f[3] - f[2] : f[1] - f[0], 1)); }
   function puxa(R, k, x, z, d, vert, lim, borda, nm, fe) { if (k.pux === "perfil") return; pux(k.pux === "cava" ? "barra" : k.pux, x, z, d, vert, lim, borda).forEach(function (b) { R.cx(b[0], b[1], b[2], b[3], b[4], b[5], "pux", nm || "puxador"); }); if (k.pux === "toque" || k.pux === "nada") R.ferr.push(["Fecho-toque", 1]); else if (k.pux !== "cava") R.ferr.push([fe || "Puxador", 1]); }
   function chapa(R, a, b, oq) { if (Math.min(a, b) > 1810 || Math.max(a, b) > 2730) R.avisos.push(oq + " passa de uma chapa (2750 × 1830)."); }
   var ESP = [["15", "15"], ["18", "18"], ["25", "25"]], CORES = [["frente", "Cor das portas"], ["caixa", "Cor da caixa"]];
