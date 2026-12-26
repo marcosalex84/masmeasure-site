@@ -52,7 +52,11 @@
       if (/^Fecho-toque/i.test(s)) return 10;
       if (/^Perfil trilho porta de correr/i.test(s)) return 35;
       if (/^Kit roldanas/i.test(s)) return 20;
-      if (/^Perfil puxador/i.test(s)) return 180; // barra de 6 m, R$ 30 o metro (Marcos)
+      if (/^Perfil puxador/i.test(s)) { // R$ 30 o metro, barra de 6 m (Marcos). Quem mudou o preço de um jeito leva o mesmo valor para o outro
+        var br = /, barra de 6 m/.test(s), ou = br ? s.replace(/, barra de 6 m.*$/, " (m)") : s.replace(/ \(m\)$/, ", barra de 6 m (un)"), po = window.__deskApi && window.__deskApi.precoDe ? parseFloat(String(window.__deskApi.precoDe(ou) || "").replace(",", ".")) : NaN;
+        return po > 0 ? Math.round((br ? po * 6 : po / 6) * 100) / 100 : br ? 180 : 30;
+      }
+      if (/^Ponteiras do perfil/i.test(s)) return 5; // o par; estimativa
       if (/^Perfil LED/i.test(s)) return 80; // barra de 3 m; os três custos passados pelo Marcos
       if (/^Fita LED/i.test(s)) return 50;
       if (/^Fonte LED/i.test(s)) return 40;

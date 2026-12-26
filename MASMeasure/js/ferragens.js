@@ -3,7 +3,7 @@
    Assim, se o projeto mudar depois, a conta se refaz e a diferença continua valendo. Entra no preço por __ferr.ajusta, chamado em Ke (projetar.js). */
 window.__ferr = (function () {
   "use strict";
-  var ORD = [/^Dobradi/i, /^Pist/i, /^trilho/i, /^(Puxador|Fecho|Perfil puxador)/i, /porta de correr/i, /cabideiro|calceiro/i, /LED/i];
+  var ORD = [/^Dobradi/i, /^Pist/i, /^trilho/i, /^(Puxador|Fecho|Perfil puxador|Ponteiras)/i, /porta de correr/i, /cabideiro|calceiro/i, /LED/i];
   function api() { return window.__deskApi; }
   function r2(x) { return Math.round(x * 100) / 100; }
   function tq(x) { return String(r2(x)).replace(".", ","); }
