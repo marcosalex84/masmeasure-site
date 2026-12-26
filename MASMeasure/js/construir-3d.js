@@ -27,6 +27,7 @@ window.__construir3d = function (E) {
     registro: { n: "Registro", cor: "#4cc3ff", ic: '<circle cx="12" cy="12" r="7"/><path d="M12 7v10M7 12h10"/>', pt: { nome: "Registro", d: 72, z: 1100 } },
     quadro: { n: "Quadro de luz", cor: "#d9dcdf", ic: '<path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h8"/>', pt: { nome: "Quadro de disjuntores", w: 355, h: 379, z: 1600 } },
     ar: { n: "Ar-cond.", cor: "#eef1f3", ic: '<path d="M3 6h18v7H3zM6 10h12M8 16v2M12 16v3M16 16v2"/>', pt: { nome: "Ar-condicionado", w: 735, h: 245, d: 200, z: 2250 } },
+    vaso: { n: "Vaso sanitário", cor: "#f4f4f1", ic: '<path d="M6 3h12v7H6zM5 10h14c0 4-2 6-4 7v4H9v-4c-2-1-4-3-4-7z"/>', pt: { nome: "Vaso sanitário", w: 400, h: 753, z: 376.5, chao: true } },
     coluna: { n: "Coluna", ic: '<path d="M8 3h8v18H8zM5 3h14M5 21h14"/>', es: { t: "col", larg: 300, av: 300 } },
     viga: { n: "Viga", ic: '<path d="M2 5h20v6H2zM5 11v2M19 11v2"/>', es: { t: "viga", modo: "tam", av: 250 } }
   };
@@ -436,7 +437,7 @@ window.__construir3d = function (E) {
     function muda(fn) { var F = foto(); fn(o); var k = cx(q, L, g, o); if (k.x0 < -1 || k.x1 > L + 1 || k.z0 < -1 || k.z1 > H + 1 || k.x1 - k.x0 < 10) { volta(F); mostra(); A.Ga("Não cabe na parede com essa medida."); return; } var com = bate(q, L, g, o); if (com) { volta(F); mostra(); A.Ga("Ficaria em cima de " + nome(com.g, com.o).toLowerCase() + "."); return; } fixar(F); }
     nota(b, "Parede " + q.id + ". Arraste no 3D para mudar de lugar.");
     if (g === "aberturas") { num(b, "Largura (mm)", lw, function (x) { muda(function (y) { y.largura = Math.round(x); y.esquerda = Math.round(Math.max(0, Math.min(w(y.esquerda), L - x))); }); }, 50); num(b, "Altura (mm)", c.z1 - c.z0, function (x) { muda(function (y) { y.altura = Math.round(x); }); }, 50); }
-    else if (g === "pontos" && w(o.w)) { num(b, "Largura (mm)", lw, function (x) { muda(function (y) { y.w = Math.round(x); }); }, 10); num(b, "Altura (mm)", c.z1 - c.z0, function (x) { muda(function (y) { y.h = Math.round(x); }); }, 10); }
+    else if (g === "pontos" && w(o.w)) { num(b, "Largura (mm)", lw, function (x) { muda(function (y) { y.w = Math.round(x); }); }, 10); if (!o.chao) num(b, "Altura (mm)", c.z1 - c.z0, function (x) { muda(function (y) { y.h = Math.round(x); }); }, 10); }
     else if (g === "estr") { num(b, "Largura (mm)", lw, function (x) { muda(function (y) { if (y.t === "viga") { y.modo = "tam"; y.comp = Math.round(x); } else y.larg = Math.round(x); }); }, 50); if (o.t !== "vigaT") num(b, o.t === "solta" ? "Profundidade (mm)" : "Quanto avança da parede (mm)", w(o.t === "solta" ? o.prof : o.av) || 250, function (x) { muda(function (y) { y[y.t === "solta" ? "prof" : "av"] = Math.round(x); }); }, 50); if (/viga/.test(o.t)) num(b, "Altura do piso até a viga (mm)", c.z0, function (x) { muda(function (y) { y.fundo = Math.round(x); }); }, 50); if (o.t === "solta") num(b, "Distância da parede (mm)", w(o.dist) || 1500, function (x) { muda(function (y) { y.dist = Math.round(x); }); }, 50); }
     var pt = g === "pontos", m = pt ? lw / 2 : 0, ate = pt ? " até o centro (mm)" : " (mm)";
     num(b, "Da esquerda" + ate, c.x0 + m, function (x) { muda(function (y) { poe(q, L, g, y, x - m, null); }); }, 10, "esq"); num(b, "Da direita" + ate, L - c.x1 + m, function (x) { muda(function (y) { poe(q, L, g, y, L - x + m - lw, null); }); }, 10);

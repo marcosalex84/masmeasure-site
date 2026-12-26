@@ -77,7 +77,7 @@ window.__gav = (function () {
   }
   /* ---------- folha de montagem: onde parafusar as corrediças ---------- */
   function vaos(md) { // vãos com gavetas; os que têm as mesmas marcas viram uma folha só
-    var c = {}, o = []; (md && md.gv || []).forEach(function (g) { (c[g.col || 0] = c[g.col || 0] || []).push(g); });
+    var c = {}, o = []; (md && md.gv || []).forEach(function (g) { if (!g.sf) (c[g.col || 0] = c[g.col || 0] || []).push(g); });
     Object.keys(c).forEach(function (k) { var s = c[k].map(function (g) { return [g.z0, g.z1, g.b, g.h, g.lo, g.hi].map(r1).join(); }).join("|"), q = o.filter(function (x) { return x.s === s; })[0]; if (q) q.v.push(+k + 1); else o.push({ s: s, v: [+k + 1], L: c[k].slice().sort(function (a, b) { return a.z0 - b.z0; }) }); });
     var n = Object.keys(c).length; o.forEach(function (q) { q.tit = n > 1 ? q.v.length > 1 ? "vãos " + q.v.join(", ").replace(/, (\d+)$/, " e $1") : "vão " + q.v[0] : ""; }); return o;
   }
@@ -90,7 +90,7 @@ window.__gav = (function () {
     function ret(d0, d1, a, b, f, s, l) { a = Math.max(a, z0); b = Math.min(b, z1); if (b - a > .2) D.y(X(d0), Z(b), (d1 - d0) * k, (b - a) * k, f, s || "0.25 0.25 0.25", l || .5); }
     function tit(x, y, t) { D.T(x, y, t, 8.5, !0, IN); }
     tit(q.x + 4, q.y + 6, "Lateral do móvel, por dentro");
-    ret(0, P, z0, z1, "0.97 0.96 0.93"); cx.forEach(function (b) { if (/^(base|travessa|tampo_caixa|prat_fixa|prateleira_nicho|tampo)$/.test(b[7]) && b[0] <= xm && b[1] >= xm && b[5] <= P + 1) ret(b[4], b[5], b[2], b[3], CA); });
+    ret(0, P, z0, z1, "0.97 0.96 0.93"); cx.forEach(function (b) { if (/^(base|travessa|tampo_caixa|prat_fixa|prateleira_nicho|prateleira_fixa|prateleira|base_gaveteiro|travessa_gaveteiro|tampo)$/.test(b[7]) && b[0] <= xm && b[1] >= xm && b[5] <= P + 1) ret(b[4], b[5], b[2], b[3], CA); });
     L.forEach(function (g) {
       ret(F, F + 18, g.z0, g.z1, "0.85 0.72 0.56"); var c = corredica(g), m = marca(g), ya = Z(g.b + g.h), yb = Z(g.b), xa = X(F - pg), xb = X(F);
       [[xa, ya, xb, ya], [xa, yb, xb, yb], [xa, ya, xa, yb]].forEach(function (l) { D.L(l[0], l[1], l[2], l[3], "0.5 0.55 0.58", .5, !0); }); ret(F - pg, F, c[0], c[1], CO, CB, .7); D.L(X(0) - 26, Z(m), X(0), Z(m), TE, .6); D.L(X(0), Z(m), xb, Z(m), CE, .7, !inv);
