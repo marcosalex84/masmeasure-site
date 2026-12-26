@@ -53,7 +53,12 @@ window.__caixa = (function () {
       var fs = [], tot = 0; cada("frente_gav", function (p, i, c) { fs.push(p); tot += c; }); var gp = ng > 1 ? (H - tot - 2 * o.sb) / (ng - 1) : 0, misto = (g.lat_gav || []).length > 1, z = o.sb, zs = [];
       fs.forEach(function (p) { zs.push(z); var x = c0 + (Wc - w(p.larg)) / 2; cx(p, x, x + w(p.larg), z, z + w(p.comp), D, D + esp(p.mat)); z += w(p.comp) + gp; });
       var tg = um("trav_gav"), lg = um("lat_gav");
-      if (tg && lg && misto) { // gavetas de alturas diferentes: a lateral mais alta vai com a frente mais alta
+      if (tg && lg && o.gv && o.gv.length === ng) { // alturas e posições pela regra das gavetas (gaveta.js)
+        var eg0 = esp(lg.mat), Wg0 = w(tg.comp) + 2 * eg0, xg0 = c0 + (Wc - Wg0) / 2, qg = function (p, i) { return o.gv[(p.gi || [0])[Math.min(Math.floor(i / 2), (p.gi || [0]).length - 1)]]; };
+        (g.lat_gav || []).forEach(function (p) { for (var i = 0; i < Math.round(w(p.qtd)); i++) { var a = qg(p, i), t = esp(p.mat), x = i % 2 ? xg0 + Wg0 - t : xg0; cx(p, x, x + t, a.b, a.b + w(p.larg), D - w(p.comp), D); } });
+        (g.trav_gav || []).forEach(function (p) { for (var i = 0; i < Math.round(w(p.qtd)); i++) { var a = qg(p, i), t = esp(p.mat), d = i % 2 ? D - t : D - w(lg.comp); cx(p, xg0 + eg0, xg0 + eg0 + w(p.comp), a.b + 10 + ef, a.b + 10 + ef + w(p.larg), d, d + t); } });
+        cada("fundo_gav", function (p, i, c, l, t) { var x = xg0 + (Wg0 - l) / 2, a = o.gv[Math.min(i, ng - 1)].b + 10; cx(p, x, x + l, a, a + t, D - c, D); });
+      } else if (tg && lg && misto) { // gavetas de alturas diferentes: a lateral mais alta vai com a frente mais alta
         var maior = function (a, b) { return w(b.larg) - w(a.larg); }; g.lat_gav.sort(maior); g.trav_gav.sort(maior); var ups = [], eg2 = esp(lg.mat), Wg2 = w(tg.comp) + 2 * eg2, xg2 = c0 + (Wc - Wg2) / 2;
         cada("lat_gav", function (p, i, c, l, t) { var j = Math.floor(i / 2), x = i % 2 ? xg2 + Wg2 - t : xg2; if (ups[j] == null) { var u = Math.min(15, w(fs[j].comp) - l - 1); if (!j) u = Math.max(u, zi - zs[0] + 1); if (j === ng - 1 && zs[j] + u + l > zt) u = Math.max(2, zt - zs[j] - l); ups[j] = u; } cx(p, x, x + t, zs[j] + ups[j], zs[j] + ups[j] + l, D - c, D); });
         cada("trav_gav", function (p, i, c, l, t) { var j = Math.floor(i / 2), d = i % 2 ? D - t : D - w(lg.comp), a = zs[j] + ups[j] + 10 + ef; cx(p, xg2 + eg2, xg2 + eg2 + c, a, a + l, d, d + t); });
